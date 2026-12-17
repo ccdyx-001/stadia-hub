@@ -1,0 +1,102 @@
+{
+  "timestamp": "2026-12-17T18:20:49.6755858Z",
+  "version": "0.3.2",
+  "demo": false,
+  "controller": {
+    "connected": true,
+    "source": "xinput",
+    "slot": 0,
+    "name": "Stadia Controller",
+    "serial": null,
+    "batteryPercent": 52,
+    "charging": true,
+    "firmware": null
+  },
+  "link": {
+    "mode": "wired",
+    "receiver": {
+      "installed": true,
+      "running": true,
+      "healthy": true,
+      "version": "1.4.0",
+      "pid": 65032,
+      "port": 8008,
+      "gamepadCount": 0,
+      "controllerCount": 0
+    },
+    "hotspot": {
+      "supported": true,
+      "state": "On",
+      "ssid": "CCDYX",
+      "band": "5GHz",
+      "clientCount": 0,
+      "ip": "192.168.137.1"
+    },
+    "virtualGamepad": {
+      "slot": null,
+      "present": false
+    },
+    "wiredBridge": {
+      "running": true,
+      "pid": 33372,
+      "mode": "xbox"
+    }
+  },
+  "proxy": {
+    "detected": true,
+    "product": "Clash Verge",
+    "systemProxyEnabled": true,
+    "tunEnabled": false,
+    "mixedPort": 7897,
+    "endpointReachable": true,
+    "guard": {
+      "state": "active",
+      "active": true,
+      "pausedTun": false,
+      "message": "代理已处于可共存状态；可安全开启无线链路。"
+    }
+  },
+  "drivers": {
+    "vigem": true,
+    "hidhide": true,
+    "vbcable": true
+  },
+  "features": [
+    {
+      "id": "telemetry",
+      "name": "实时遥测",
+      "state": "ready",
+      "detail": "XInput 硬件输入"
+    },
+    {
+      "id": "receiver",
+      "name": "无线接收端",
+      "state": "ready",
+      "detail": "stadiacast 1.4.0"
+    },
+    {
+      "id": "hotspot",
+      "name": "移动热点",
+      "state": "active",
+      "detail": "CCDYX · 5GHz · 0 台"
+    },
+    {
+      "id": "virtual-gamepad",
+      "name": "虚拟手柄",
+      "state": "ready",
+      "detail": "ViGEmBus 已安装"
+    },
+    {
+      "id": "firmware",
+      "name": "固件仓库",
+      "state": "ready",
+      "detail": "3 个固件 · 只读"
+    },
+    {
+      "id": "proxy",
+      "name": "代理共存",
+      "state": "ready",
+      "detail": "共存保护中"
+    }
+  ]
+}

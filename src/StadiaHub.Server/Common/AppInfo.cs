@@ -6,7 +6,7 @@ namespace StadiaHub.Server.Common;
 /// <summary>Static identity and clock helpers shared by every feature module.</summary>
 public static class AppInfo
 {
-    public const string Version = "0.3.2";
+    public const string Version = "0.4.0";
     public const string ServiceName = "StadiaHub.Server";
     public const string ControllerName = "Stadia Controller";
 

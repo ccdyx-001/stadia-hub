@@ -1,8 +1,7 @@
-StadiaHub-v0.3.2
+StadiaHub-v0.4.0
 
 Latest package:
-  dist\StadiaHub-v0.3.2\StadiaHub.exe
-  dist\StadiaHub-v0.3.2-win-x64.zip
-  dist\StadiaHub-v0.3.1\StadiaHub.exe   (previous release, kept)
+  dist\StadiaHub-v0.4.0\StadiaHub.exe
+  dist\StadiaHub-v0.4.0-win-x64.zip
 
-0.3.2: telemetry metric wording/formula fix — headline rate is now actual average (count/time) instead of 1000/median; 420 is labelled a rolling-window cap; session frame count grows; latency is labelled one-way; visible methodology note.
+0.4.0: Link page → 4-step guided wizard (protect proxy → start chain → BLE provisioning → full power-cycle), clearer/larger typography, redundant buttons/copy removed; hotspot password change now automatically resets ICS + reopens hotspot, then guides BLE re-provision and full controller restart.

@@ -194,8 +194,8 @@ public sealed class HotspotController
         string appliedSsid = TryReadString(stdout, "ssid") ?? ssid;
         return NetworkOperationResult.Success(
             password.Length > 0
-                ? $"热点配置已应用：{appliedSsid}（5GHz / WPA2）。密码已更新，请重新为手柄配网。"
-                : $"热点配置已应用：{appliedSsid}（5GHz / 当前密码保持不变）。");
+                ? $"热点配置已应用：{appliedSsid}（5GHz / WPA2）。密码已更新：必须重新 BLE 配网，再完整断电重启手柄。"
+                : $"热点配置已应用：{appliedSsid}（5GHz / 当前密码保持不变）。如改过名称，请重新 BLE 配网并完整重启手柄。");
     }
 
     private async Task<(bool Ok, string Error, string StdOut)> RunHelperAsync(

@@ -126,7 +126,9 @@ public sealed class ProvisionController
         if (process.ExitCode == 0 && stdout.Contains("SUCCESS", StringComparison.OrdinalIgnoreCase))
         {
             _logger.LogInformation("BLE 配网成功，SSID={Ssid}", ssid);
-            return NetworkOperationResult.Success("Wi-Fi 配网成功。请按 Stadia 键唤醒手柄，等待两次短震动与稳定灯。", combined);
+            return NetworkOperationResult.Success(
+                "Wi-Fi 配网成功。现在完整断电重启手柄：长按 Stadia 约 4 秒到灯灭 → 等 3–5 秒 → 短按 1–2 秒到第一次震动 → 等 20–30 秒。",
+                combined);
         }
 
         string firstError = (stderr.Split('\n', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? "配网失败").Trim();

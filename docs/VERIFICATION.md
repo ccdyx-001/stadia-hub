@@ -290,6 +290,31 @@
 - **新 UI 隔离实测**（独立后端 5190，DEMO 模式，未动运行中 0.3.1）：页面标明 `演示信号 / DEMO FEED` 与 `SH//0.3.2`；KPI `232.2 Hz`（连续 3 次 234.6 → 232.2 → 232.8 Hz，实时变化）；副标题 `滚动窗口 420 间隔 · 会话 1497 → 1962 → 2441 帧` 持续增长；JITTER 0.44 → 0.60 → 0.46 ms；`中位 4.0 ms · JITTER` 并列；Latency 0.8ms / P95 2.0ms，副标题「采样时间戳 → 本机界面（单向）」；可见实测口径段落出现 `当前来源：demo（DEMO 演示信号）`。独立 seq 抽样 724 帧 / 3.011s = **240.5Hz**，与 UI 均值同量级（不再固定 250.0）。截图 `docs/screenshots/metrics-honest-v032-demo.png`。
 - 说明：0.3.2 已构建/打包并上传 GitHub；运行中的示例仍是 0.3.1（用户正在进行无线链路调试，未擅自重启）。
 
+### 1.28 连接中心 4 步向导与“配网 / 改密码”流程澄清（0.4.0，02:15–02:45）
+
+**用户问题与实测结论**
+
+- **BLE 配网后是否必须重启手柄？** 按我们全部成功会话与观测：**是，必须完整断电重启一次**。配网桥只把 Wi-Fi SSID/密码写入控制器；配网成功后热点会出现客户端（`client=1`，Google MAC），但 `controllers=0`、`gamepads=0`、`dns.jsonl` 无来自手柄的查询、`mode=offline`（§1.13、§1.14）。只有长按 4 秒关机 → 等 3–5 秒 → 短按 1–2 秒到第一次震动 → 等 20–30 秒后，才观察到 `time.google.com → cloudcast-pa → cloudcast-gmsg → DTLS → game-started`。没有观察到“配网后不重启就握手成功”的案例；因此把它写成必需的第 4 步，而不是可选提示。
+- **改完热点密码后是否必须点“修复无线 DNS（UAC）”？** 在 v0.3.2 中**确实需要**，这是流程缺陷，不是 Windows 必然：`POST /api/hotspot/configure` 修改热点配置后不会自动重置 `icssvc`；而热点重建后客户端 DNS 会留在旧状态（§1.24）。同时，控制器保留的是旧密码，**必须重新 BLE 配网**，然后**完整断电重启**。
+- **0.4.0 修复**：保存热点设置时，如果热点正在运行，前端自动执行 `hotspotConfigure → hotspotResetIcs（UAC 一次，接收端保持在线）→ hotspotStart`；若热点原本关闭，下次「启动无线链路」会按已有流程自动重置 ICS。保存后 `needsProvision` 标记写入 sessionStorage，顶部/步骤 3/提示条明确显示“下一步：BLE 配网 → 完整断电重启”。「重置热点服务（UAC）」仅保留在折叠的排障区，正常流程无需点击。
+
+**界面改版**
+
+- 结构：单个主面板 = 动态标题/说明 + 两个主按钮（启动 / 停止无线链路）+ 2×2 步骤卡片（保护代理、启动无线链路、BLE 配网、完整重启手柄）+ 底部 USB 一行 + 可折叠「热点设置与排障」（热点表单、诊断、操作记录）。
+- 删除按钮：刷新、guard-enable、guard-disable、hotspot-toggle、receiver-toggle、wired-toggle；删除管线/共存面板与重复 facts 等大段说明，文案压缩为每步一句。
+- 字体审计（1500×1000，Playwright）：页面最小可见文字 **12.0px**；副标题 15px、步骤正文 14px/1.75、步骤标题 19px/700、按钮 15px/700、表单标签 13px/600；主按钮高 46px。无横向溢出。`node --check` 全部 JS 通过。
+- 自动化：`tools/verify/link_ui_tests.py`（静态服务器 + mock API + 真 SSE，不触碰热点/手柄）**56/56 PASS**：
+  - offline：hero「先启动无线链路」、只显示启动、BLE 配网禁用、旧按钮集合不存在。
+  - waiting（client=0）：hero「等待手柄开机」、步骤 2 done、步骤 4 active。
+  - associated（client=1，controllers=0）：hero「Wi-Fi 已连上，等待 Stadia 握手」，明确“完整断电重启手柄”，步骤 4 tag「完整重启」，BLE 按钮隐藏。
+  - wireless：hero「已连接 · 无线在线」、电量 51%、步骤 4 done、start 隐藏/stop 可见。
+  - wired：hero「已连接 · USB 有线」、电量 52%、步骤 4 done、USB 行表明已连接。
+  - 改密码：真实顺序 `POST /hotspot/configure → POST /hotspot/reset-ics → POST /hotspot/start`，随后 hero 自动变为「下一步：BLE 配网」，步骤 3 高亮 + 明确提示；再次 BLE 配网后变回「Wi-Fi 已连上，等待 Stadia 握手」，步骤 4 active。未调用手动 repair/rebind。
+  - 直接 BLE 配网：步骤 3 done → 步骤 4 active，无需 DNS repair。
+  - 握手自检弹窗、字体审计、无 Console error。
+- 截图：`docs/screenshots/link-redesign-v040-waiting.png`、`...-associated.png`、`...-wireless.png`、`...-advanced.png`（隔离 mock 场景，非真实硬件状态截图）。
+- 运行中 v0.3.2 在改版期间保持运行未重启；0.4.0 已构建/上传，切换时机另行确认。
+
 ## 2. 仍未验证 / 未交付
 
 > 核心“无线模式 + 代理同时可用”已在 §1.19（00:56:50–00:57:43）与 §1.23（01:14:08 起）两次真机通过，用户确认“现在又可以了”。下表只列仍未验收/未交付的边界，不否定已完成项。

@@ -1,0 +1,8 @@
+{
+  "animations": true,
+  "demoMode": false,
+  "preferredGamepadMode": "xbox",
+  "telemetryRateHz": 250,
+  "launchAtLogin": false,
+  "reduceMotion": true
+}

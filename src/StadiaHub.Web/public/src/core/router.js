@@ -23,7 +23,7 @@ export const ROUTES = [
     icon: 'link',
     eyebrow: 'LINK OPERATIONS',
     title: '连接中心',
-    subtitle: '安全地调度热点、接收端与配网流程',
+    subtitle: '跟着 4 步连接无线手柄；或插 USB 直接使用',
   },
   {
     id: 'lab',
