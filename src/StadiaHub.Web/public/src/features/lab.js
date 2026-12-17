@@ -256,9 +256,9 @@ const TEMPLATE = `
     </div>
     <div class="rate-kpi-grid">
       <article class="panel rate-kpi">
-        <div class="panel-kicker"><span>HUB SAMPLE RATE</span></div>
+        <div class="panel-kicker"><span>XINPUT SAMPLE RATE · HUB</span></div>
         <div class="rate-kpi-value"><strong id="lab-rate-hz">—</strong><span>Hz</span></div>
-        <p>实测平均采样率（间隔数 ÷ 时间跨度）· 中位周期 <b id="lab-rate-median" class="mono">— ms</b></p>
+        <p>Hub 对 XInput 虚拟手柄的采样率（上限 250Hz，不是硬件回报率）· 中位周期 <b id="lab-rate-median" class="mono">— ms</b></p>
       </article>
       <article class="panel rate-kpi">
         <div class="panel-kicker"><span>JITTER / P95</span></div>
@@ -307,7 +307,7 @@ const TEMPLATE = `
       <div class="panel measurement-scope">
         <div class="scope-title">${icon('info', 15)} 测量口径与边界</div>
         <ul>
-          <li><b>Hub 采样率</b>按遥测帧时间戳的平均周期换算（窗口内间隔数 ÷ 总时间）；中位周期与 σ 另列，避免把中位 4 ms 误读成实际吞吐。<b>SSE 到达率</b>单列，反映本机界面收到的节拍。两者都不是 USB 总线分析仪实测值。</li>
+          <li><b>Hub 采样率</b>是 Hub 对虚拟 XInput 手柄的采样率（设置上限 250Hz），按遥测帧时间戳的平均周期换算；<b>不是 USB 手柄的硬件回报率</b>。硬件回报率看上方「REAL USB HID」独占实测（约 976–981Hz；测量时会暂停虚拟手柄数秒）。<b>SSE 到达率</b>单列，反映本机界面收到的节拍。</li>
           <li><b>遥测年龄</b>是帧采样时间与界面收到时间之差，包含本机调度与 SSE 传输；它不等同于“按键→屏幕像素”的硬件端到端延迟。</li>
           <li>真实端到端延迟需要外部高速相机、光电传感器或微控制器触发；本工具不会把观测值冒充硬件级指标。</li>
           <li>Demo 信号由后端按 250Hz 生成，用于验证界面与流程图；请留意顶部的“演示信号”标识。</li>
@@ -511,7 +511,7 @@ function updateRawHidDom() {
   const note = document.getElementById('lab-rawhid-note');
   if (note) {
     if (r?.ok) {
-      const extra = r.bridgeRestarted === false ? ' 注意：测量后未确认虚拟手柄恢复，请检查连接中心。' : '';
+      const extra = r.bridgeWasRunning && r.bridgeRestarted === false ? ' 若虚拟手柄未恢复，请到连接中心确认。' : '';
       note.textContent = `实测 ${r.reports} 份报告 / ${formatNumber(r.durationS, 2)} s：中位 ${formatNumber(r.medianMs, 3)} ms，P95 ${formatNumber(r.p95Ms, 3)} ms，P99 ${formatNumber(r.p99Ms, 3)} ms，>5ms ${r.over5Ms} 次。${extra}`;
     } else if (rawHidBusy) {
       note.textContent = '正在暂停 wired bridge 并独占读取 Raw HID；虚拟手柄会短暂离线，完成后自动恢复。';

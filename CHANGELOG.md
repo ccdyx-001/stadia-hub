@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.1 — 2026-12-18
+
+### 把“有线 1000Hz 硬件回报率”和“Hub 250Hz XInput 采样率”彻底分开
+- 用户质疑：有线手柄标称 1000Hz，为什么概览只显示 ~250Hz？核实：**不是伪造**，但旧标题会误导。
+  - **硬件 USB Raw HID**：最近一次独占实测 **979.5Hz**（3918 份 / 4.00s，中位 0.998ms，P95 1.172ms，P99 1.993ms，>5ms 0 次；23:58 测量）。`wired_bridge.py` 确实每收到一份 11 字节 HID 报告就调用一次 `vigem_target_x360_update`。
+  - **XInput 虚拟手柄层**：新增只读探针 `tools/verify/XInputRateProbe`。本机 1kHz 轮询时读到 995.5 次/s，但只有 **2139/3982 次**（约 535 个新 `PacketNumber`/s，变化间隔中位 1.00ms、P95 5.00ms）；250Hz 轮询 1000 次，918 次是新包（约 230/s）。→ 通过 XInput 路径不可能稳定显示 1000Hz。
+  - **Hub 采样率**：`SettingsService/TelemetryService` 上限写死 250Hz（设置项 30–250），所以概览显示约 230–250Hz；这是 Hub 对 XInput 的采样率，不是手柄硬件回报率。数据仍逐帧实时采样、真实时间戳，不是合成值。
+- 界面修正（不再让 250 被当成硬件回报率）：
+  - 概览卡片改名 **`HUB XINPUT SAMPLE RATE · AVG`**；chip 显示 `AVG · 设置 250 Hz · 上限 250`；title/“实测口径”明确“不是手柄硬件回报率；USB Raw HID 约 980Hz”。
+  - 概览新增 **`硬件 Raw HID 回报率（USB 有线）`** 行：读取 `/api/rawhid/latest`，显示上次独占实测的 Hz/中位/P95/份数/时间；带「去输入实验室实测 →」按钮。该值明确标“上次独占实测”，非连续采样；测量时虚拟手柄暂停数秒。
+  - Input Lab 的指标改称 `XINPUT SAMPLE RATE · HUB`，测量口径说明指向 Raw HID 面板才是硬件回报率；Raw HID 的“未确认恢复”提示改为仅在 bridge 原本运行且未确认恢复时提示“若未恢复请到连接中心确认”。
+- 新增 `tools/verify/XInputRateProbe`（只读，不写 bridge/receiver）与 `tools/verify/overview_rate_tests.py`（静态页面 + mock API/SSE，**7 项 PASS**：标题/上限/“不是硬件回报率”口径、Raw HID 行、实时采样值、跳转输入实验室、0 console error）；实测记录见 VERIFICATION §1.29，截图 `overview-rate-clarity-v041.png`。未提高采样上限：XInput 层实测仅约 535 新包/s，提高到 1000 只会增加负载而无法还原 1000Hz 原始报告；连续 1000Hz Raw 遥测需改造 bridge/采集链路，未做。
+
 ## 0.4.0 — 2026-12-18
 
 ### 连接中心重做为 4 步向导（清晰步骤 + 更大更粗的字体）

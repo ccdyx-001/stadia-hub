@@ -1839,6 +1839,50 @@ a {
   color: #61718a;
 }
 
+.kpi-hw-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 8px 2px 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(143, 187, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(10, 17, 29, 0.5);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #a9bbd0;
+}
+
+.kpi-hw-label {
+  font-weight: 650;
+  color: #d7e6f8;
+}
+
+.kpi-hw-text {
+  color: #b8c9dc;
+}
+
+.kpi-hw-text b {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 650;
+  color: #a5f6d2;
+}
+
+.kpi-hw-link {
+  margin-left: auto;
+  padding: 2px 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #8cecff;
+}
+
+.kpi-hw-link:hover {
+  color: #d2fbff;
+  text-decoration: underline;
+}
+
 .kpi-card {
   padding: 12px 15px 10px;
   min-height: 121px;

@@ -1,5 +1,6 @@
 import { icon } from '../core/icons.js';
 import { subscribe, getState } from '../core/store.js';
+import { api } from '../core/api.js';
 import {
   subscribeTelemetry,
   getFrame,
@@ -125,8 +126,8 @@ const TEMPLATE = `
   </div>
 
   <div class="kpi-grid" aria-label="实时遥测">
-    <article class="panel kpi-card" title="实测平均采样率 = 窗口内间隔数 ÷ 时间跨度；中位周期与抖动另列。滚动窗口上限 420 间隔；TARGET 是设置值，不是显示值。">
-      <div class="kpi-head"><span class="panel-kicker"><span>TELEMETRY RATE · MEAN</span></span><span class="kpi-tag" id="ov-rate-target">AVG · TARGET 250</span></div>
+    <article class="panel kpi-card" title="这是 Hub 对 XInput 虚拟手柄的采样率（上限 250Hz），不是 USB 手柄的硬件回报率。平均采样率 = 窗口内间隔数 ÷ 时间跨度；中位周期与抖动另列；滚动窗口上限 420 间隔。硬件 Raw HID 回报率见下方独占实测。">
+      <div class="kpi-head"><span class="panel-kicker"><span>HUB XINPUT SAMPLE RATE · AVG</span></span><span class="kpi-tag" id="ov-rate-target">AVG · 设置 250 Hz</span></div>
       <div class="kpi-body">
         <div class="kpi-value-wrap"><span class="kpi-value" id="ov-rate-value">—</span><span class="kpi-unit">Hz</span></div>
         <div class="kpi-chart" id="ov-rate-chart">${sparklineMarkup([], { width: 138, height: 42, color: 'var(--cyan)' })}</div>
@@ -160,7 +161,13 @@ const TEMPLATE = `
     </article>
   </div>
 
-  <p class="kpi-provenance" id="ov-kpi-provenance">实测口径：平均采样率 = 窗口内间隔数 ÷ 时间跨度（滚动窗口上限 420 个间隔）；延迟 = 采样时间戳 → 本页面收到（同一台机的单向观测，不含手柄/驱动与游戏渲染）。离开会话即清空，非演示数据。</p>
+  <div class="kpi-hw-line" id="ov-hw-line">
+    <span class="kpi-hw-label">硬件 Raw HID 回报率（USB 有线）</span>
+    <span class="kpi-hw-text" id="ov-hw-text">读取上次独占实测…</span>
+    <button type="button" class="kpi-hw-link" data-goto="lab">去输入实验室实测 →</button>
+  </div>
+
+  <p class="kpi-provenance" id="ov-kpi-provenance">实测口径：本卡片是 Hub 对 XInput 虚拟手柄的采样率，最高 250Hz，不是手柄硬件回报率；硬件 Raw HID 约 980Hz，见上方独占实测（测量时虚拟手柄会暂停数秒）。</p>
 
   <div class="overview-lower">
     <section class="panel activity-panel">
@@ -356,7 +363,7 @@ function updateKpis(frame) {
   const rateMetric = metrics.source.count > 2 ? metrics.source : metrics.arrival;
   const active = frame.connected && rateMetric.count > 2;
   const targetHz = getState().settings?.telemetryRateHz;
-  if (rateTarget) rateTarget.textContent = targetHz ? `AVG · TARGET ${targetHz}` : 'MEASURED AVG';
+  if (rateTarget) rateTarget.textContent = targetHz ? `AVG · 设置 ${targetHz} Hz · 上限 250` : 'MEASURED AVG · 上限 250';
   if (rateEl) rateEl.textContent = active && rateMetric.rate ? formatNumber(rateMetric.rate, 1) : '—';
   if (rateSub) rateSub.textContent = active
     ? `滚动窗口 ${rateMetric.count} 间隔 · 会话 ${getSession().samples} 帧`
@@ -366,8 +373,8 @@ function updateKpis(frame) {
     : 'JITTER —';
   if (provenance) {
     provenance.textContent = active
-      ? `实测口径：平均采样率 = ${rateMetric.count} 个时间间隔 ÷ ${formatNumber(rateMetric.windowMs / 1000, 2)} s（中位 ${formatNumber(rateMetric.median, 1)} ms，σ ${formatNumber(rateMetric.jitter, 2)} ms；滚动窗口上限 420 间隔）· 本会话累计 ${getSession().samples} 帧。延迟 = 采样时间戳 → 本页面收到（同一台机的单向观测，不含手柄/驱动与游戏渲染）。当前来源：${frame.source}${frame.demo ? '（DEMO 演示信号）' : '（真实输入）'}。`
-      : '实测口径：平均采样率 = 窗口内间隔数 ÷ 时间跨度（滚动窗口上限 420 个间隔）；延迟 = 采样时间戳 → 本页面收到（同一台机的单向观测，不含手柄/驱动与游戏渲染）。当前无实时样本，旧会话数据已清空。';
+      ? `实测口径：平均采样率 = ${rateMetric.count} 个时间间隔 ÷ ${formatNumber(rateMetric.windowMs / 1000, 2)} s（中位 ${formatNumber(rateMetric.median, 1)} ms，σ ${formatNumber(rateMetric.jitter, 2)} ms；滚动窗口上限 420 间隔）· 本会话累计 ${getSession().samples} 帧。这是 Hub 的 XInput 采样率（上限 250Hz），不是手柄硬件回报率；USB 原始 HID 约 980Hz（见上方独占实测）。延迟 = 采样时间戳 → 本页面收到（同一台机的单向观测，不含手柄/驱动与游戏渲染）。当前来源：${frame.source}${frame.demo ? '（DEMO 演示信号）' : '（真实输入）'}。`
+      : '实测口径：本卡片是 Hub 对 XInput 虚拟手柄的采样率（上限 250Hz），不是手柄硬件回报率；硬件 Raw HID 约 980Hz（见上方独占实测）。平均采样率 = 窗口内间隔数 ÷ 时间跨度；延迟 = 采样时间戳 → 本页面收到（单向观测）。当前无实时样本，旧会话数据已清空。';
   }
   updateSparkline(rateSvg, getSourceSeries().slice(-90), { width: 138, height: 42, domain: active ? { min: 0, max: Math.max(8, rateMetric.p95 ?? 8) } : { min: 0, max: 8 } });
 
@@ -457,6 +464,35 @@ export function mountOverview(root, ctx) {
       return null;
     });
 
+  let rawHidLatest = null;
+  let rawHidLoaded = false;
+
+  function renderRawHidRate() {
+    const el = document.getElementById('ov-hw-text');
+    if (!el) return;
+    if (rawHidLatest?.ok) {
+      const at = rawHidLatest.measuredAt
+        ? new Date(rawHidLatest.measuredAt).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+        : '';
+      el.innerHTML = `上次独占实测 <b>${formatNumber(rawHidLatest.observedHz, 1)} Hz</b> · 中位 ${formatNumber(rawHidLatest.medianMs, 3)} ms · P95 ${formatNumber(rawHidLatest.p95Ms, 3)} ms · ${escapeHtml(at)}（${formatNumber(rawHidLatest.reports)} 份 / ${formatNumber(rawHidLatest.durationS, 2)} s）`;
+    } else if (!rawHidLoaded) {
+      el.textContent = '读取上次独占实测…';
+    } else {
+      el.textContent = '尚未实测：连接 USB 后到输入实验室点「实测 Raw HID 4 秒」（会暂停虚拟手柄约 5 秒）。';
+    }
+  }
+
+  async function loadRawHidRate() {
+    try {
+      const result = await api.rawHidLatest();
+      rawHidLatest = result?.latest || null;
+    } catch {
+      rawHidLatest = null;
+    }
+    rawHidLoaded = true;
+    if (!disposed) renderRawHidRate();
+  }
+
   function refreshStatus(state) {
     if (disposed) return;
     lastStatus = state.status;
@@ -537,6 +573,8 @@ export function mountOverview(root, ctx) {
   updateHud(getFrame());
   updateKpis(getFrame());
   renderEventList();
+  renderRawHidRate();
+  loadRawHidRate();
 
   return {
     cleanup() {

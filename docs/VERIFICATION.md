@@ -315,6 +315,23 @@
 - 截图：`docs/screenshots/link-redesign-v040-waiting.png`、`...-associated.png`、`...-wireless.png`、`...-advanced.png`（隔离 mock 场景，非真实硬件状态截图）。
 - 运行中 v0.3.2 在改版期间保持运行未重启；0.4.0 已构建/上传，切换时机另行确认。
 
+### 1.29 有线 1000Hz：硬件 Raw HID vs XInput 层 vs Hub 采样率的实测（0.4.1，02:55–03:10）
+
+**结论：不是伪造，但把 Hub 的 250Hz 采样率展示成“TELEMETRY RATE”会造成误解；已在 0.4.1 分开标注。**
+
+| 层 | 实测/定义 | 证据 |
+|---|---|---|
+| 硬件 USB Raw HID | **979.5Hz**（中位 0.998ms，P95 1.172ms，P99 1.993ms，>5ms 0；3918 份/4.00s，23:58 独占测量） | `raw-hid-latest.json` / Input Lab Raw HID 面板；`wired_bridge.py` 每收到 11 字节报告即 `vigem_target_x360_update` |
+| XInput 虚拟手柄层（1kHz 轮询） | 995.5 次读取/s，其中 **2139/3982 次** 是新 `PacketNumber`（约 **535 个新包/s**；变化间隔中位 1.00ms、P95 5.00ms、max 10ms）；GetState 成本中位 0.009ms | 新增只读 `tools/verify/XInputRateProbe`（本轮真机运行，未写 bridge/receiver） |
+| XInput 虚拟手柄层（250Hz 轮询） | 1000 次读取/4s，918 次是新包（**约 230 个/s**） | 同上探针第二轮 |
+| Hub 采样率 | 上限写死 **250Hz**（`SettingsService.MaxTelemetryRateHz=250`，`TelemetryService.MaxRateHz=250`）；本轮运行 UI 实测 **230.9Hz**（滚动窗口平均；中位 4.0ms、JITTER 0.57ms） | `/api/status` `/api/telemetry` 与概览 DOM |
+
+- **为什么会有 250 而不是 1000**：Hub 的遥测链路读取的是 ViGEm 虚拟 Xbox 手柄的 XInput 状态，并以 250Hz 采样目标生成画面帧；它没有直接读取 1kHz USB HID 报告。1000Hz 只在 Input Lab 的 `Raw HID 4 秒` 独占测量中短暂读取（会暂停 bridge 约 5 秒）。
+- **本轮未重跑 Raw HID 测量**：用户正使用有线连接，exclusive 测量会暂停虚拟手柄数秒；采用上次 23:58 的持久结果并明确标“上次独占实测”。新增 XInput 探针是只读的，不影响当前连接。
+- **0.4.1 UI 修正**：概览 `TELEMETRY RATE · MEAN` → `HUB XINPUT SAMPLE RATE · AVG`；chip `AVG · 设置 250 Hz · 上限 250`；新增 `硬件 Raw HID 回报率（USB 有线）` 行（读 `/api/rawhid/latest`，显示上次实测 Hz/中位/P95/时间，按钮跳到输入实验室）与“不是硬件回报率”的可见口径；Input Lab 改称 `XINPUT SAMPLE RATE · HUB` 并指向 Raw HID 面板。
+- **未提高采样上限**：XInput 层 1kHz 轮询只得到约 535 个新包/s，把 Hub 目标调到 1000 只会增加 SSE/UI 负载，不能恢复 1000Hz 硬件报告；连续 1000Hz Raw 遥测需要改造 bridge/采集链路（未做，列入边界）。
+- 测试：`link_ui_tests.py` 56 项、`TelemetryMetricTests` 13 项、`DnsLogCountTests` 16 项保持通过；新增 `overview_rate_tests.py` **7 项 PASS**（隔离静态页 + mock API/SSE）：标题为 `HUB XINPUT SAMPLE RATE`、chip 有“上限 250”、可见口径含“不是手柄硬件回报率”、Raw HID 行显示上次 979.5Hz/0.998ms/时间、实时采样值非 `—`、可跳转输入实验室、0 console error；`XInputRateProbe` 只读实测；JS 语法检查通过。截图 `docs/screenshots/overview-rate-clarity-v041.png`。
+
 ## 2. 仍未验证 / 未交付
 
 > 核心“无线模式 + 代理同时可用”已在 §1.19（00:56:50–00:57:43）与 §1.23（01:14:08 起）两次真机通过，用户确认“现在又可以了”。下表只列仍未验收/未交付的边界，不否定已完成项。
