@@ -1,0 +1,179 @@
+# Stadia Hub
+
+**把 Google Stadia Controller 的固件、热点、配网、输入验证与 3D 遥测，收束成一个精美、可靠、由你掌控的本地桌面应用。**
+
+> 版本：`0.3.1` · Windows 11 x64 · 本地优先 / 无云端账号
+>
+> 当前里程碑：**代理共存 + 无线真机连通（DTLS/输入/虚拟手柄，代理保持在线）+ USB 有线桥接 + 实时 3D 主控台 + 原生输入实验室 + 固件工坊（只读预检 + 受控实验性写入）+ 驱动管理**已经落地；实体 Stadia 的 USB 与无线通道均已在本机进入 3D/遥测（无线证据见 [验证记录 §1.19/§1.23/§1.25](docs/VERIFICATION.md) 与 [无线在线截图](docs/screenshots/wireless-connected-v030.png)）。**0.3.1 起「启动无线链路」自动执行一次 UAC ICS 重置，根治“重启链路后只剩 Wi-Fi 已关联”**（端到端已验收）；复盘见 [RETROSPECTIVE.md](docs/RETROSPECTIVE.md)。Guide/Capture/Assistant 真机 raw 命中、固件真机写入/回滚仍待专项验收。
+
+> **0.3.1 实时性修复**：状态/遥测/界面全部经过 `ControllerLiveness` 与新鲜度门控；关闭热点后不再显示“无线在线/旧电量/旧事件”，断开时事件带清空并显示 NO SIGNAL。见 [验证记录 §1.26](docs/VERIFICATION.md)。
+
+![Stadia Hub 主控台（真实 USB 手柄在线）](docs/screenshots/overview-v022.png)
+
+关闭热点后的真实离线界面（0.3.1，无假在线/旧事件）：[offline-realtime-v031.png](docs/screenshots/offline-realtime-v031.png)
+
+---
+
+## 1. 现在能做什么
+
+| 能力 | 状态 | 说明 |
+|---|---|---|
+| **无线手柄 + 代理同时在线** | ✅ 本机已实测 | 共存保护暂停 TUN、保留系统代理；实测热点开启期间 `7897` 代理访问 Google `204`、百度 `200`，直连百度 `200`、DeepSeek 可达；正常退出/关闭 Hub 会自动收束接收端、热点并恢复原代理模式 |
+| **单应用控制** | ✅ | `StadiaHub.exe` 内置本地引擎；没有 VBS/PS1 自启动、没有托盘挂件、没有独立后台控制脚本 |
+| **5GHz 热点控制** | ✅ | 读取/设置 SSID 与 WPA2 密码、开启/关闭、绑定检查；**重绑热点（修 DNS）** 可在不停止接收端的情况下修复“热点已开后重启接收端”的客户端 DNS 顺序陷阱；密码经环境变量传递，不写日志 |
+| **BLE 配网** | ✅ 真机成功（多次） | 复用已验证的 stadiacast BLE provisioner；00:42/00:48 两次真机配网成功并加入热点；无橙灯手柄时返回准确错误；凭据经 stdin 传入，不外露 |
+| **Stadiacast 接收端生命周期** | ✅ | 由 Hub 直接启动/停止，`/_status` 健康检查；自动处理 DNS-first 启动顺序 |
+| **USB 有线即插即用** | ✅ 实机已接入 / ⏳ 全按键待逐项验 | Hub 启动时自动启动已实测的 `wired_bridge.py`，当前真机 Stadia（`VID_18D1&PID_9400`）识别为 XInput slot 0，真实轴值进入 3D/遥测；不再需要 VBS 启动脚本 |
+| **有线 HID 电量** | ✅ 真机实测 | XInput 不提供百分比时，用 libusb 读取手柄 HID 电量控制报告（归档同款），概览 POWER CELL 显示真实百分比与 CHARGING；实测充电中 61%，首次约 690ms、缓存后 5–9ms |
+| **实时 3D 手柄** | ✅ | Sculta 构建的真手柄 GLB，18 个可寻址节点、实时高亮按键、摇杆倾斜、扳机行程；可旋转/缩放/重置 |
+| **输入实验室** | ✅ 界面 + 遥测 + 真机部分验收 | 17 键逐键验收、摇杆轨迹/范围、扳机 0–255 全覆盖、采样周期/到达周期/遥测年龄、报告导出。真机已覆盖 14/17 键、双扳机 255、摇杆 ±1；**独占 Raw HID 实测**约 976–981Hz、中位 0.999ms、P95 ~1.14ms；新增 **Raw 17 键补测**（Guide / Capture / Assistant 三个 XInput 不可见键，真机按键命中待操作验证） |
+| **固件库 + 开箱向导** | ✅ 只读预检 + 实验性写入门禁；⏳ 真机端到端写入/回滚未验证 | 真实 SHA-256、原生 PnP 阶段/序列号（真机 `99180YCAC5PS7C`）、驱动/工具链检查。设备物理进入 SDP/Flashloader 且预检通过后，「实验性写入…」才可用：输入序列号、勾选无备份与 eFuse 风险；写入中阻止退出。未完成真机写入/回滚验收，界面明确标注实验性 |
+| **驱动环境** | ✅ 状态探测 + 就绪零改动；⏳ UAC 安装真机回归 | 设置页显示 ViGEmBus / HidHide / VB-CABLE；三项就绪时不改系统；缺失时经 UAC 运行 Hub 管理的官方安装器并配置 HidHide 白名单，不写自启动、不建快捷方式 |
+| **主控台/连接中心/设置** | ✅ | 代理状态、链路就绪度、热点/接收端、演示信号、诊断快照、偏好保存 |
+| **PS4 模式 / 音频 / 热键 / 多手柄** | ⏳ | 未在本轮做硬件验收；不在 0.3.1 的“已通过”声明中 |
+
+---
+
+## 2. 立刻启动
+
+### 推荐方式：直接运行打包好的单应用
+
+```powershell
+Start-Process 'D:\Desktop\examples\手柄\stadia-hub\dist\StadiaHub-v0.3.1\StadiaHub.exe'
+```
+
+也可以双击同目录下的 `StadiaHub.exe`。它会：
+
+1. 在本进程内启动仅监听 `127.0.0.1` 的本地引擎（随机空闲端口，无固定暴露面）；
+2. 在 WebView2 无边框窗口中打开 Stadia Hub 控制台；
+3. 关闭窗口时先停止由 Hub 启动的接收端/热点，再恢复被共存保护暂停的 TUN，最后退出。
+
+> **不要**在 Hub 处于无线模式时手动再开 Clash 的 TUN；请使用「连接中心 → 启动无线链路 / 停止」。如果之前手动开过 TUN，Hub 检测到后会先暂停 TUN 再开热点。
+
+### 开发运行
+
+```powershell
+cd 'D:\Desktop\examples\手柄\stadia-hub'
+dotnet build src\StadiaHub.App\StadiaHub.App.csproj -c Release
+.\src\StadiaHub.App\bin\Release\net7.0-windows\StadiaHub.exe
+```
+
+仅运行后端（调 UI / 无窗口测试，默认 `http://127.0.0.1:5188`）：
+
+```powershell
+.\src\StadiaHub.Server\bin\Release\net7.0\StadiaHub.Server.exe --port 5188 --demo
+```
+
+需要：Windows 11 x64、已安装 .NET 7 Desktop + ASP.NET Core Runtime（本机已具备）、WebView2 Evergreen Runtime（本机 159.x）。`dist` 为框架依赖发布；0.3.1 仍引用本机 `D:\google stadia` 运行资产（详见 [未完成边界](docs/ROADMAP.md)）。
+
+---
+
+## 3. 代理 ↔ 无线热点：我们到底怎么修的
+
+### 已确认的故障链
+
+在 Windows 11 上，**Windows 移动热点（ICS / Wi‑Fi Direct）与 Clash Verge 的 TUN 模式叠加**会造成多默认路由/NLA 身份冲突，出现大量 `dial DIRECT ... i/o timeout`，连 `api.deepseek.com` 的通信也被打断。仅停止 stadiacast 不能恢复；关闭热点可恢复。stadiacast 占 `0.0.0.0:443` 是另一个独立的 Steam++ 冲突。详见 [代理研究报告](research/proxy/REPORT.md)。
+
+### 0.3.1 的稳定解法：共存保护
+
+Hub 不假装自己能修复 Windows 的 TUN/ICS 缺陷，而是把风险变成显式、可撤销的状态：
+
+```
+进入无线链路
+  1. 共存保护：GET Clash /configs → PATCH tun.enable=false → 等 TUN 网卡消失
+                必要时启用系统代理 127.0.0.1:7897（记录原值）
+  2. 接收端：启动 stadiacast（先占住 53/443/8008，保证 DNS helper 先监听）
+  3. 热点：启动 / 重绑 5GHz Windows 移动热点（ICS 绑定到已监听的 DNS helper）
+  4. 手柄：BLE 配网 → 返回 Hub 唤醒 → 两次短震动 + 稳定灯 → 进入输入实验室
+退出 / 关闭 Hub
+  1. 停止 stadiacast → 2. 关闭热点 → 3. 恢复原 TUN / 系统代理 → 4. 清空日志
+```
+
+**安全约束**
+
+- 热点或接收端还在运行时，`guard/disable` 会拒绝恢复 TUN（409）——不会在热点开启时把 TUN 重新打开。
+- 中途异常退出时，系统停留在 **TUN 关 + 系统代理开** 的可用状态；保护日志留在 `%LOCALAPPDATA%\StadiaHub\proxy-guard.json`，下次启动会提示并由你确认恢复。
+- 保护只通过 Clash 自己的本地控制管道 `\\.\pipe\verge-mihomo` 改 `tun.enable`；不改订阅、节点、DNS、路由或安全设置。
+- `Stadia Hub` 关闭窗口时走 `/api/app/shutdown` 做完整收束；不是直接杀进程。
+
+**实测结果（2026‑12‑17，本机）**
+
+| 场景 | 结果 |
+|---|---|
+| 热点 + 接收端 + 共存保护 | 系统代理 `7897` → Google `204`、百度 `200`；直连百度 `200`、DeepSeek `401`（端点存活）；`/_status` 健康 |
+| TUN On → Guard Enable | TUN 被暂停，`pausedTun=true`，系统代理继续工作 |
+| Guard Disable（热点已关） | TUN 恢复 `Meta Up`，直连 Google 恢复 `204` |
+| 会话中直接 `/api/app/shutdown` | 接收端全部退出、`192.168.137.1` 消失、代理仍 `204/200` |
+| 仅 `TUN Off + 系统代理 + 热点` | 代理可用，但不是“全流量代理”；依赖 TUN 的 UDP/游戏需等待后续独立 AP 或 TUN 级方案 |
+
+> **边界**：这是目前稳定且已验收的“无线手柄 + 代理同时在线”路径。系统代理覆盖浏览器与尊重 Windows 代理的应用；不读系统代理的 CLI/服务/UDP 流量不会自动走代理。真正的 TUN 全流量共存仍是研究项（候选：`route-address 0.0.0.0/1+128.0.0.0/1` + 关闭 IPv6、独立 AP 等），未拿用户网络再次裸测。详见 [研究报告 §7](research/proxy/REPORT.md)。
+
+---
+
+## 4. 界面地图
+
+| 页面 | 你在这里做什么 |
+|---|---|
+| **主控台** | 看 3D 手柄实时输入、连接/电量/链路就绪度、代理共存状态、采样周期、当前位置；一键进入连接或实验室 |
+| **连接中心** | 受保护地启动/停止无线链路；应用热点 SSID/密码；开关热点；启停接收端；BLE 配网；查看控制记录 |
+| **输入实验室** | 17 键逐键验收；摇杆轨迹/范围；扳机 0–255 曲线与覆盖；采样率/抖动/遥测年龄；**Raw HID 原始报告实测（约 976–981Hz，独占读取，虚拟手柄短暂离线后自动恢复）**；导出 JSON 报告 |
+| **固件工坊** | 识别当前设备；浏览并校验三张固件镜像；阅读安全底线；运行只读预检；SDP/Flashloader 下进入受控实验性写入（多确认 + 阻止退出） |
+| **设置** | 演示信号（明确标注 DEMO）、虚拟手柄模式偏好、遥测采样率、单应用开机启动、诊断快照 |
+
+实体手柄 USB 在线时的真实主控台：[overview-v022.png](docs/screenshots/overview-v022.png)；
+真实 PnP 身份与预检：[firmware-v022.png](docs/screenshots/firmware-v022.png)、[firmware-v022-preflight.png](docs/screenshots/firmware-v022-preflight.png)；驱动就绪与补齐入口：[settings-v022.png](docs/screenshots/settings-v022.png)；
+独占 Raw HID 实测（约 980Hz）：[lab-rate-v022.png](docs/screenshots/lab-rate-v022.png)。
+Raw 17 键补测面板：[lab-rawkey-v023.png](docs/screenshots/lab-rawkey-v023.png)、[补测说明弹窗](docs/screenshots/lab-rawkey-modal-v023.png)。
+Wi-Fi 已关联但未握手的提示与「重绑热点（修 DNS）」： [link-handshake-v026.png](docs/screenshots/link-handshake-v026.png)、[link-rebind-v026.png](docs/screenshots/link-rebind-v026.png)。
+
+截图见 [docs/screenshots/](docs/screenshots/)。3D 模型由 `sculta` 0.4.7 从零用代码构建，来源/节点/许可/复现方式见 [3D 报告](research/3d/REPORT.md)。
+
+---
+
+## 5. 目录
+
+```text
+stadia-hub/
+├─ src/
+│  ├─ StadiaHub.Server/       # 本地引擎：遥测、SSE、状态探测、网络控制、设置、固件库
+│  ├─ StadiaHub.App/          # 单应用 WPF + WebView2 外壳（内含本地引擎）
+│  └─ StadiaHub.Web/public/   # 零构建前端（ES Modules + Three.js 本地副本）
+├─ tools/
+│  ├─ experiments/hotspot.ps1 # 内部 WinRT 热点助手（被引擎调用，不面向用户/不自启）
+│  ├─ provision/              # BLE 配网 stdin→bleak 桥
+│  └─ dev/mock-server.mjs     # 仅开发 UI 用的 mock，不随发布
+├─ research/
+│  ├─ proxy/REPORT.md         # TUN × 热点根因、实验、候选修复
+│  └─ 3d/                     # sculta 源脚本、GLB、渲染、来源/许可、复现脚本
+├─ docs/                      # 架构、验证、路线、API、截图
+├─ dist/StadiaHub-v0.3.1/    # 可直接运行的发布目录
+└─ README.md
+```
+
+更细的模块边界和依赖规则：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)；端点：[docs/API.md](docs/API.md)；实测：[docs/VERIFICATION.md](docs/VERIFICATION.md)；下一步：[docs/ROADMAP.md](docs/ROADMAP.md)。
+
+---
+
+## 6. 重要边界（不藏）
+
+- **这是 0.3.1 里程碑，不是“所有功能均已认证”的最终版。** USB 与无线实体手柄均已接入并实时进入 XInput/3D/遥测，代理共存实测通过；Guide/Capture/Assistant 真机 raw 命中（17/17）、固件真机写入/回滚、PS4、音频、震动、热键、多手柄等仍需专项验收。
+- **Raw 17 键补测**的位映射/离线合成测试/合并逻辑已通过；真机上 Guide、Capture、Assistant 的 raw 命中需要你在 15 秒 Raw 窗口内按下才能完成 17/17 验收（XInput 永远看不到这 3 个键）。
+- **固件写入是实验性、强门禁、尚未真机端到端验收的能力。** 镜像 SHA、PnP 阶段、零售序列号、驱动/工具链与无备份/eFuse 确认缺一不可；仅当设备已物理进入 SDP/Flashloader 才可用，写入期间拒绝关闭 Hub。**没有完整 Flash 备份与完成过的回滚演练**；普通模式、未确认或无效序列号都会被后端拒绝。风险与归档恢复步骤见 docs/ROADMAP 与代码注释。
+- **`dist` 目前依赖本机 `D:\google stadia` 的 stadiacast / Python venv / 固件与已安装驱动**；把运行时、驱动安装器与签名安装包打进一个可迁移发行版是下一阶段工作。
+- **驱动安装的就绪路径已实测**（本机三项 READY，不触发 UAC、不改系统）；**缺失时的 UAC 提升安装路径已实现但未在本机实际触发**（需要卸载驱动或新机才能演练）；结果 JSON 与日志在 `%LOCALAPPDATA%\StadiaHub\logs\drivers-install-result.json(.log)`。
+- **TUN 全流量共存尚未解决**；当前稳定方案是系统代理 + TUN 隔离。不要在 Hub 无线会话期间手动切回 TUN。
+- 模型尺寸为约 164.5 × 115.6 × 58.7 mm（官方 163 × 105 × 65），差异与简化见 3D 报告；参考图仅本地研究，未嵌入发布物。
+- 3D 与内部研究资料包含 GPL-3.0 的 sculta 构建工具引用、CC 参考图说明与未公开发布边界，见相应报告。
+
+---
+
+## 7. 文档
+
+- [版本发布说明 v0.3.1](docs/releases/v0.3.1.md) · [GitHub Releases](https://github.com/ccdyx-001/stadia-hub/releases)
+- [架构与模块边界](docs/ARCHITECTURE.md)
+- [验证记录与限制](docs/VERIFICATION.md)
+- [下一步路线](docs/ROADMAP.md)
+- [HTTP / SSE API](docs/API.md)
+- [更新日志](CHANGELOG.md)
+- [代理共存研究报告](research/proxy/REPORT.md)
+- [3D 模型研究、节点与复现](research/3d/REPORT.md)

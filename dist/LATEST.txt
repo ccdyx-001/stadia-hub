@@ -1,0 +1,7 @@
+StadiaHub-v0.3.1
+
+Latest package:
+  dist\StadiaHub-v0.3.1\StadiaHub.exe
+  dist\StadiaHub-v0.3.1-win-x64.zip
+
+0.3.1: real-time liveness gating (hotspot Off/client 0/stale last_seen => offline; no ghost XInput/battery/LIVE events); NO SIGNAL on disconnect. Includes 0.3.0 automatic UAC ICS reset.

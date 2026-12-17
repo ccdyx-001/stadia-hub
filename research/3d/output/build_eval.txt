@@ -1,0 +1,229 @@
+OK [313.00ms] parts=70 unit=mm
+- Assistant_Dot_1: V=48 F=26 WT=ok NM=0 B=0 g=0 vol=1.407 bbox=[-15.89,25.93,22.75]..[-13.51,28.29,23.76] size=[2.38,2.37,1.02]
+  tags: bottom(1) side(24) top(1)
+- Assistant_Dot_2: V=48 F=26 WT=ok NM=0 B=0 g=0 vol=0.487 bbox=[-13.01,23.82,22.09]..[-11.61,25.25,22.81] size=[1.40,1.43,0.72]
+  tags: bottom(1) side(24) top(1)
+- Assistant_Dot_3: V=48 F=26 WT=ok NM=0 B=0 g=0 vol=0.334 bbox=[-12.86,25.83,22.72]..[-11.70,27.04,23.37] size=[1.16,1.20,0.65]
+  tags: bottom(1) side(24) top(1)
+- Assistant_Dot_4: V=48 F=26 WT=ok NM=0 B=0 g=0 vol=0.115 bbox=[-11.44,27.06,23.10]..[-10.76,27.81,23.61] size=[0.68,0.74,0.51]
+  tags: bottom(1) side(24) top(1)
+- Body: V=8426 F=16848 WT=ok NM=0 B=0 g=0 vol=359039.501 bbox=[-82.09,-57.20,-29.79]..[82.09,51.53,26.94] size=[164.18,108.73,56.73]
+  tags: bottom(488) loft(15872) top(488)
+- Body_Seam: V=7936 F=15872 WT=ok NM=0 B=0 g=1 vol=219.662 bbox=[-82.27,-57.38,-24.53]..[82.27,51.71,2.94] size=[164.54,109.09,27.47]
+  tags: bottom(3968) hole(3968) side(3968) top(3968)
+- Btn_A_Cap: V=386 F=432 WT=ok NM=0 B=0 g=0 vol=542.798 bbox=[43.10,6.88,12.54]..[54.90,19.37,20.62] size=[11.80,12.49,8.09]
+  tags: cap(96) profile(336)
+- Btn_A_Label: V=96 F=72 WT=ok NM=0 B=0 g=0 vol=2.180 bbox=[47.51,10.16,18.39]..[50.49,14.26,19.98] size=[2.98,4.09,1.59]
+  tags: back(12) bottom(12) front(12) left(12) right(12) text(72) top(12)
+- Btn_Assistant_Cap: V=266 F=308 WT=ok NM=0 B=0 g=0 vol=255.306 bbox=[-17.00,22.46,17.55]..[-8.20,31.88,24.03] size=[8.80,9.42,6.47]
+  tags: cap(88) profile(220)
+- Btn_B_Cap: V=386 F=432 WT=ok NM=0 B=0 g=0 vol=542.798 bbox=[54.10,17.88,15.98]..[65.90,30.37,24.06] size=[11.80,12.49,8.09]
+  tags: cap(96) profile(336)
+- Btn_B_Label: V=88 F=66 WT=ok NM=0 B=0 g=0 vol=2.434 bbox=[58.51,21.16,21.83]..[61.49,25.26,23.42] size=[2.98,4.09,1.59]
+  tags: back(11) bottom(11) front(11) left(11) right(11) text(66) top(11)
+- Btn_Back_Cap: V=70 F=62 WT=ok NM=0 B=0 g=0 vol=277.113 bbox=[-26.80,34.97,21.58]..[-14.40,42.09,27.10] size=[12.40,7.13,5.52]
+  tags: bevel(50) bottom(1) side(10) top(1)
+- Btn_Capture_Cap: V=266 F=308 WT=ok NM=0 B=0 g=0 vol=255.306 bbox=[8.20,22.46,17.55]..[17.00,31.88,24.03] size=[8.80,9.42,6.47]
+  tags: cap(88) profile(220)
+- Btn_Guide_Cap: V=394 F=448 WT=ok NM=0 B=0 g=0 vol=761.183 bbox=[-6.90,-6.11,8.49]..[6.90,8.32,17.27] size=[13.80,14.43,8.79]
+  tags: cap(112) profile(336)
+- Btn_Guide_Logo: V=120 F=62 WT=ok NM=0 B=0 g=0 vol=9.764 bbox=[-3.82,-2.31,14.67]..[3.78,2.60,16.60] size=[7.60,4.91,1.93]
+  tags: bottom(1) side(60) top(1)
+- Btn_LB_Body: V=100 F=82 WT=ok NM=0 B=0 g=0 vol=1562.042 bbox=[-59.84,37.56,11.21]..[-39.32,53.66,24.18] size=[20.52,16.10,12.97]
+  tags: cap_end(1) cap_start(1) sweep(80)
+- Btn_LB_EndA: V=482 F=512 WT=ok NM=0 B=0 g=0 vol=363.230 bbox=[-45.69,44.87,14.36]..[-36.79,53.77,23.26] size=[8.90,8.90,8.90]
+  tags: surface(512)
+- Btn_LB_EndB: V=482 F=512 WT=ok NM=0 B=0 g=0 vol=363.230 bbox=[-61.32,36.80,11.84]..[-52.42,45.70,20.74] size=[8.90,8.90,8.90]
+  tags: surface(512)
+- Btn_RB_Body: V=100 F=82 WT=ok NM=0 B=0 g=0 vol=1562.042 bbox=[39.32,37.56,11.21]..[59.84,53.66,24.18] size=[20.52,16.10,12.97]
+  tags: cap_end(1) cap_start(1) sweep(80)
+- Btn_RB_EndA: V=482 F=512 WT=ok NM=0 B=0 g=0 vol=363.230 bbox=[36.79,44.87,14.36]..[45.69,53.77,23.26] size=[8.90,8.90,8.90]
+  tags: surface(512)
+- Btn_RB_EndB: V=482 F=512 WT=ok NM=0 B=0 g=0 vol=363.230 bbox=[52.42,36.80,11.84]..[61.32,45.70,20.74] size=[8.90,8.90,8.90]
+  tags: surface(512)
+- Btn_Start_Cap: V=70 F=62 WT=ok NM=0 B=0 g=0 vol=277.113 bbox=[14.40,34.97,21.58]..[26.80,42.09,27.10] size=[12.40,7.13,5.52]
+  tags: bevel(50) bottom(1) side(10) top(1)
+- Btn_X_Cap: V=386 F=432 WT=ok NM=0 B=0 g=0 vol=542.798 bbox=[32.10,17.88,15.98]..[43.90,30.37,24.06] size=[11.80,12.49,8.09]
+  tags: cap(96) profile(336)
+- Btn_X_Label: V=104 F=78 WT=ok NM=0 B=0 g=0 vol=1.553 bbox=[36.51,21.16,21.83]..[39.49,25.26,23.42] size=[2.98,4.09,1.59]
+  tags: back(13) bottom(13) front(13) left(13) right(13) text(78) top(13)
+- Btn_Y_Cap: V=386 F=432 WT=ok NM=0 B=0 g=0 vol=542.798 bbox=[43.10,28.88,19.42]..[54.90,41.37,27.50] size=[11.80,12.49,8.09]
+  tags: cap(96) profile(336)
+- Btn_Y_Label: V=80 F=60 WT=ok NM=0 B=0 g=0 vol=1.194 bbox=[47.51,32.16,25.27]..[50.49,36.26,26.86] size=[2.98,4.09,1.59]
+  tags: back(10) bottom(10) front(10) left(10) right(10) text(60) top(10)
+- Capture_Bracket_1: V=26 F=15 WT=ok NM=0 B=0 g=0 vol=0.489 bbox=[10.39,24.37,22.29]..[12.09,26.10,23.11] size=[1.70,1.73,0.82]
+  tags: bottom(1) side(13) top(1)
+- Capture_Bracket_2: V=28 F=16 WT=ok NM=0 B=0 g=0 vol=0.478 bbox=[13.17,24.42,22.31]..[14.81,26.13,23.12] size=[1.64,1.71,0.81]
+  tags: bottom(1) side(14) top(1)
+- Capture_Bracket_3: V=28 F=16 WT=ok NM=0 B=0 g=0 vol=0.466 bbox=[10.39,26.68,23.02]..[12.07,28.36,23.82] size=[1.68,1.68,0.80]
+  tags: bottom(1) side(14) top(1)
+- Capture_Bracket_4: V=28 F=16 WT=ok NM=0 B=0 g=0 vol=0.427 bbox=[13.14,26.73,23.03]..[14.79,28.36,23.82] size=[1.65,1.63,0.79]
+  tags: bottom(1) side(14) top(1)
+- Dpad_Center: V=394 F=448 WT=ok NM=0 B=0 g=0 vol=419.299 bbox=[-53.25,19.10,17.13]..[-44.75,29.24,26.70] size=[8.50,10.15,9.56]
+  tags: cap(112) profile(336)
+- Dpad_Down: V=180 F=162 WT=ok NM=0 B=0 g=0 vol=838.701 bbox=[-54.60,9.53,14.40]..[-43.40,25.19,25.37] size=[11.20,15.66,10.97]
+  tags: bottom(1) loft(160) top(1)
+- Dpad_Gasket: V=144 F=74 WT=ok NM=0 B=0 g=0 vol=369.917 bbox=[-64.87,9.59,14.48]..[-33.13,40.08,24.59] size=[31.74,30.49,10.11]
+  tags: bottom(1) side(72) top(1)
+- Dpad_Left: V=180 F=162 WT=ok NM=0 B=0 g=0 vol=838.701 bbox=[-63.90,18.25,16.90]..[-49.00,30.22,26.56] size=[14.90,11.97,9.66]
+  tags: bottom(1) loft(160) top(1)
+- Dpad_Right: V=180 F=162 WT=ok NM=0 B=0 g=0 vol=838.701 bbox=[-49.00,18.25,16.90]..[-34.10,30.22,26.56] size=[14.90,11.97,9.66]
+  tags: bottom(1) loft(160) top(1)
+- Dpad_Up: V=180 F=162 WT=ok NM=0 B=0 g=0 vol=838.701 bbox=[-54.60,23.01,18.40]..[-43.40,39.02,28.87] size=[11.20,16.01,10.47]
+  tags: bottom(1) loft(160) top(1)
+- Gasket_Btn_A: V=192 F=192 WT=ok NM=0 B=0 g=1 vol=10.156 bbox=[42.66,7.08,13.71]..[55.34,19.38,18.13] size=[12.68,12.30,4.41]
+  tags: bore(48) bottom(48) side(48) top(48)
+- Gasket_Btn_Assistant: V=160 F=160 WT=ok NM=0 B=0 g=1 vol=6.844 bbox=[-17.46,22.51,18.58]..[-7.74,31.95,22.01] size=[9.72,9.44,3.43]
+  tags: bore(40) bottom(40) side(40) top(40)
+- Gasket_Btn_B: V=192 F=192 WT=ok NM=0 B=0 g=1 vol=10.156 bbox=[53.66,18.08,17.15]..[66.34,30.38,21.57] size=[12.68,12.30,4.41]
+  tags: bore(48) bottom(48) side(48) top(48)
+- Gasket_Btn_Back: V=40 F=60 WT=ok NM=0 B=0 g=1 vol=6.711 bbox=[-27.11,35.09,22.40]..[-14.09,42.19,25.24] size=[13.02,7.11,2.84]
+  tags: bottom(20) hole(10) side(10) top(20)
+- Gasket_Btn_Capture: V=160 F=160 WT=ok NM=0 B=0 g=1 vol=6.844 bbox=[7.74,22.51,18.58]..[17.46,31.95,22.01] size=[9.72,9.44,3.43]
+  tags: bore(40) bottom(40) side(40) top(40)
+- Gasket_Btn_Start: V=40 F=60 WT=ok NM=0 B=0 g=1 vol=6.711 bbox=[14.09,35.09,22.40]..[27.11,42.19,25.24] size=[13.02,7.11,2.84]
+  tags: bottom(20) hole(10) side(10) top(20)
+- Gasket_Btn_X: V=192 F=192 WT=ok NM=0 B=0 g=1 vol=10.156 bbox=[31.66,18.08,17.15]..[44.34,30.38,21.57] size=[12.68,12.30,4.41]
+  tags: bore(48) bottom(48) side(48) top(48)
+- Gasket_Btn_Y: V=192 F=192 WT=ok NM=0 B=0 g=1 vol=10.156 bbox=[42.66,29.08,20.59]..[55.34,41.38,25.01] size=[12.68,12.30,4.41]
+  tags: bore(48) bottom(48) side(48) top(48)
+- Gasket_Guide: V=224 F=224 WT=ok NM=0 B=0 g=1 vol=14.516 bbox=[-7.42,-5.96,9.62]..[7.42,8.42,14.71] size=[14.84,14.37,5.10]
+  tags: bore(56) bottom(56) side(56) top(56)
+- Headphone_Jack_Core: V=72 F=38 WT=ok NM=0 B=0 g=0 vol=6.632 bbox=[-2.06,-4.50,2.54]..[2.06,-4.00,6.66] size=[4.12,0.50,4.12]
+  tags: bottom(1) side(36) top(1)
+- Headphone_Jack_Ring: V=144 F=144 WT=ok NM=0 B=0 g=1 vol=37.742 bbox=[-3.20,-5.00,1.40]..[3.20,-3.00,7.80] size=[6.40,2.00,6.40]
+  tags: bore(36) bottom(36) side(36) top(36)
+- Menu_Bar_1: V=20 F=12 WT=ok NM=0 B=0 g=0 vol=1.390 bbox=[17.65,38.89,26.75]..[23.55,39.81,27.28] size=[5.90,0.92,0.53]
+  tags: bottom(1) side(10) top(1)
+- Menu_Bar_2: V=20 F=12 WT=ok NM=0 B=0 g=0 vol=1.390 bbox=[17.65,37.34,26.26]..[23.55,38.26,26.79] size=[5.90,0.92,0.53]
+  tags: bottom(1) side(10) top(1)
+- Menu_Bar_3: V=20 F=12 WT=ok NM=0 B=0 g=0 vol=1.390 bbox=[17.65,35.78,25.77]..[23.55,36.70,26.30] size=[5.90,0.92,0.53]
+  tags: bottom(1) side(10) top(1)
+- Mic_Hole: V=40 F=22 WT=ok NM=0 B=0 g=0 vol=0.594 bbox=[-0.62,-5.11,0.28]..[0.62,-4.61,1.52] size=[1.24,0.50,1.24]
+  tags: bottom(1) side(20) top(1)
+- Option_Dot_1: V=48 F=26 WT=ok NM=0 B=0 g=0 vol=0.718 bbox=[-21.46,36.94,26.14]..[-19.76,38.66,26.95] size=[1.70,1.72,0.81]
+  tags: bottom(1) side(24) top(1)
+- Option_Dot_2: V=48 F=26 WT=ok NM=0 B=0 g=0 vol=0.668 bbox=[-18.85,36.94,26.14]..[-17.21,38.60,26.93] size=[1.64,1.66,0.79]
+  tags: bottom(1) side(24) top(1)
+- Option_Dot_3: V=48 F=26 WT=ok NM=0 B=0 g=0 vol=0.718 bbox=[-24.01,36.94,26.14]..[-22.31,38.66,26.95] size=[1.70,1.72,0.81]
+  tags: bottom(1) side(24) top(1)
+- Status_LED: V=48 F=26 WT=ok NM=0 B=0 g=0 vol=0.763 bbox=[8.45,1.49,12.38]..[10.15,3.21,13.22] size=[1.70,1.72,0.83]
+  tags: bottom(1) side(24) top(1)
+- StickBezel_L: V=784 F=784 WT=ok NM=0 B=0 g=1 vol=226.002 bbox=[-43.50,-10.03,7.87]..[-15.30,16.96,17.61] size=[28.20,26.98,9.74]
+  tags: surface(784)
+- StickBezel_R: V=784 F=784 WT=ok NM=0 B=0 g=1 vol=226.002 bbox=[15.30,-10.03,7.87]..[43.50,16.96,17.61] size=[28.20,26.98,9.74]
+  tags: surface(784)
+- StickRing_L: V=1120 F=1120 WT=ok NM=0 B=0 g=1 vol=1060.832 bbox=[-42.05,-8.67,7.23]..[-16.75,15.68,18.00] size=[25.30,24.36,10.78]
+  tags: surface(1120)
+- StickRing_R: V=1120 F=1120 WT=ok NM=0 B=0 g=1 vol=1060.832 bbox=[16.75,-8.67,7.23]..[42.05,15.68,18.00] size=[25.30,24.36,10.78]
+  tags: surface(1120)
+- StickWell_L: V=80 F=42 WT=ok NM=0 B=0 g=0 vol=271.257 bbox=[-37.90,-4.91,9.89]..[-20.90,11.68,16.11] size=[17.00,16.58,6.22]
+  tags: bottom(1) side(40) top(1)
+- StickWell_R: V=80 F=42 WT=ok NM=0 B=0 g=0 vol=271.257 bbox=[20.90,-4.91,9.89]..[37.90,11.68,16.11] size=[17.00,16.58,6.22]
+  tags: bottom(1) side(40) top(1)
+- Stick_L_Cap: V=786 F=840 WT=ok NM=0 B=0 g=0 vol=2829.987 bbox=[-41.25,-11.14,12.70]..[-17.55,11.88,28.74] size=[23.70,23.03,16.04]
+  tags: cap(112) profile(728)
+- Stick_L_Trim: V=784 F=784 WT=ok NM=0 B=0 g=1 vol=77.228 bbox=[-40.57,-11.00,21.07]..[-18.23,10.37,28.60] size=[22.34,21.37,7.53]
+  tags: surface(784)
+- Stick_R_Cap: V=786 F=840 WT=ok NM=0 B=0 g=0 vol=2829.987 bbox=[17.55,-11.14,12.70]..[41.25,11.88,28.74] size=[23.70,23.03,16.04]
+  tags: cap(112) profile(728)
+- Stick_R_Trim: V=784 F=784 WT=ok NM=0 B=0 g=1 vol=77.228 bbox=[18.23,-11.00,21.07]..[40.57,10.37,28.60] size=[22.34,21.37,7.53]
+  tags: surface(784)
+- Trigger_L: V=396 F=354 WT=ok NM=0 B=0 g=0 vol=10159.104 bbox=[-69.17,37.76,-21.42]..[-37.23,58.24,14.42] size=[31.94,20.49,35.83]
+  tags: bottom(1) loft(352) top(1)
+- Trigger_R: V=396 F=354 WT=ok NM=0 B=0 g=0 vol=10159.104 bbox=[37.23,37.76,-21.42]..[69.17,58.24,14.42] size=[31.94,20.49,35.83]
+  tags: bottom(1) loft(352) top(1)
+- USBC_Port: V=20 F=12 WT=ok NM=0 B=0 g=0 vol=12.415 bbox=[-4.60,51.77,8.52]..[4.60,52.22,11.88] size=[9.20,0.45,3.36]
+  tags: bottom(1) side(10) top(1)
+- USBC_Tongue: V=8 F=6 WT=ok NM=0 B=0 g=0 vol=1.618 bbox=[-2.90,51.98,9.89]..[2.90,52.43,10.51] size=[5.80,0.45,0.62]
+  tags: back(1) bottom(1) front(1) left(1) right(1) top(1)
+- USBC_Trim: V=20 F=12 WT=ok NM=0 B=0 g=0 vol=39.001 bbox=[-5.30,51.22,7.85]..[5.30,52.12,12.55] size=[10.60,0.90,4.70]
+  tags: bottom(1) side(10) top(1)
+diff: +Assistant_Dot_1 (vol=1.407); +Assistant_Dot_2 (vol=0.487); +Assistant_Dot_3 (vol=0.334); +Assistant_Dot_4 (vol=0.115); +Body (vol=359039.501); +Body_Seam (vol=219.662); +Btn_A_Cap (vol=542.798); +Btn_A_Label (vol=2.180); +Btn_Assistant_Cap (vol=255.306); +Btn_B_Cap (vol=542.798); +Btn_B_Label (vol=2.434); +Btn_Back_Cap (vol=277.113); +Btn_Capture_Cap (vol=255.306); +Btn_Guide_Cap (vol=761.183); +Btn_Guide_Logo (vol=9.764); +Btn_LB_Body (vol=1562.042); +Btn_LB_EndA (vol=363.230); +Btn_LB_EndB (vol=363.230); +Btn_RB_Body (vol=1562.042); +Btn_RB_EndA (vol=363.230); +Btn_RB_EndB (vol=363.230); +Btn_Start_Cap (vol=277.113); +Btn_X_Cap (vol=542.798); +Btn_X_Label (vol=1.553); +Btn_Y_Cap (vol=542.798); +Btn_Y_Label (vol=1.194); +Capture_Bracket_1 (vol=0.489); +Capture_Bracket_2 (vol=0.478); +Capture_Bracket_3 (vol=0.466); +Capture_Bracket_4 (vol=0.427); +Dpad_Center (vol=419.299); +Dpad_Down (vol=838.701); +Dpad_Gasket (vol=369.917); +Dpad_Left (vol=838.701); +Dpad_Right (vol=838.701); +Dpad_Up (vol=838.701); +Gasket_Btn_A (vol=10.156); +Gasket_Btn_Assistant (vol=6.844); +Gasket_Btn_B (vol=10.156); +Gasket_Btn_Back (vol=6.711); +Gasket_Btn_Capture (vol=6.844); +Gasket_Btn_Start (vol=6.711); +Gasket_Btn_X (vol=10.156); +Gasket_Btn_Y (vol=10.156); +Gasket_Guide (vol=14.516); +Headphone_Jack_Core (vol=6.632); +Headphone_Jack_Ring (vol=37.742); +Menu_Bar_1 (vol=1.390); +Menu_Bar_2 (vol=1.390); +Menu_Bar_3 (vol=1.390); +Mic_Hole (vol=0.594); +Option_Dot_1 (vol=0.718); +Option_Dot_2 (vol=0.668); +Option_Dot_3 (vol=0.718); +Status_LED (vol=0.763); +StickBezel_L (vol=226.002); +StickBezel_R (vol=226.002); +StickRing_L (vol=1060.832); +StickRing_R (vol=1060.832); +StickWell_L (vol=271.257); +StickWell_R (vol=271.257); +Stick_L_Cap (vol=2829.987); +Stick_L_Trim (vol=77.228); +Stick_R_Cap (vol=2829.987); +Stick_R_Trim (vol=77.228); +Trigger_L (vol=10159.104); +Trigger_R (vol=10159.104); +USBC_Port (vol=12.415); +USBC_Tongue (vol=1.618); +USBC_Trim (vol=39.001)
+lint[WARN|THIN_WALL]: Body_Seam: paper-thin geometry (wall_proxy=0.0014 < 0.0050)
+lint[WARN|PART_INTERSECTION]: Assistant_Dot_1<->Btn_Assistant_Cap: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Assistant_Dot_2<->Btn_Assistant_Cap: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Assistant_Dot_3<->Btn_Assistant_Cap: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Assistant_Dot_4<->Btn_Assistant_Cap: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Body_Seam: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_A_Cap: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_Assistant_Cap: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_B_Cap: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_Back_Cap: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_Capture_Cap: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_Guide_Cap: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_LB_Body: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_LB_EndA: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_LB_EndB: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_RB_Body: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_RB_EndA: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_RB_EndB: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_Start_Cap: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_X_Cap: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Btn_Y_Cap: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Dpad_Center: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Dpad_Down: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Dpad_Gasket: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Dpad_Left: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Dpad_Right: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Dpad_Up: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Gasket_Btn_A: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Gasket_Btn_Assistant: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Gasket_Btn_B: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Gasket_Btn_Back: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Gasket_Btn_Capture: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Gasket_Btn_Start: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Gasket_Btn_X: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Gasket_Btn_Y: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Gasket_Guide: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Headphone_Jack_Core: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Headphone_Jack_Ring: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Mic_Hole: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->StickBezel_L: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->StickBezel_R: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->StickRing_L: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->StickRing_R: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->StickWell_L: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->StickWell_R: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Trigger_L: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->Trigger_R: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body<->USBC_Trim: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body_Seam<->Trigger_L: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Body_Seam<->Trigger_R: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_A_Cap<->Btn_A_Label: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_B_Cap<->Btn_B_Label: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_Capture_Cap<->Capture_Bracket_1: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_Capture_Cap<->Capture_Bracket_2: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_Capture_Cap<->Capture_Bracket_3: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_Capture_Cap<->Capture_Bracket_4: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_Guide_Cap<->Btn_Guide_Logo: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_LB_Body<->Btn_LB_EndA: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_LB_Body<->Btn_LB_EndB: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_LB_Body<->Trigger_L: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_LB_EndB<->Trigger_L: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_RB_Body<->Btn_RB_EndA: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_RB_Body<->Btn_RB_EndB: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_RB_Body<->Trigger_R: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_RB_EndB<->Trigger_R: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_X_Cap<->Btn_X_Label: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Btn_Y_Cap<->Btn_Y_Label: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Dpad_Center<->Dpad_Down: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Dpad_Center<->Dpad_Gasket: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Dpad_Center<->Dpad_Left: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Dpad_Center<->Dpad_Right: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Dpad_Center<->Dpad_Up: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Dpad_Down<->Dpad_Gasket: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Dpad_Gasket<->Dpad_Left: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Dpad_Gasket<->Dpad_Right: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Dpad_Gasket<->Dpad_Up: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Headphone_Jack_Core<->Headphone_Jack_Ring: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Headphone_Jack_Ring<->Mic_Hole: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: StickBezel_L<->StickRing_L: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: StickBezel_R<->StickRing_R: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: StickRing_L<->StickWell_L: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: StickRing_R<->StickWell_R: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Stick_L_Cap<->Stick_L_Trim: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: Stick_R_Cap<->Stick_R_Trim: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: USBC_Port<->USBC_Tongue: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: USBC_Port<->USBC_Trim: parts volumetrically interpenetrate (add clearance or boolean-union)
+lint[WARN|PART_INTERSECTION]: USBC_Tongue<->USBC_Trim: parts volumetrically interpenetrate (add clearance or boolean-union)

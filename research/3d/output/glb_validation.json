@@ -1,0 +1,4782 @@
+{
+ "file": "D:\\Desktop\\examples\\手柄\\stadia-hub\\research\\3d\\output\\stadia-controller.glb",
+ "bytes": 1410112,
+ "bin_bytes": 1341624,
+ "generator": "sculta-core 0.4.7",
+ "node_count": 84,
+ "mesh_count": 70,
+ "mesh_node_count": 70,
+ "material_count": 14,
+ "total_primitives": 70,
+ "total_vertices": 39498,
+ "total_triangles": 65612,
+ "axes": {
+  "gltf": "Y-up, right-handed; +Y = top face/up; +Z = player/notch/headphone-jack side (sculta -Y); -Z = far top edge with USB-C/bumpers/triggers (sculta +Y); +X = controller right (B / Stick_R); -X = controller left (X / D-pad / Stick_L)",
+  "sculta_to_gltf": "gltf = (x, z, -y) * 0.001 (mm -> m)",
+  "sculta_axes": "Z-up; +Y = far/top edge; -Y = player/notch side; +X = right"
+ },
+ "overall_bbox_sculta_mm": {
+  "min": [
+   -82.27,
+   -57.38,
+   -29.79
+  ],
+  "max": [
+   82.27,
+   58.24,
+   28.87
+  ]
+ },
+ "overall_size_sculta_mm_xyz": [
+  164.54,
+  115.62,
+  58.66
+ ],
+ "overall_bbox_gltf_m": {
+  "min": [
+   -0.0823,
+   -0.0298,
+   -0.0582
+  ],
+  "max": [
+   0.0823,
+   0.0289,
+   0.0574
+  ]
+ },
+ "overall_size_gltf_m_xyz": [
+  0.1645,
+  0.0587,
+  0.1156
+ ],
+ "overall_center_sculta_mm": [
+  0.0,
+  -0.46,
+  -0.43
+ ],
+ "missing_required": [],
+ "controls": {
+  "Body": {
+   "name": "Body",
+   "index": 5,
+   "kind": "mesh",
+   "mesh": "Body",
+   "triangles": 16848,
+   "materials": [
+    "shell_white"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -82.09,
+     -57.2,
+     -29.79
+    ],
+    "max": [
+     82.09,
+     51.53,
+     26.94
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "Btn_A": {
+   "name": "Btn_A",
+   "index": 7,
+   "kind": "group",
+   "children": [
+    "Btn_A_Cap",
+    "Btn_A_Label"
+   ],
+   "local_translation_sculta_mm": [
+    49.0,
+    13.2,
+    16.01
+   ],
+   "world_origin_sculta_mm": [
+    49.0,
+    13.2,
+    16.01
+   ],
+   "pivot_sculta_mm": [
+    49.0,
+    13.2,
+    16.01
+   ],
+   "local_translation_gltf_m": [
+    0.049,
+    0.016014,
+    -0.0132
+   ],
+   "world_translation_gltf_m": [
+    0.049,
+    0.016014,
+    -0.0132
+   ],
+   "child_details": [
+    {
+     "name": "Btn_A_Cap",
+     "index": 8,
+     "kind": "mesh",
+     "mesh": "Btn_A_Cap",
+     "triangles": 768,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       43.1,
+       6.88,
+       12.54
+      ],
+      "max": [
+       54.9,
+       19.37,
+       20.62
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -49.0,
+      -13.2,
+      -16.01
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.049,
+      -0.016014,
+      0.0132
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Btn_A_Label",
+     "index": 9,
+     "kind": "mesh",
+     "mesh": "Btn_A_Label",
+     "triangles": 144,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       47.51,
+       10.16,
+       18.39
+      ],
+      "max": [
+       50.49,
+       14.26,
+       19.98
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -49.0,
+      -13.2,
+      -16.01
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.049,
+      -0.016014,
+      0.0132
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "Btn_B": {
+   "name": "Btn_B",
+   "index": 11,
+   "kind": "group",
+   "children": [
+    "Btn_B_Cap",
+    "Btn_B_Label"
+   ],
+   "local_translation_sculta_mm": [
+    60.0,
+    24.2,
+    19.45
+   ],
+   "world_origin_sculta_mm": [
+    60.0,
+    24.2,
+    19.45
+   ],
+   "pivot_sculta_mm": [
+    60.0,
+    24.2,
+    19.45
+   ],
+   "local_translation_gltf_m": [
+    0.06,
+    0.019454,
+    -0.0242
+   ],
+   "world_translation_gltf_m": [
+    0.06,
+    0.019454,
+    -0.0242
+   ],
+   "child_details": [
+    {
+     "name": "Btn_B_Cap",
+     "index": 12,
+     "kind": "mesh",
+     "mesh": "Btn_B_Cap",
+     "triangles": 768,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       54.1,
+       17.88,
+       15.98
+      ],
+      "max": [
+       65.9,
+       30.37,
+       24.06
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -60.0,
+      -24.2,
+      -19.45
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.06,
+      -0.019454,
+      0.0242
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Btn_B_Label",
+     "index": 13,
+     "kind": "mesh",
+     "mesh": "Btn_B_Label",
+     "triangles": 132,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       58.51,
+       21.16,
+       21.83
+      ],
+      "max": [
+       61.49,
+       25.26,
+       23.42
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -60.0,
+      -24.2,
+      -19.45
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.06,
+      -0.019454,
+      0.0242
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "Btn_X": {
+   "name": "Btn_X",
+   "index": 31,
+   "kind": "group",
+   "children": [
+    "Btn_X_Cap",
+    "Btn_X_Label"
+   ],
+   "local_translation_sculta_mm": [
+    38.0,
+    24.2,
+    19.45
+   ],
+   "world_origin_sculta_mm": [
+    38.0,
+    24.2,
+    19.45
+   ],
+   "pivot_sculta_mm": [
+    38.0,
+    24.2,
+    19.45
+   ],
+   "local_translation_gltf_m": [
+    0.038,
+    0.019454,
+    -0.0242
+   ],
+   "world_translation_gltf_m": [
+    0.038,
+    0.019454,
+    -0.0242
+   ],
+   "child_details": [
+    {
+     "name": "Btn_X_Cap",
+     "index": 32,
+     "kind": "mesh",
+     "mesh": "Btn_X_Cap",
+     "triangles": 768,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       32.1,
+       17.88,
+       15.98
+      ],
+      "max": [
+       43.9,
+       30.37,
+       24.06
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -38.0,
+      -24.2,
+      -19.45
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.038,
+      -0.019454,
+      0.0242
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Btn_X_Label",
+     "index": 33,
+     "kind": "mesh",
+     "mesh": "Btn_X_Label",
+     "triangles": 156,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       36.51,
+       21.16,
+       21.83
+      ],
+      "max": [
+       39.49,
+       25.26,
+       23.42
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -38.0,
+      -24.2,
+      -19.45
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.038,
+      -0.019454,
+      0.0242
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "Btn_Y": {
+   "name": "Btn_Y",
+   "index": 34,
+   "kind": "group",
+   "children": [
+    "Btn_Y_Cap",
+    "Btn_Y_Label"
+   ],
+   "local_translation_sculta_mm": [
+    49.0,
+    35.2,
+    22.89
+   ],
+   "world_origin_sculta_mm": [
+    49.0,
+    35.2,
+    22.89
+   ],
+   "pivot_sculta_mm": [
+    49.0,
+    35.2,
+    22.89
+   ],
+   "local_translation_gltf_m": [
+    0.049,
+    0.022894,
+    -0.0352
+   ],
+   "world_translation_gltf_m": [
+    0.049,
+    0.022894,
+    -0.0352
+   ],
+   "child_details": [
+    {
+     "name": "Btn_Y_Cap",
+     "index": 35,
+     "kind": "mesh",
+     "mesh": "Btn_Y_Cap",
+     "triangles": 768,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       43.1,
+       28.88,
+       19.42
+      ],
+      "max": [
+       54.9,
+       41.37,
+       27.5
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -49.0,
+      -35.2,
+      -22.89
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.049,
+      -0.022894,
+      0.0352
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Btn_Y_Label",
+     "index": 36,
+     "kind": "mesh",
+     "mesh": "Btn_Y_Label",
+     "triangles": 120,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       47.51,
+       32.16,
+       25.27
+      ],
+      "max": [
+       50.49,
+       36.26,
+       26.86
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -49.0,
+      -35.2,
+      -22.89
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.049,
+      -0.022894,
+      0.0352
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "Btn_Dpad": {
+   "name": "Btn_Dpad",
+   "index": 41,
+   "kind": "group",
+   "children": [
+    "Dpad_Center",
+    "Dpad_Down",
+    "Dpad_Left",
+    "Dpad_Right",
+    "Dpad_Up"
+   ],
+   "local_translation_sculta_mm": [
+    -49.0,
+    24.8,
+    19.64
+   ],
+   "world_origin_sculta_mm": [
+    -49.0,
+    24.8,
+    19.64
+   ],
+   "pivot_sculta_mm": [
+    -49.0,
+    24.8,
+    19.64
+   ],
+   "local_translation_gltf_m": [
+    -0.049,
+    0.019641,
+    -0.0248
+   ],
+   "world_translation_gltf_m": [
+    -0.049,
+    0.019641,
+    -0.0248
+   ],
+   "child_details": [
+    {
+     "name": "Dpad_Center",
+     "index": 42,
+     "kind": "mesh",
+     "mesh": "Dpad_Center",
+     "triangles": 784,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -53.25,
+       19.1,
+       17.13
+      ],
+      "max": [
+       -44.75,
+       29.24,
+       26.7
+      ]
+     },
+     "local_translation_sculta_mm": [
+      49.0,
+      -24.8,
+      -19.64
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.049,
+      -0.019641,
+      0.0248
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Dpad_Down",
+     "index": 43,
+     "kind": "mesh",
+     "mesh": "Dpad_Down",
+     "triangles": 356,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -54.6,
+       9.53,
+       14.4
+      ],
+      "max": [
+       -43.4,
+       25.19,
+       25.37
+      ]
+     },
+     "local_translation_sculta_mm": [
+      49.0,
+      -24.8,
+      -19.64
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.049,
+      -0.019641,
+      0.0248
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Dpad_Left",
+     "index": 45,
+     "kind": "mesh",
+     "mesh": "Dpad_Left",
+     "triangles": 356,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -63.9,
+       18.25,
+       16.9
+      ],
+      "max": [
+       -49.0,
+       30.22,
+       26.56
+      ]
+     },
+     "local_translation_sculta_mm": [
+      49.0,
+      -24.8,
+      -19.64
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.049,
+      -0.019641,
+      0.0248
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Dpad_Right",
+     "index": 46,
+     "kind": "mesh",
+     "mesh": "Dpad_Right",
+     "triangles": 356,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -49.0,
+       18.25,
+       16.9
+      ],
+      "max": [
+       -34.1,
+       30.22,
+       26.56
+      ]
+     },
+     "local_translation_sculta_mm": [
+      49.0,
+      -24.8,
+      -19.64
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.049,
+      -0.019641,
+      0.0248
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Dpad_Up",
+     "index": 47,
+     "kind": "mesh",
+     "mesh": "Dpad_Up",
+     "triangles": 356,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -54.6,
+       23.01,
+       18.4
+      ],
+      "max": [
+       -43.4,
+       39.02,
+       28.87
+      ]
+     },
+     "local_translation_sculta_mm": [
+      49.0,
+      -24.8,
+      -19.64
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.049,
+      -0.019641,
+      0.0248
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "Btn_LB": {
+   "name": "Btn_LB",
+   "index": 21,
+   "kind": "group",
+   "children": [
+    "Btn_LB_Body",
+    "Btn_LB_EndA",
+    "Btn_LB_EndB"
+   ],
+   "local_translation_sculta_mm": [
+    -49.24,
+    46.05,
+    17.78
+   ],
+   "world_origin_sculta_mm": [
+    -49.24,
+    46.05,
+    17.78
+   ],
+   "pivot_sculta_mm": [
+    -49.24,
+    46.05,
+    17.78
+   ],
+   "local_translation_gltf_m": [
+    -0.04924,
+    0.01778,
+    -0.04605
+   ],
+   "world_translation_gltf_m": [
+    -0.04924,
+    0.01778,
+    -0.04605
+   ],
+   "child_details": [
+    {
+     "name": "Btn_LB_Body",
+     "index": 22,
+     "kind": "mesh",
+     "mesh": "Btn_LB_Body",
+     "triangles": 196,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -59.84,
+       37.56,
+       11.21
+      ],
+      "max": [
+       -39.32,
+       53.66,
+       24.18
+      ]
+     },
+     "local_translation_sculta_mm": [
+      49.24,
+      -46.05,
+      -17.78
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.04924,
+      -0.01778,
+      0.04605
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Btn_LB_EndA",
+     "index": 23,
+     "kind": "mesh",
+     "mesh": "Btn_LB_EndA",
+     "triangles": 960,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -45.69,
+       44.87,
+       14.36
+      ],
+      "max": [
+       -36.79,
+       53.77,
+       23.26
+      ]
+     },
+     "local_translation_sculta_mm": [
+      49.24,
+      -46.05,
+      -17.78
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.04924,
+      -0.01778,
+      0.04605
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Btn_LB_EndB",
+     "index": 24,
+     "kind": "mesh",
+     "mesh": "Btn_LB_EndB",
+     "triangles": 960,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -61.32,
+       36.8,
+       11.84
+      ],
+      "max": [
+       -52.42,
+       45.7,
+       20.74
+      ]
+     },
+     "local_translation_sculta_mm": [
+      49.24,
+      -46.05,
+      -17.78
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.04924,
+      -0.01778,
+      0.04605
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "Btn_RB": {
+   "name": "Btn_RB",
+   "index": 25,
+   "kind": "group",
+   "children": [
+    "Btn_RB_Body",
+    "Btn_RB_EndA",
+    "Btn_RB_EndB"
+   ],
+   "local_translation_sculta_mm": [
+    49.24,
+    46.05,
+    17.78
+   ],
+   "world_origin_sculta_mm": [
+    49.24,
+    46.05,
+    17.78
+   ],
+   "pivot_sculta_mm": [
+    49.24,
+    46.05,
+    17.78
+   ],
+   "local_translation_gltf_m": [
+    0.04924,
+    0.01778,
+    -0.04605
+   ],
+   "world_translation_gltf_m": [
+    0.04924,
+    0.01778,
+    -0.04605
+   ],
+   "child_details": [
+    {
+     "name": "Btn_RB_Body",
+     "index": 26,
+     "kind": "mesh",
+     "mesh": "Btn_RB_Body",
+     "triangles": 196,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       39.32,
+       37.56,
+       11.21
+      ],
+      "max": [
+       59.84,
+       53.66,
+       24.18
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -49.24,
+      -46.05,
+      -17.78
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.04924,
+      -0.01778,
+      0.04605
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Btn_RB_EndA",
+     "index": 27,
+     "kind": "mesh",
+     "mesh": "Btn_RB_EndA",
+     "triangles": 960,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       36.79,
+       44.87,
+       14.36
+      ],
+      "max": [
+       45.69,
+       53.77,
+       23.26
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -49.24,
+      -46.05,
+      -17.78
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.04924,
+      -0.01778,
+      0.04605
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Btn_RB_EndB",
+     "index": 28,
+     "kind": "mesh",
+     "mesh": "Btn_RB_EndB",
+     "triangles": 960,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       52.42,
+       36.8,
+       11.84
+      ],
+      "max": [
+       61.32,
+       45.7,
+       20.74
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -49.24,
+      -46.05,
+      -17.78
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.04924,
+      -0.01778,
+      0.04605
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "Trigger_L": {
+   "name": "Trigger_L",
+   "index": 79,
+   "kind": "mesh",
+   "mesh": "Trigger_L",
+   "triangles": 788,
+   "materials": [
+    "rubber_matte"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -69.17,
+     37.76,
+     -21.42
+    ],
+    "max": [
+     -37.23,
+     58.24,
+     14.42
+    ]
+   },
+   "local_translation_sculta_mm": [
+    -53.2,
+    43.5,
+    9.5
+   ],
+   "world_origin_sculta_mm": [
+    -53.2,
+    43.5,
+    9.5
+   ],
+   "pivot_sculta_mm": [
+    -53.2,
+    43.5,
+    9.5
+   ],
+   "local_translation_gltf_m": [
+    -0.0532,
+    0.0095,
+    -0.0435
+   ],
+   "world_translation_gltf_m": [
+    -0.0532,
+    0.0095,
+    -0.0435
+   ]
+  },
+  "Trigger_R": {
+   "name": "Trigger_R",
+   "index": 80,
+   "kind": "mesh",
+   "mesh": "Trigger_R",
+   "triangles": 788,
+   "materials": [
+    "rubber_matte"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     37.23,
+     37.76,
+     -21.42
+    ],
+    "max": [
+     69.17,
+     58.24,
+     14.42
+    ]
+   },
+   "local_translation_sculta_mm": [
+    53.2,
+    43.5,
+    9.5
+   ],
+   "world_origin_sculta_mm": [
+    53.2,
+    43.5,
+    9.5
+   ],
+   "pivot_sculta_mm": [
+    53.2,
+    43.5,
+    9.5
+   ],
+   "local_translation_gltf_m": [
+    0.0532,
+    0.0095,
+    -0.0435
+   ],
+   "world_translation_gltf_m": [
+    0.0532,
+    0.0095,
+    -0.0435
+   ]
+  },
+  "Btn_Back": {
+   "name": "Btn_Back",
+   "index": 14,
+   "kind": "group",
+   "children": [
+    "Btn_Back_Cap",
+    "Option_Dot_1",
+    "Option_Dot_2",
+    "Option_Dot_3"
+   ],
+   "local_translation_sculta_mm": [
+    -20.6,
+    38.6,
+    23.96
+   ],
+   "world_origin_sculta_mm": [
+    -20.6,
+    38.6,
+    23.96
+   ],
+   "pivot_sculta_mm": [
+    -20.6,
+    38.6,
+    23.96
+   ],
+   "local_translation_gltf_m": [
+    -0.0206,
+    0.023957,
+    -0.0386
+   ],
+   "world_translation_gltf_m": [
+    -0.0206,
+    0.023957,
+    -0.0386
+   ],
+   "child_details": [
+    {
+     "name": "Btn_Back_Cap",
+     "index": 15,
+     "kind": "mesh",
+     "mesh": "Btn_Back_Cap",
+     "triangles": 136,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -26.8,
+       34.97,
+       21.58
+      ],
+      "max": [
+       -14.4,
+       42.09,
+       27.1
+      ]
+     },
+     "local_translation_sculta_mm": [
+      20.6,
+      -38.6,
+      -23.96
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.0206,
+      -0.023957,
+      0.0386
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Option_Dot_1",
+     "index": 63,
+     "kind": "mesh",
+     "mesh": "Option_Dot_1",
+     "triangles": 92,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -21.46,
+       36.94,
+       26.14
+      ],
+      "max": [
+       -19.76,
+       38.66,
+       26.95
+      ]
+     },
+     "local_translation_sculta_mm": [
+      20.6,
+      -38.6,
+      -23.96
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.0206,
+      -0.023957,
+      0.0386
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Option_Dot_2",
+     "index": 64,
+     "kind": "mesh",
+     "mesh": "Option_Dot_2",
+     "triangles": 92,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -18.85,
+       36.94,
+       26.14
+      ],
+      "max": [
+       -17.21,
+       38.6,
+       26.93
+      ]
+     },
+     "local_translation_sculta_mm": [
+      20.6,
+      -38.6,
+      -23.96
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.0206,
+      -0.023957,
+      0.0386
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Option_Dot_3",
+     "index": 65,
+     "kind": "mesh",
+     "mesh": "Option_Dot_3",
+     "triangles": 92,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -24.01,
+       36.94,
+       26.14
+      ],
+      "max": [
+       -22.31,
+       38.66,
+       26.95
+      ]
+     },
+     "local_translation_sculta_mm": [
+      20.6,
+      -38.6,
+      -23.96
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.0206,
+      -0.023957,
+      0.0386
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "Btn_Start": {
+   "name": "Btn_Start",
+   "index": 29,
+   "kind": "group",
+   "children": [
+    "Btn_Start_Cap",
+    "Menu_Bar_1",
+    "Menu_Bar_2",
+    "Menu_Bar_3"
+   ],
+   "local_translation_sculta_mm": [
+    20.6,
+    38.6,
+    23.96
+   ],
+   "world_origin_sculta_mm": [
+    20.6,
+    38.6,
+    23.96
+   ],
+   "pivot_sculta_mm": [
+    20.6,
+    38.6,
+    23.96
+   ],
+   "local_translation_gltf_m": [
+    0.0206,
+    0.023957,
+    -0.0386
+   ],
+   "world_translation_gltf_m": [
+    0.0206,
+    0.023957,
+    -0.0386
+   ],
+   "child_details": [
+    {
+     "name": "Btn_Start_Cap",
+     "index": 30,
+     "kind": "mesh",
+     "mesh": "Btn_Start_Cap",
+     "triangles": 136,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       14.4,
+       34.97,
+       21.58
+      ],
+      "max": [
+       26.8,
+       42.09,
+       27.1
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -20.6,
+      -38.6,
+      -23.96
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.0206,
+      -0.023957,
+      0.0386
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Menu_Bar_1",
+     "index": 59,
+     "kind": "mesh",
+     "mesh": "Menu_Bar_1",
+     "triangles": 36,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       17.65,
+       38.89,
+       26.75
+      ],
+      "max": [
+       23.55,
+       39.81,
+       27.28
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -20.6,
+      -38.6,
+      -23.96
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.0206,
+      -0.023957,
+      0.0386
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Menu_Bar_2",
+     "index": 60,
+     "kind": "mesh",
+     "mesh": "Menu_Bar_2",
+     "triangles": 36,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       17.65,
+       37.34,
+       26.26
+      ],
+      "max": [
+       23.55,
+       38.26,
+       26.79
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -20.6,
+      -38.6,
+      -23.96
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.0206,
+      -0.023957,
+      0.0386
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Menu_Bar_3",
+     "index": 61,
+     "kind": "mesh",
+     "mesh": "Menu_Bar_3",
+     "triangles": 36,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       17.65,
+       35.78,
+       25.77
+      ],
+      "max": [
+       23.55,
+       36.7,
+       26.3
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -20.6,
+      -38.6,
+      -23.96
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.0206,
+      -0.023957,
+      0.0386
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "Btn_Guide": {
+   "name": "Btn_Guide",
+   "index": 18,
+   "kind": "group",
+   "children": [
+    "Btn_Guide_Cap",
+    "Btn_Guide_Logo"
+   ],
+   "local_translation_sculta_mm": [
+    0.0,
+    1.2,
+    12.26
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    1.2,
+    12.26
+   ],
+   "pivot_sculta_mm": [
+    0.0,
+    1.2,
+    12.26
+   ],
+   "local_translation_gltf_m": [
+    0.0,
+    0.012262,
+    -0.0012
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.012262,
+    -0.0012
+   ],
+   "child_details": [
+    {
+     "name": "Btn_Guide_Cap",
+     "index": 19,
+     "kind": "mesh",
+     "mesh": "Btn_Guide_Cap",
+     "triangles": 784,
+     "materials": [
+      "guide_light"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -6.9,
+       -6.11,
+       8.49
+      ],
+      "max": [
+       6.9,
+       8.32,
+       17.27
+      ]
+     },
+     "local_translation_sculta_mm": [
+      0.0,
+      -1.2,
+      -12.26
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.0,
+      -0.012262,
+      0.0012
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Btn_Guide_Logo",
+     "index": 20,
+     "kind": "mesh",
+     "mesh": "Btn_Guide_Logo",
+     "triangles": 236,
+     "materials": [
+      "logo_ink"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -3.82,
+       -2.31,
+       14.67
+      ],
+      "max": [
+       3.78,
+       2.6,
+       16.6
+      ]
+     },
+     "local_translation_sculta_mm": [
+      0.0,
+      -1.2,
+      -12.26
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.0,
+      -0.012262,
+      0.0012
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "Btn_Capture": {
+   "name": "Btn_Capture",
+   "index": 16,
+   "kind": "group",
+   "children": [
+    "Btn_Capture_Cap",
+    "Capture_Bracket_1",
+    "Capture_Bracket_2",
+    "Capture_Bracket_3",
+    "Capture_Bracket_4"
+   ],
+   "local_translation_sculta_mm": [
+    12.6,
+    27.2,
+    20.39
+   ],
+   "world_origin_sculta_mm": [
+    12.6,
+    27.2,
+    20.39
+   ],
+   "pivot_sculta_mm": [
+    12.6,
+    27.2,
+    20.39
+   ],
+   "local_translation_gltf_m": [
+    0.0126,
+    0.020392,
+    -0.0272
+   ],
+   "world_translation_gltf_m": [
+    0.0126,
+    0.020392,
+    -0.0272
+   ],
+   "child_details": [
+    {
+     "name": "Btn_Capture_Cap",
+     "index": 17,
+     "kind": "mesh",
+     "mesh": "Btn_Capture_Cap",
+     "triangles": 528,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       8.2,
+       22.46,
+       17.55
+      ],
+      "max": [
+       17.0,
+       31.88,
+       24.03
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -12.6,
+      -27.2,
+      -20.39
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.0126,
+      -0.020392,
+      0.0272
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Capture_Bracket_1",
+     "index": 37,
+     "kind": "mesh",
+     "mesh": "Capture_Bracket_1",
+     "triangles": 48,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       10.39,
+       24.37,
+       22.29
+      ],
+      "max": [
+       12.09,
+       26.1,
+       23.11
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -12.6,
+      -27.2,
+      -20.39
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.0126,
+      -0.020392,
+      0.0272
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Capture_Bracket_2",
+     "index": 38,
+     "kind": "mesh",
+     "mesh": "Capture_Bracket_2",
+     "triangles": 52,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       13.17,
+       24.42,
+       22.31
+      ],
+      "max": [
+       14.81,
+       26.13,
+       23.12
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -12.6,
+      -27.2,
+      -20.39
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.0126,
+      -0.020392,
+      0.0272
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Capture_Bracket_3",
+     "index": 39,
+     "kind": "mesh",
+     "mesh": "Capture_Bracket_3",
+     "triangles": 52,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       10.39,
+       26.68,
+       23.02
+      ],
+      "max": [
+       12.07,
+       28.36,
+       23.82
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -12.6,
+      -27.2,
+      -20.39
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.0126,
+      -0.020392,
+      0.0272
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Capture_Bracket_4",
+     "index": 40,
+     "kind": "mesh",
+     "mesh": "Capture_Bracket_4",
+     "triangles": 52,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       13.14,
+       26.73,
+       23.03
+      ],
+      "max": [
+       14.79,
+       28.36,
+       23.82
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -12.6,
+      -27.2,
+      -20.39
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.0126,
+      -0.020392,
+      0.0272
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "Btn_Assistant": {
+   "name": "Btn_Assistant",
+   "index": 0,
+   "kind": "group",
+   "children": [
+    "Assistant_Dot_1",
+    "Assistant_Dot_2",
+    "Assistant_Dot_3",
+    "Assistant_Dot_4",
+    "Btn_Assistant_Cap"
+   ],
+   "local_translation_sculta_mm": [
+    -12.6,
+    27.2,
+    20.39
+   ],
+   "world_origin_sculta_mm": [
+    -12.6,
+    27.2,
+    20.39
+   ],
+   "pivot_sculta_mm": [
+    -12.6,
+    27.2,
+    20.39
+   ],
+   "local_translation_gltf_m": [
+    -0.0126,
+    0.020392,
+    -0.0272
+   ],
+   "world_translation_gltf_m": [
+    -0.0126,
+    0.020392,
+    -0.0272
+   ],
+   "child_details": [
+    {
+     "name": "Assistant_Dot_1",
+     "index": 1,
+     "kind": "mesh",
+     "mesh": "Assistant_Dot_1",
+     "triangles": 92,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -15.89,
+       25.93,
+       22.75
+      ],
+      "max": [
+       -13.51,
+       28.29,
+       23.76
+      ]
+     },
+     "local_translation_sculta_mm": [
+      12.6,
+      -27.2,
+      -20.39
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.0126,
+      -0.020392,
+      0.0272
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Assistant_Dot_2",
+     "index": 2,
+     "kind": "mesh",
+     "mesh": "Assistant_Dot_2",
+     "triangles": 92,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -13.01,
+       23.82,
+       22.09
+      ],
+      "max": [
+       -11.61,
+       25.25,
+       22.81
+      ]
+     },
+     "local_translation_sculta_mm": [
+      12.6,
+      -27.2,
+      -20.39
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.0126,
+      -0.020392,
+      0.0272
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Assistant_Dot_3",
+     "index": 3,
+     "kind": "mesh",
+     "mesh": "Assistant_Dot_3",
+     "triangles": 92,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -12.86,
+       25.83,
+       22.72
+      ],
+      "max": [
+       -11.7,
+       27.04,
+       23.37
+      ]
+     },
+     "local_translation_sculta_mm": [
+      12.6,
+      -27.2,
+      -20.39
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.0126,
+      -0.020392,
+      0.0272
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Assistant_Dot_4",
+     "index": 4,
+     "kind": "mesh",
+     "mesh": "Assistant_Dot_4",
+     "triangles": 92,
+     "materials": [
+      "legend"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -11.44,
+       27.06,
+       23.1
+      ],
+      "max": [
+       -10.76,
+       27.81,
+       23.61
+      ]
+     },
+     "local_translation_sculta_mm": [
+      12.6,
+      -27.2,
+      -20.39
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.0126,
+      -0.020392,
+      0.0272
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Btn_Assistant_Cap",
+     "index": 10,
+     "kind": "mesh",
+     "mesh": "Btn_Assistant_Cap",
+     "triangles": 528,
+     "materials": [
+      "rubber_black"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -17.0,
+       22.46,
+       17.55
+      ],
+      "max": [
+       -8.2,
+       31.88,
+       24.03
+      ]
+     },
+     "local_translation_sculta_mm": [
+      12.6,
+      -27.2,
+      -20.39
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.0126,
+      -0.020392,
+      0.0272
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "Stick_L": {
+   "name": "Stick_L",
+   "index": 73,
+   "kind": "group",
+   "children": [
+    "Stick_L_Cap",
+    "Stick_L_Trim"
+   ],
+   "local_translation_sculta_mm": [
+    -29.4,
+    3.4,
+    12.95
+   ],
+   "world_origin_sculta_mm": [
+    -29.4,
+    3.4,
+    12.95
+   ],
+   "pivot_sculta_mm": [
+    -29.4,
+    3.4,
+    12.95
+   ],
+   "local_translation_gltf_m": [
+    -0.0294,
+    0.01295,
+    -0.0034
+   ],
+   "world_translation_gltf_m": [
+    -0.0294,
+    0.01295,
+    -0.0034
+   ],
+   "child_details": [
+    {
+     "name": "Stick_L_Cap",
+     "index": 74,
+     "kind": "mesh",
+     "mesh": "Stick_L_Cap",
+     "triangles": 1568,
+     "materials": [
+      "rubber_matte"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -41.25,
+       -11.14,
+       12.7
+      ],
+      "max": [
+       -17.55,
+       11.88,
+       28.74
+      ]
+     },
+     "local_translation_sculta_mm": [
+      29.4,
+      -3.4,
+      -12.95
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.0294,
+      -0.01295,
+      0.0034
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Stick_L_Trim",
+     "index": 75,
+     "kind": "mesh",
+     "mesh": "Stick_L_Trim",
+     "triangles": 1568,
+     "materials": [
+      "rubber_trim"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       -40.57,
+       -11.0,
+       21.07
+      ],
+      "max": [
+       -18.23,
+       10.37,
+       28.6
+      ]
+     },
+     "local_translation_sculta_mm": [
+      29.4,
+      -3.4,
+      -12.95
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      0.0294,
+      -0.01295,
+      0.0034
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  "Stick_R": {
+   "name": "Stick_R",
+   "index": 76,
+   "kind": "group",
+   "children": [
+    "Stick_R_Cap",
+    "Stick_R_Trim"
+   ],
+   "local_translation_sculta_mm": [
+    29.4,
+    3.4,
+    12.95
+   ],
+   "world_origin_sculta_mm": [
+    29.4,
+    3.4,
+    12.95
+   ],
+   "pivot_sculta_mm": [
+    29.4,
+    3.4,
+    12.95
+   ],
+   "local_translation_gltf_m": [
+    0.0294,
+    0.01295,
+    -0.0034
+   ],
+   "world_translation_gltf_m": [
+    0.0294,
+    0.01295,
+    -0.0034
+   ],
+   "child_details": [
+    {
+     "name": "Stick_R_Cap",
+     "index": 77,
+     "kind": "mesh",
+     "mesh": "Stick_R_Cap",
+     "triangles": 1568,
+     "materials": [
+      "rubber_matte"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       17.55,
+       -11.14,
+       12.7
+      ],
+      "max": [
+       41.25,
+       11.88,
+       28.74
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -29.4,
+      -3.4,
+      -12.95
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.0294,
+      -0.01295,
+      0.0034
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "Stick_R_Trim",
+     "index": 78,
+     "kind": "mesh",
+     "mesh": "Stick_R_Trim",
+     "triangles": 1568,
+     "materials": [
+      "rubber_trim"
+     ],
+     "world_bbox_sculta_mm": {
+      "min": [
+       18.23,
+       -11.0,
+       21.07
+      ],
+      "max": [
+       40.57,
+       10.37,
+       28.6
+      ]
+     },
+     "local_translation_sculta_mm": [
+      -29.4,
+      -3.4,
+      -12.95
+     ],
+     "world_origin_sculta_mm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "local_translation_gltf_m": [
+      -0.0294,
+      -0.01295,
+      0.0034
+     ],
+     "world_translation_gltf_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  }
+ },
+ "dpad_children": {
+  "Dpad_Up": {
+   "name": "Dpad_Up",
+   "index": 47,
+   "kind": "mesh",
+   "mesh": "Dpad_Up",
+   "triangles": 356,
+   "materials": [
+    "rubber_black"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -54.6,
+     23.01,
+     18.4
+    ],
+    "max": [
+     -43.4,
+     39.02,
+     28.87
+    ]
+   },
+   "local_translation_sculta_mm": [
+    49.0,
+    -24.8,
+    -19.64
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "local_translation_gltf_m": [
+    0.049,
+    -0.019641,
+    0.0248
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "Dpad_Down": {
+   "name": "Dpad_Down",
+   "index": 43,
+   "kind": "mesh",
+   "mesh": "Dpad_Down",
+   "triangles": 356,
+   "materials": [
+    "rubber_black"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -54.6,
+     9.53,
+     14.4
+    ],
+    "max": [
+     -43.4,
+     25.19,
+     25.37
+    ]
+   },
+   "local_translation_sculta_mm": [
+    49.0,
+    -24.8,
+    -19.64
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "local_translation_gltf_m": [
+    0.049,
+    -0.019641,
+    0.0248
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "Dpad_Left": {
+   "name": "Dpad_Left",
+   "index": 45,
+   "kind": "mesh",
+   "mesh": "Dpad_Left",
+   "triangles": 356,
+   "materials": [
+    "rubber_black"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -63.9,
+     18.25,
+     16.9
+    ],
+    "max": [
+     -49.0,
+     30.22,
+     26.56
+    ]
+   },
+   "local_translation_sculta_mm": [
+    49.0,
+    -24.8,
+    -19.64
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "local_translation_gltf_m": [
+    0.049,
+    -0.019641,
+    0.0248
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "Dpad_Right": {
+   "name": "Dpad_Right",
+   "index": 46,
+   "kind": "mesh",
+   "mesh": "Dpad_Right",
+   "triangles": 356,
+   "materials": [
+    "rubber_black"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -49.0,
+     18.25,
+     16.9
+    ],
+    "max": [
+     -34.1,
+     30.22,
+     26.56
+    ]
+   },
+   "local_translation_sculta_mm": [
+    49.0,
+    -24.8,
+    -19.64
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "local_translation_gltf_m": [
+    0.049,
+    -0.019641,
+    0.0248
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "Dpad_Center": {
+   "name": "Dpad_Center",
+   "index": 42,
+   "kind": "mesh",
+   "mesh": "Dpad_Center",
+   "triangles": 784,
+   "materials": [
+    "rubber_black"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -53.25,
+     19.1,
+     17.13
+    ],
+    "max": [
+     -44.75,
+     29.24,
+     26.7
+    ]
+   },
+   "local_translation_sculta_mm": [
+    49.0,
+    -24.8,
+    -19.64
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "local_translation_gltf_m": [
+    0.049,
+    -0.019641,
+    0.0248
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "tree": [
+  {
+   "name": "Btn_Assistant",
+   "index": 0,
+   "kind": "group",
+   "children": [
+    "Assistant_Dot_1",
+    "Assistant_Dot_2",
+    "Assistant_Dot_3",
+    "Assistant_Dot_4",
+    "Btn_Assistant_Cap"
+   ],
+   "local_translation_sculta_mm": [
+    -12.6,
+    27.2,
+    20.39
+   ],
+   "world_origin_sculta_mm": [
+    -12.6,
+    27.2,
+    20.39
+   ],
+   "pivot_sculta_mm": [
+    -12.6,
+    27.2,
+    20.39
+   ],
+   "local_translation_gltf_m": [
+    -0.0126,
+    0.020392,
+    -0.0272
+   ],
+   "world_translation_gltf_m": [
+    -0.0126,
+    0.020392,
+    -0.0272
+   ]
+  },
+  {
+   "name": "Body",
+   "index": 5,
+   "kind": "mesh",
+   "mesh": "Body",
+   "triangles": 16848,
+   "materials": [
+    "shell_white"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -82.09,
+     -57.2,
+     -29.79
+    ],
+    "max": [
+     82.09,
+     51.53,
+     26.94
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Body_Seam",
+   "index": 6,
+   "kind": "mesh",
+   "mesh": "Body_Seam",
+   "triangles": 15872,
+   "materials": [
+    "seam"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -82.27,
+     -57.38,
+     -24.53
+    ],
+    "max": [
+     82.27,
+     51.71,
+     2.94
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Btn_A",
+   "index": 7,
+   "kind": "group",
+   "children": [
+    "Btn_A_Cap",
+    "Btn_A_Label"
+   ],
+   "local_translation_sculta_mm": [
+    49.0,
+    13.2,
+    16.01
+   ],
+   "world_origin_sculta_mm": [
+    49.0,
+    13.2,
+    16.01
+   ],
+   "pivot_sculta_mm": [
+    49.0,
+    13.2,
+    16.01
+   ],
+   "local_translation_gltf_m": [
+    0.049,
+    0.016014,
+    -0.0132
+   ],
+   "world_translation_gltf_m": [
+    0.049,
+    0.016014,
+    -0.0132
+   ]
+  },
+  {
+   "name": "Btn_B",
+   "index": 11,
+   "kind": "group",
+   "children": [
+    "Btn_B_Cap",
+    "Btn_B_Label"
+   ],
+   "local_translation_sculta_mm": [
+    60.0,
+    24.2,
+    19.45
+   ],
+   "world_origin_sculta_mm": [
+    60.0,
+    24.2,
+    19.45
+   ],
+   "pivot_sculta_mm": [
+    60.0,
+    24.2,
+    19.45
+   ],
+   "local_translation_gltf_m": [
+    0.06,
+    0.019454,
+    -0.0242
+   ],
+   "world_translation_gltf_m": [
+    0.06,
+    0.019454,
+    -0.0242
+   ]
+  },
+  {
+   "name": "Btn_Back",
+   "index": 14,
+   "kind": "group",
+   "children": [
+    "Btn_Back_Cap",
+    "Option_Dot_1",
+    "Option_Dot_2",
+    "Option_Dot_3"
+   ],
+   "local_translation_sculta_mm": [
+    -20.6,
+    38.6,
+    23.96
+   ],
+   "world_origin_sculta_mm": [
+    -20.6,
+    38.6,
+    23.96
+   ],
+   "pivot_sculta_mm": [
+    -20.6,
+    38.6,
+    23.96
+   ],
+   "local_translation_gltf_m": [
+    -0.0206,
+    0.023957,
+    -0.0386
+   ],
+   "world_translation_gltf_m": [
+    -0.0206,
+    0.023957,
+    -0.0386
+   ]
+  },
+  {
+   "name": "Btn_Capture",
+   "index": 16,
+   "kind": "group",
+   "children": [
+    "Btn_Capture_Cap",
+    "Capture_Bracket_1",
+    "Capture_Bracket_2",
+    "Capture_Bracket_3",
+    "Capture_Bracket_4"
+   ],
+   "local_translation_sculta_mm": [
+    12.6,
+    27.2,
+    20.39
+   ],
+   "world_origin_sculta_mm": [
+    12.6,
+    27.2,
+    20.39
+   ],
+   "pivot_sculta_mm": [
+    12.6,
+    27.2,
+    20.39
+   ],
+   "local_translation_gltf_m": [
+    0.0126,
+    0.020392,
+    -0.0272
+   ],
+   "world_translation_gltf_m": [
+    0.0126,
+    0.020392,
+    -0.0272
+   ]
+  },
+  {
+   "name": "Btn_Guide",
+   "index": 18,
+   "kind": "group",
+   "children": [
+    "Btn_Guide_Cap",
+    "Btn_Guide_Logo"
+   ],
+   "local_translation_sculta_mm": [
+    0.0,
+    1.2,
+    12.26
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    1.2,
+    12.26
+   ],
+   "pivot_sculta_mm": [
+    0.0,
+    1.2,
+    12.26
+   ],
+   "local_translation_gltf_m": [
+    0.0,
+    0.012262,
+    -0.0012
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.012262,
+    -0.0012
+   ]
+  },
+  {
+   "name": "Btn_LB",
+   "index": 21,
+   "kind": "group",
+   "children": [
+    "Btn_LB_Body",
+    "Btn_LB_EndA",
+    "Btn_LB_EndB"
+   ],
+   "local_translation_sculta_mm": [
+    -49.24,
+    46.05,
+    17.78
+   ],
+   "world_origin_sculta_mm": [
+    -49.24,
+    46.05,
+    17.78
+   ],
+   "pivot_sculta_mm": [
+    -49.24,
+    46.05,
+    17.78
+   ],
+   "local_translation_gltf_m": [
+    -0.04924,
+    0.01778,
+    -0.04605
+   ],
+   "world_translation_gltf_m": [
+    -0.04924,
+    0.01778,
+    -0.04605
+   ]
+  },
+  {
+   "name": "Btn_RB",
+   "index": 25,
+   "kind": "group",
+   "children": [
+    "Btn_RB_Body",
+    "Btn_RB_EndA",
+    "Btn_RB_EndB"
+   ],
+   "local_translation_sculta_mm": [
+    49.24,
+    46.05,
+    17.78
+   ],
+   "world_origin_sculta_mm": [
+    49.24,
+    46.05,
+    17.78
+   ],
+   "pivot_sculta_mm": [
+    49.24,
+    46.05,
+    17.78
+   ],
+   "local_translation_gltf_m": [
+    0.04924,
+    0.01778,
+    -0.04605
+   ],
+   "world_translation_gltf_m": [
+    0.04924,
+    0.01778,
+    -0.04605
+   ]
+  },
+  {
+   "name": "Btn_Start",
+   "index": 29,
+   "kind": "group",
+   "children": [
+    "Btn_Start_Cap",
+    "Menu_Bar_1",
+    "Menu_Bar_2",
+    "Menu_Bar_3"
+   ],
+   "local_translation_sculta_mm": [
+    20.6,
+    38.6,
+    23.96
+   ],
+   "world_origin_sculta_mm": [
+    20.6,
+    38.6,
+    23.96
+   ],
+   "pivot_sculta_mm": [
+    20.6,
+    38.6,
+    23.96
+   ],
+   "local_translation_gltf_m": [
+    0.0206,
+    0.023957,
+    -0.0386
+   ],
+   "world_translation_gltf_m": [
+    0.0206,
+    0.023957,
+    -0.0386
+   ]
+  },
+  {
+   "name": "Btn_X",
+   "index": 31,
+   "kind": "group",
+   "children": [
+    "Btn_X_Cap",
+    "Btn_X_Label"
+   ],
+   "local_translation_sculta_mm": [
+    38.0,
+    24.2,
+    19.45
+   ],
+   "world_origin_sculta_mm": [
+    38.0,
+    24.2,
+    19.45
+   ],
+   "pivot_sculta_mm": [
+    38.0,
+    24.2,
+    19.45
+   ],
+   "local_translation_gltf_m": [
+    0.038,
+    0.019454,
+    -0.0242
+   ],
+   "world_translation_gltf_m": [
+    0.038,
+    0.019454,
+    -0.0242
+   ]
+  },
+  {
+   "name": "Btn_Y",
+   "index": 34,
+   "kind": "group",
+   "children": [
+    "Btn_Y_Cap",
+    "Btn_Y_Label"
+   ],
+   "local_translation_sculta_mm": [
+    49.0,
+    35.2,
+    22.89
+   ],
+   "world_origin_sculta_mm": [
+    49.0,
+    35.2,
+    22.89
+   ],
+   "pivot_sculta_mm": [
+    49.0,
+    35.2,
+    22.89
+   ],
+   "local_translation_gltf_m": [
+    0.049,
+    0.022894,
+    -0.0352
+   ],
+   "world_translation_gltf_m": [
+    0.049,
+    0.022894,
+    -0.0352
+   ]
+  },
+  {
+   "name": "Btn_Dpad",
+   "index": 41,
+   "kind": "group",
+   "children": [
+    "Dpad_Center",
+    "Dpad_Down",
+    "Dpad_Left",
+    "Dpad_Right",
+    "Dpad_Up"
+   ],
+   "local_translation_sculta_mm": [
+    -49.0,
+    24.8,
+    19.64
+   ],
+   "world_origin_sculta_mm": [
+    -49.0,
+    24.8,
+    19.64
+   ],
+   "pivot_sculta_mm": [
+    -49.0,
+    24.8,
+    19.64
+   ],
+   "local_translation_gltf_m": [
+    -0.049,
+    0.019641,
+    -0.0248
+   ],
+   "world_translation_gltf_m": [
+    -0.049,
+    0.019641,
+    -0.0248
+   ]
+  },
+  {
+   "name": "Dpad_Gasket",
+   "index": 44,
+   "kind": "mesh",
+   "mesh": "Dpad_Gasket",
+   "triangles": 284,
+   "materials": [
+    "gasket"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -64.87,
+     9.59,
+     14.48
+    ],
+    "max": [
+     -33.13,
+     40.08,
+     24.59
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Gasket_Btn_A",
+   "index": 48,
+   "kind": "mesh",
+   "mesh": "Gasket_Btn_A",
+   "triangles": 384,
+   "materials": [
+    "gasket"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     42.66,
+     7.08,
+     13.71
+    ],
+    "max": [
+     55.34,
+     19.38,
+     18.13
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Gasket_Btn_Assistant",
+   "index": 49,
+   "kind": "mesh",
+   "mesh": "Gasket_Btn_Assistant",
+   "triangles": 320,
+   "materials": [
+    "gasket"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -17.46,
+     22.51,
+     18.58
+    ],
+    "max": [
+     -7.74,
+     31.95,
+     22.01
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Gasket_Btn_B",
+   "index": 50,
+   "kind": "mesh",
+   "mesh": "Gasket_Btn_B",
+   "triangles": 384,
+   "materials": [
+    "gasket"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     53.66,
+     18.08,
+     17.15
+    ],
+    "max": [
+     66.34,
+     30.38,
+     21.57
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Gasket_Btn_Back",
+   "index": 51,
+   "kind": "mesh",
+   "mesh": "Gasket_Btn_Back",
+   "triangles": 80,
+   "materials": [
+    "gasket"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -27.11,
+     35.09,
+     22.4
+    ],
+    "max": [
+     -14.09,
+     42.19,
+     25.24
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Gasket_Btn_Capture",
+   "index": 52,
+   "kind": "mesh",
+   "mesh": "Gasket_Btn_Capture",
+   "triangles": 320,
+   "materials": [
+    "gasket"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     7.74,
+     22.51,
+     18.58
+    ],
+    "max": [
+     17.46,
+     31.95,
+     22.01
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Gasket_Btn_Start",
+   "index": 53,
+   "kind": "mesh",
+   "mesh": "Gasket_Btn_Start",
+   "triangles": 80,
+   "materials": [
+    "gasket"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     14.09,
+     35.09,
+     22.4
+    ],
+    "max": [
+     27.11,
+     42.19,
+     25.24
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Gasket_Btn_X",
+   "index": 54,
+   "kind": "mesh",
+   "mesh": "Gasket_Btn_X",
+   "triangles": 384,
+   "materials": [
+    "gasket"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     31.66,
+     18.08,
+     17.15
+    ],
+    "max": [
+     44.34,
+     30.38,
+     21.57
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Gasket_Btn_Y",
+   "index": 55,
+   "kind": "mesh",
+   "mesh": "Gasket_Btn_Y",
+   "triangles": 384,
+   "materials": [
+    "gasket"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     42.66,
+     29.08,
+     20.59
+    ],
+    "max": [
+     55.34,
+     41.38,
+     25.01
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Gasket_Guide",
+   "index": 56,
+   "kind": "mesh",
+   "mesh": "Gasket_Guide",
+   "triangles": 448,
+   "materials": [
+    "gasket"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -7.42,
+     -5.96,
+     9.62
+    ],
+    "max": [
+     7.42,
+     8.42,
+     14.71
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Headphone_Jack_Core",
+   "index": 57,
+   "kind": "mesh",
+   "mesh": "Headphone_Jack_Core",
+   "triangles": 140,
+   "materials": [
+    "port_black"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -2.06,
+     -4.5,
+     2.54
+    ],
+    "max": [
+     2.06,
+     -4.0,
+     6.66
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Headphone_Jack_Ring",
+   "index": 58,
+   "kind": "mesh",
+   "mesh": "Headphone_Jack_Ring",
+   "triangles": 288,
+   "materials": [
+    "metal_dark"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -3.2,
+     -5.0,
+     1.4
+    ],
+    "max": [
+     3.2,
+     -3.0,
+     7.8
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Mic_Hole",
+   "index": 62,
+   "kind": "mesh",
+   "mesh": "Mic_Hole",
+   "triangles": 76,
+   "materials": [
+    "port_black"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -0.62,
+     -5.11,
+     0.28
+    ],
+    "max": [
+     0.62,
+     -4.61,
+     1.52
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Status_LED",
+   "index": 66,
+   "kind": "mesh",
+   "mesh": "Status_LED",
+   "triangles": 92,
+   "materials": [
+    "led"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     8.45,
+     1.49,
+     12.38
+    ],
+    "max": [
+     10.15,
+     3.21,
+     13.22
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "StickBezel_L",
+   "index": 67,
+   "kind": "mesh",
+   "mesh": "StickBezel_L",
+   "triangles": 1568,
+   "materials": [
+    "shell_bezel"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -43.5,
+     -10.03,
+     7.87
+    ],
+    "max": [
+     -15.3,
+     16.96,
+     17.61
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "StickBezel_R",
+   "index": 68,
+   "kind": "mesh",
+   "mesh": "StickBezel_R",
+   "triangles": 1568,
+   "materials": [
+    "shell_bezel"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     15.3,
+     -10.03,
+     7.87
+    ],
+    "max": [
+     43.5,
+     16.96,
+     17.61
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "StickRing_L",
+   "index": 69,
+   "kind": "mesh",
+   "mesh": "StickRing_L",
+   "triangles": 2240,
+   "materials": [
+    "stadia_orange"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -42.05,
+     -8.67,
+     7.23
+    ],
+    "max": [
+     -16.75,
+     15.68,
+     18.0
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "StickRing_R",
+   "index": 70,
+   "kind": "mesh",
+   "mesh": "StickRing_R",
+   "triangles": 2240,
+   "materials": [
+    "stadia_orange"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     16.75,
+     -8.67,
+     7.23
+    ],
+    "max": [
+     42.05,
+     15.68,
+     18.0
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "StickWell_L",
+   "index": 71,
+   "kind": "mesh",
+   "mesh": "StickWell_L",
+   "triangles": 156,
+   "materials": [
+    "gasket"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -37.9,
+     -4.91,
+     9.89
+    ],
+    "max": [
+     -20.9,
+     11.68,
+     16.11
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "StickWell_R",
+   "index": 72,
+   "kind": "mesh",
+   "mesh": "StickWell_R",
+   "triangles": 156,
+   "materials": [
+    "gasket"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     20.9,
+     -4.91,
+     9.89
+    ],
+    "max": [
+     37.9,
+     11.68,
+     16.11
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "Stick_L",
+   "index": 73,
+   "kind": "group",
+   "children": [
+    "Stick_L_Cap",
+    "Stick_L_Trim"
+   ],
+   "local_translation_sculta_mm": [
+    -29.4,
+    3.4,
+    12.95
+   ],
+   "world_origin_sculta_mm": [
+    -29.4,
+    3.4,
+    12.95
+   ],
+   "pivot_sculta_mm": [
+    -29.4,
+    3.4,
+    12.95
+   ],
+   "local_translation_gltf_m": [
+    -0.0294,
+    0.01295,
+    -0.0034
+   ],
+   "world_translation_gltf_m": [
+    -0.0294,
+    0.01295,
+    -0.0034
+   ]
+  },
+  {
+   "name": "Stick_R",
+   "index": 76,
+   "kind": "group",
+   "children": [
+    "Stick_R_Cap",
+    "Stick_R_Trim"
+   ],
+   "local_translation_sculta_mm": [
+    29.4,
+    3.4,
+    12.95
+   ],
+   "world_origin_sculta_mm": [
+    29.4,
+    3.4,
+    12.95
+   ],
+   "pivot_sculta_mm": [
+    29.4,
+    3.4,
+    12.95
+   ],
+   "local_translation_gltf_m": [
+    0.0294,
+    0.01295,
+    -0.0034
+   ],
+   "world_translation_gltf_m": [
+    0.0294,
+    0.01295,
+    -0.0034
+   ]
+  },
+  {
+   "name": "Trigger_L",
+   "index": 79,
+   "kind": "mesh",
+   "mesh": "Trigger_L",
+   "triangles": 788,
+   "materials": [
+    "rubber_matte"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -69.17,
+     37.76,
+     -21.42
+    ],
+    "max": [
+     -37.23,
+     58.24,
+     14.42
+    ]
+   },
+   "local_translation_sculta_mm": [
+    -53.2,
+    43.5,
+    9.5
+   ],
+   "world_origin_sculta_mm": [
+    -53.2,
+    43.5,
+    9.5
+   ],
+   "pivot_sculta_mm": [
+    -53.2,
+    43.5,
+    9.5
+   ],
+   "local_translation_gltf_m": [
+    -0.0532,
+    0.0095,
+    -0.0435
+   ],
+   "world_translation_gltf_m": [
+    -0.0532,
+    0.0095,
+    -0.0435
+   ]
+  },
+  {
+   "name": "Trigger_R",
+   "index": 80,
+   "kind": "mesh",
+   "mesh": "Trigger_R",
+   "triangles": 788,
+   "materials": [
+    "rubber_matte"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     37.23,
+     37.76,
+     -21.42
+    ],
+    "max": [
+     69.17,
+     58.24,
+     14.42
+    ]
+   },
+   "local_translation_sculta_mm": [
+    53.2,
+    43.5,
+    9.5
+   ],
+   "world_origin_sculta_mm": [
+    53.2,
+    43.5,
+    9.5
+   ],
+   "pivot_sculta_mm": [
+    53.2,
+    43.5,
+    9.5
+   ],
+   "local_translation_gltf_m": [
+    0.0532,
+    0.0095,
+    -0.0435
+   ],
+   "world_translation_gltf_m": [
+    0.0532,
+    0.0095,
+    -0.0435
+   ]
+  },
+  {
+   "name": "USBC_Port",
+   "index": 81,
+   "kind": "mesh",
+   "mesh": "USBC_Port",
+   "triangles": 36,
+   "materials": [
+    "port_black"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -4.6,
+     51.77,
+     8.52
+    ],
+    "max": [
+     4.6,
+     52.22,
+     11.88
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "USBC_Tongue",
+   "index": 82,
+   "kind": "mesh",
+   "mesh": "USBC_Tongue",
+   "triangles": 12,
+   "materials": [
+    "metal_dark"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -2.9,
+     51.98,
+     9.89
+    ],
+    "max": [
+     2.9,
+     52.43,
+     10.51
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "USBC_Trim",
+   "index": 83,
+   "kind": "mesh",
+   "mesh": "USBC_Trim",
+   "triangles": 36,
+   "materials": [
+    "metal_dark"
+   ],
+   "world_bbox_sculta_mm": {
+    "min": [
+     -5.3,
+     51.22,
+     7.85
+    ],
+    "max": [
+     5.3,
+     52.12,
+     12.55
+    ]
+   },
+   "local_translation_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "world_origin_sculta_mm": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "pivot_sculta_mm": [
+    0,
+    0,
+    0
+   ],
+   "local_translation_gltf_m": [
+    0,
+    0,
+    0
+   ],
+   "world_translation_gltf_m": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "legend",
+   "baseColorFactor_linear": [
+    0.7293471693992615,
+    0.7484142184257507,
+    0.7775543928146362,
+    1.0
+   ],
+   "metallicFactor": 0.15000000596046448,
+   "roughnessFactor": 0.36000001430511475,
+   "emissiveFactor": null,
+   "extensions": []
+  },
+  {
+   "name": "shell_white",
+   "baseColorFactor_linear": [
+    0.8900054693222046,
+    0.9006694555282593,
+    0.9157235026359558,
+    1.0
+   ],
+   "metallicFactor": 0.0,
+   "roughnessFactor": 0.4399999976158142,
+   "emissiveFactor": null,
+   "extensions": []
+  },
+  {
+   "name": "seam",
+   "baseColorFactor_linear": [
+    0.021980948746204376,
+    0.02399527281522751,
+    0.027211785316467285,
+    1.0
+   ],
+   "metallicFactor": 0.0,
+   "roughnessFactor": 0.7200000286102295,
+   "emissiveFactor": null,
+   "extensions": []
+  },
+  {
+   "name": "rubber_black",
+   "baseColorFactor_linear": [
+    0.003254215233027935,
+    0.003501015482470393,
+    0.003935939632356167,
+    1.0
+   ],
+   "metallicFactor": 0.0,
+   "roughnessFactor": 0.4600000083446502,
+   "emissiveFactor": null,
+   "extensions": []
+  },
+  {
+   "name": "guide_light",
+   "baseColorFactor_linear": [
+    0.6038274168968201,
+    0.629564642906189,
+    0.655930757522583,
+    1.0
+   ],
+   "metallicFactor": 0.25,
+   "roughnessFactor": 0.3499999940395355,
+   "emissiveFactor": null,
+   "extensions": []
+  },
+  {
+   "name": "logo_ink",
+   "baseColorFactor_linear": [
+    0.0027089782524853945,
+    0.0028637771029025316,
+    0.003254215233027935,
+    1.0
+   ],
+   "metallicFactor": 0.0,
+   "roughnessFactor": 0.41999998688697815,
+   "emissiveFactor": null,
+   "extensions": []
+  },
+  {
+   "name": "gasket",
+   "baseColorFactor_linear": [
+    0.0017027863068506122,
+    0.0017801857320591807,
+    0.0020123838912695646,
+    1.0
+   ],
+   "metallicFactor": 0.0,
+   "roughnessFactor": 0.8199999928474426,
+   "emissiveFactor": null,
+   "extensions": []
+  },
+  {
+   "name": "port_black",
+   "baseColorFactor_linear": [
+    0.0007739937864243984,
+    0.0008513931534253061,
+    0.0010061919456347823,
+    1.0
+   ],
+   "metallicFactor": 0.0,
+   "roughnessFactor": 0.8999999761581421,
+   "emissiveFactor": null,
+   "extensions": []
+  },
+  {
+   "name": "metal_dark",
+   "baseColorFactor_linear": [
+    0.09462963789701462,
+    0.10048151016235352,
+    0.11280479282140732,
+    1.0
+   ],
+   "metallicFactor": 0.8500000238418579,
+   "roughnessFactor": 0.30000001192092896,
+   "emissiveFactor": null,
+   "extensions": []
+  },
+  {
+   "name": "led",
+   "baseColorFactor_linear": [
+    0.7105666399002075,
+    0.8900054693222046,
+    1.0,
+    1.0
+   ],
+   "metallicFactor": 0.0,
+   "roughnessFactor": 0.30000001192092896,
+   "emissiveFactor": [
+    0.34239163994789124,
+    0.6738595366477966,
+    1.0
+   ],
+   "extensions": [
+    "KHR_materials_emissive_strength"
+   ]
+  },
+  {
+   "name": "shell_bezel",
+   "baseColorFactor_linear": [
+    0.6738595366477966,
+    0.6920711994171143,
+    0.7142997980117798,
+    1.0
+   ],
+   "metallicFactor": 0.0,
+   "roughnessFactor": 0.5,
+   "emissiveFactor": null,
+   "extensions": []
+  },
+  {
+   "name": "stadia_orange",
+   "baseColorFactor_linear": [
+    0.8480883836746216,
+    0.05708920955657959,
+    0.00785057246685028,
+    1.0
+   ],
+   "metallicFactor": 0.0,
+   "roughnessFactor": 0.4000000059604645,
+   "emissiveFactor": null,
+   "extensions": []
+  },
+  {
+   "name": "rubber_matte",
+   "baseColorFactor_linear": [
+    0.004118272569030523,
+    0.004400849342346191,
+    0.00489630876109004,
+    1.0
+   ],
+   "metallicFactor": 0.0,
+   "roughnessFactor": 0.6600000262260437,
+   "emissiveFactor": null,
+   "extensions": []
+  },
+  {
+   "name": "rubber_trim",
+   "baseColorFactor_linear": [
+    0.00785057246685028,
+    0.008260389789938927,
+    0.009264309890568256,
+    1.0
+   ],
+   "metallicFactor": 0.0,
+   "roughnessFactor": 0.5799999833106995,
+   "emissiveFactor": null,
+   "extensions": []
+  }
+ ],
+ "node_names": [
+  "Btn_Assistant",
+  "Assistant_Dot_1",
+  "Assistant_Dot_2",
+  "Assistant_Dot_3",
+  "Assistant_Dot_4",
+  "Body",
+  "Body_Seam",
+  "Btn_A",
+  "Btn_A_Cap",
+  "Btn_A_Label",
+  "Btn_Assistant_Cap",
+  "Btn_B",
+  "Btn_B_Cap",
+  "Btn_B_Label",
+  "Btn_Back",
+  "Btn_Back_Cap",
+  "Btn_Capture",
+  "Btn_Capture_Cap",
+  "Btn_Guide",
+  "Btn_Guide_Cap",
+  "Btn_Guide_Logo",
+  "Btn_LB",
+  "Btn_LB_Body",
+  "Btn_LB_EndA",
+  "Btn_LB_EndB",
+  "Btn_RB",
+  "Btn_RB_Body",
+  "Btn_RB_EndA",
+  "Btn_RB_EndB",
+  "Btn_Start",
+  "Btn_Start_Cap",
+  "Btn_X",
+  "Btn_X_Cap",
+  "Btn_X_Label",
+  "Btn_Y",
+  "Btn_Y_Cap",
+  "Btn_Y_Label",
+  "Capture_Bracket_1",
+  "Capture_Bracket_2",
+  "Capture_Bracket_3",
+  "Capture_Bracket_4",
+  "Btn_Dpad",
+  "Dpad_Center",
+  "Dpad_Down",
+  "Dpad_Gasket",
+  "Dpad_Left",
+  "Dpad_Right",
+  "Dpad_Up",
+  "Gasket_Btn_A",
+  "Gasket_Btn_Assistant",
+  "Gasket_Btn_B",
+  "Gasket_Btn_Back",
+  "Gasket_Btn_Capture",
+  "Gasket_Btn_Start",
+  "Gasket_Btn_X",
+  "Gasket_Btn_Y",
+  "Gasket_Guide",
+  "Headphone_Jack_Core",
+  "Headphone_Jack_Ring",
+  "Menu_Bar_1",
+  "Menu_Bar_2",
+  "Menu_Bar_3",
+  "Mic_Hole",
+  "Option_Dot_1",
+  "Option_Dot_2",
+  "Option_Dot_3",
+  "Status_LED",
+  "StickBezel_L",
+  "StickBezel_R",
+  "StickRing_L",
+  "StickRing_R",
+  "StickWell_L",
+  "StickWell_R",
+  "Stick_L",
+  "Stick_L_Cap",
+  "Stick_L_Trim",
+  "Stick_R",
+  "Stick_R_Cap",
+  "Stick_R_Trim",
+  "Trigger_L",
+  "Trigger_R",
+  "USBC_Port",
+  "USBC_Tongue",
+  "USBC_Trim"
+ ],
+ "notes": [
+  "All lengths in *_sculta_mm are in the authored mm space (Z-up). glTF is metres, Y-up.",
+  "pivot_sculta_mm is present for top-level nodes / group nodes / trigger meshes and equals the node origin in sculta mm (group pivot or trigger hinge); children of a pivot group carry a local translation that cancels the parent pivot so their geometry stays in authored world coordinates.",
+  "For group pivots, rotate the group node. For Trigger_L/R the node itself is the mesh and its origin is the hinge.",
+  "Dpad_* and Stick_*_* nodes are children of their group; lighting/press by group node."
+ ]
+}

@@ -1,0 +1,17 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5189
+
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+  Stadia Hub Server v0.2.9
+  Local URL   http://127.0.0.1:5189  (loopback only)
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+  Web UI      D:\Desktop\examples\手柄\stadia-hub\src\StadiaHub.Web\public [found]
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Desktop\暑假目标\AI\Deekseep Harness
+  Runtime     D:\google stadia
+  Data        D:\Desktop\examples\手柄\stadia-hub\.devdata\diag-v029
+  Telemetry   250 Hz
+  Press Ctrl+C to stop.
+

@@ -1,0 +1,18 @@
+{
+    "startedAt":  "2026-12-17T23:47:05.8420755+08:00",
+    "finishedAt":  "2026-12-17T23:47:05.9477524+08:00",
+    "ok":  true,
+    "alreadyInstalled":  true,
+    "needsReboot":  false,
+    "needsElevation":  false,
+    "message":  "ViGEmBus / HidHide / VB-CABLE 均已安装，无需操作。",
+    "missingBefore":  [
+
+                      ],
+    "missingAfter":  [
+
+                     ],
+    "steps":  [
+
+              ]
+}

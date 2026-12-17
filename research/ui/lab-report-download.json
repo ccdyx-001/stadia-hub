@@ -1,0 +1,218 @@
+{
+  "generatedAt": "2026-12-17T15:21:55.981Z",
+  "source": "demo",
+  "elapsedMs": 24332,
+  "connected": true,
+  "frames": 6067,
+  "reportRate": {
+    "count": 420,
+    "mean": 4.005,
+    "median": 4,
+    "p95": 4.2,
+    "jitter": 0.153,
+    "rate": 250,
+    "min": 3.1,
+    "max": 4.8
+  },
+  "sourcePeriod": {
+    "count": 420,
+    "mean": 4.005,
+    "median": 4,
+    "p95": 4,
+    "jitter": 0.097,
+    "rate": 250,
+    "min": 3,
+    "max": 5
+  },
+  "telemetryAgeMs": {
+    "mean": 0.2,
+    "p95": 1,
+    "last": 1
+  },
+  "buttons": [
+    {
+      "id": "a",
+      "label": "A",
+      "presses": 9,
+      "maxHoldMs": 422,
+      "tested": true
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "presses": 7,
+      "maxHoldMs": 321,
+      "tested": true
+    },
+    {
+      "id": "x",
+      "label": "X",
+      "presses": 13,
+      "maxHoldMs": 263,
+      "tested": true
+    },
+    {
+      "id": "y",
+      "label": "Y",
+      "presses": 6,
+      "maxHoldMs": 382,
+      "tested": true
+    },
+    {
+      "id": "up",
+      "label": "↑",
+      "presses": 4,
+      "maxHoldMs": 821,
+      "tested": true
+    },
+    {
+      "id": "down",
+      "label": "↓",
+      "presses": 4,
+      "maxHoldMs": 823,
+      "tested": true
+    },
+    {
+      "id": "left",
+      "label": "←",
+      "presses": 4,
+      "maxHoldMs": 821,
+      "tested": true
+    },
+    {
+      "id": "right",
+      "label": "→",
+      "presses": 4,
+      "maxHoldMs": 821,
+      "tested": true
+    },
+    {
+      "id": "lb",
+      "label": "LB",
+      "presses": 5,
+      "maxHoldMs": 241,
+      "tested": true
+    },
+    {
+      "id": "rb",
+      "label": "RB",
+      "presses": 4,
+      "maxHoldMs": 2439,
+      "tested": true
+    },
+    {
+      "id": "back",
+      "label": "VIEW",
+      "presses": 4,
+      "maxHoldMs": 200,
+      "tested": true
+    },
+    {
+      "id": "start",
+      "label": "MENU",
+      "presses": 3,
+      "maxHoldMs": 202,
+      "tested": true
+    },
+    {
+      "id": "ls",
+      "label": "L3",
+      "presses": 4,
+      "maxHoldMs": 160,
+      "tested": true
+    },
+    {
+      "id": "rs",
+      "label": "R3",
+      "presses": 3,
+      "maxHoldMs": 161,
+      "tested": true
+    },
+    {
+      "id": "guide",
+      "label": "STADIA",
+      "presses": 2,
+      "maxHoldMs": 220,
+      "tested": true
+    },
+    {
+      "id": "capture",
+      "label": "CAPTURE",
+      "presses": 2,
+      "maxHoldMs": 181,
+      "tested": true
+    },
+    {
+      "id": "assistant",
+      "label": "ASSISTANT",
+      "presses": 3,
+      "maxHoldMs": 201,
+      "tested": true
+    }
+  ],
+  "sticks": {
+    "left": {
+      "x": {
+        "min": -0.84,
+        "max": 0.84
+      },
+      "y": {
+        "min": -0.8,
+        "max": 0.8
+      },
+      "maxRadius": 1.16,
+      "current": {
+        "x": 0.081,
+        "y": 0.781
+      }
+    },
+    "right": {
+      "x": {
+        "min": -0.72,
+        "max": 0.72
+      },
+      "y": {
+        "min": -0.66,
+        "max": 0.66
+      },
+      "maxRadius": 0.977,
+      "current": {
+        "x": -0.308,
+        "y": -0.494
+      }
+    }
+  },
+  "triggers": {
+    "left": {
+      "min": 0,
+      "max": 255,
+      "distinctValues": 256,
+      "current": 187
+    },
+    "right": {
+      "min": 0,
+      "max": 255,
+      "distinctValues": 256,
+      "current": 107
+    }
+  },
+  "pressedOrder": [
+    "assistant",
+    "lb",
+    "left",
+    "x",
+    "a",
+    "down",
+    "back",
+    "ls",
+    "b",
+    "y",
+    "right",
+    "start",
+    "rs",
+    "up",
+    "rb",
+    "capture",
+    "guide"
+  ]
+}

@@ -1,0 +1,27 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5189
+
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+  Stadia Hub Server v0.1.0
+  Local URL   http://127.0.0.1:5189  (loopback only)
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Desktop\暑假目标\AI\Deekseep Harness
+  Web UI      D:\Desktop\examples\手柄\stadia-hub\src\StadiaHub.Web\public [found]
+  Runtime     D:\google stadia
+  Data        D:\Desktop\examples\手柄\stadia-hub\.devdata\network-test
+  Telemetry   250 Hz
+  Press Ctrl+C to stop.
+
+info: StadiaHub.Server.Features.Network.ProxyGuardService[0]
+      共存保护已启用: pausedTun=False, changedSystemProxy=False, port=7897
+info: StadiaHub.Server.Features.Network.ProxyGuardService[0]
+      共存保护已收束: restoredTun=False, restoredSystemProxy=False
+info: StadiaHub.Server.Features.Network.ProvisionController[0]
+      BLE 配网未成功（exit=1）
+info: StadiaHub.Server.Features.Network.ProxyGuardService[0]
+      共存保护已启用: pausedTun=True, changedSystemProxy=False, port=7897
+info: StadiaHub.Server.Features.Network.ProxyGuardService[0]
+      共存保护已收束: restoredTun=True, restoredSystemProxy=False

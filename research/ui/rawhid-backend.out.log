@@ -1,0 +1,31 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5189
+
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+  Stadia Hub Server v0.2.1
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+  Local URL   http://127.0.0.1:5189  (loopback only)
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Desktop\暑假目标\AI\Deekseep Harness
+  Web UI      D:\Desktop\examples\手柄\stadia-hub\src\StadiaHub.Web\public [found]
+  Runtime     D:\google stadia
+  Data        D:\Desktop\examples\手柄\stadia-hub\.devdata\rawhid-test
+  Telemetry   250 Hz
+  Press Ctrl+C to stop.
+
+info: StadiaHub.Server.Features.Network.WiredBridgeController[0]
+      wired_bridge 进程退出: PID 47024, code -1
+info: StadiaHub.Server.Features.Network.WiredBridgeController[0]
+      wired_bridge 进程退出: PID 24740, code -1
+info: StadiaHub.Server.Features.Network.WiredBridgeController[0]
+      wired_bridge 进程退出: PID 53116, code -1
+info: StadiaHub.Server.Features.Network.WiredBridgeController[0]
+      wired_bridge 进程退出: PID 29832, code -1
+info: StadiaHub.Api[0]
+      收到 /api/app/shutdown 请求，服务即将关闭
+info: StadiaHub.Server.Features.Network.WiredBridgeController[0]
+      wired_bridge 进程退出: PID 39188, code -1
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...

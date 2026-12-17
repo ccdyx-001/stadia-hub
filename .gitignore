@@ -1,0 +1,12 @@
+src/*/bin/
+src/*/obj/
+tools/**/bin/
+tools/**/obj/
+src/StadiaHub.Web/node_modules/
+.devdata/
+.nuget-local/
+research/3d/scratch/
+research/3d/upstream/
+research/3d/references/
+dist/*.zip
+*.tmp

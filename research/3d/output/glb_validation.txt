@@ -1,0 +1,36 @@
+GLB bytes: 1410112 nodes: 84 mesh nodes: 70 materials: 14
+verts: 39498 tris: 65612 prims: 70
+overall sculta bbox (mm): [-82.27, -57.38, -29.79] .. [82.27, 58.24, 28.87] size: [164.54, 115.62, 58.66]
+glTF size (X,Y,Z m): [0.1645, 0.0587, 0.1156]
+missing required: []
+
+logical controls:
+  Body           mesh   pivot_sculta_mm=[0, 0, 0]  children=None
+  Btn_A          group  pivot_sculta_mm=[49.0, 13.2, 16.01]  children=['Btn_A_Cap', 'Btn_A_Label']
+  Btn_B          group  pivot_sculta_mm=[60.0, 24.2, 19.45]  children=['Btn_B_Cap', 'Btn_B_Label']
+  Btn_X          group  pivot_sculta_mm=[38.0, 24.2, 19.45]  children=['Btn_X_Cap', 'Btn_X_Label']
+  Btn_Y          group  pivot_sculta_mm=[49.0, 35.2, 22.89]  children=['Btn_Y_Cap', 'Btn_Y_Label']
+  Btn_Dpad       group  pivot_sculta_mm=[-49.0, 24.8, 19.64]  children=['Dpad_Center', 'Dpad_Down', 'Dpad_Left', 'Dpad_Right', 'Dpad_Up']
+  Btn_LB         group  pivot_sculta_mm=[-49.24, 46.05, 17.78]  children=['Btn_LB_Body', 'Btn_LB_EndA', 'Btn_LB_EndB']
+  Btn_RB         group  pivot_sculta_mm=[49.24, 46.05, 17.78]  children=['Btn_RB_Body', 'Btn_RB_EndA', 'Btn_RB_EndB']
+  Trigger_L      mesh   pivot_sculta_mm=[-53.2, 43.5, 9.5]  children=None
+  Trigger_R      mesh   pivot_sculta_mm=[53.2, 43.5, 9.5]  children=None
+  Btn_Back       group  pivot_sculta_mm=[-20.6, 38.6, 23.96]  children=['Btn_Back_Cap', 'Option_Dot_1', 'Option_Dot_2', 'Option_Dot_3']
+  Btn_Start      group  pivot_sculta_mm=[20.6, 38.6, 23.96]  children=['Btn_Start_Cap', 'Menu_Bar_1', 'Menu_Bar_2', 'Menu_Bar_3']
+  Btn_Guide      group  pivot_sculta_mm=[0.0, 1.2, 12.26]  children=['Btn_Guide_Cap', 'Btn_Guide_Logo']
+  Btn_Capture    group  pivot_sculta_mm=[12.6, 27.2, 20.39]  children=['Btn_Capture_Cap', 'Capture_Bracket_1', 'Capture_Bracket_2', 'Capture_Bracket_3', 'Capture_Bracket_4']
+  Btn_Assistant  group  pivot_sculta_mm=[-12.6, 27.2, 20.39]  children=['Assistant_Dot_1', 'Assistant_Dot_2', 'Assistant_Dot_3', 'Assistant_Dot_4', 'Btn_Assistant_Cap']
+  Stick_L        group  pivot_sculta_mm=[-29.4, 3.4, 12.95]  children=['Stick_L_Cap', 'Stick_L_Trim']
+  Stick_R        group  pivot_sculta_mm=[29.4, 3.4, 12.95]  children=['Stick_R_Cap', 'Stick_R_Trim']
+
+D-pad children (local offset relative to Btn_Dpad group; animate the group):
+  Dpad_Up      local=[49.0, -24.8, -19.64] world_origin=[0.0, -0.0, 0.0]
+  Dpad_Down    local=[49.0, -24.8, -19.64] world_origin=[0.0, -0.0, 0.0]
+  Dpad_Left    local=[49.0, -24.8, -19.64] world_origin=[0.0, -0.0, 0.0]
+  Dpad_Right   local=[49.0, -24.8, -19.64] world_origin=[0.0, -0.0, 0.0]
+  Dpad_Center  local=[49.0, -24.8, -19.64] world_origin=[0.0, -0.0, 0.0]
+
+Stick_L children: [('Stick_L_Cap', [29.4, -3.4, -12.95]), ('Stick_L_Trim', [29.4, -3.4, -12.95])]
+Btn_A children: [('Btn_A_Cap', [-49.0, -13.2, -16.01], 768), ('Btn_A_Label', [-49.0, -13.2, -16.01], 144)]
+Btn_LB children: [('Btn_LB_Body', 196), ('Btn_LB_EndA', 960), ('Btn_LB_EndB', 960)]
+Trigger pivots: [-53.2, 43.5, 9.5] [53.2, 43.5, 9.5]

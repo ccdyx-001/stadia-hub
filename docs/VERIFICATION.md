@@ -1,0 +1,313 @@
+# Stadia Hub — 验证记录与边界
+
+验证时间：2026‑12‑17 晚（Asia/Shanghai）。以下区分“实际执行过”与“仍待真机执行”。
+
+## 1. 已实际验证
+
+### 1.1 构建
+
+- `dotnet build src\StadiaHub.App\StadiaHub.App.csproj -c Release`：**成功，0 warning，0 error**（.NET 7 SDK；WPF + WebView2 1.0.4402.50；项目引用同源 Server）。
+- 后端源码 0 个第三方 NuGet 依赖；前端 0 个构建步骤、无 Node 运行时依赖（Three.js r180 本地副本）。
+
+### 1.2 单应用与 WebView2
+
+- 启动 `dist\StadiaHub-v0.3.1\StadiaHub.exe`：进程运行、窗口标题 `Stadia Hub`；同进程 Kestrel 仅监听 `127.0.0.1` 随机端口（本次 51646）。
+- 通过 WebView2 远程调试确认实际嵌入页面：`title="主控台 · Stadia Hub"`，URL `http://127.0.0.1:51646/#/overview`，内嵌 UI 无白屏/无 Console error。
+- 主窗口实际截图：`research/ui/wpf-real-overview.png`；无边框窗口标题栏按钮由页面 → `WebMessageReceived` 驱动。
+- 关闭窗口：`CloseMainWindow` → 等待收束 → 进程退出，无残留 StadiaHub / stadiacast / 临时端口（当次为离线会话）。
+
+### 1.3 实时遥测与 SSE
+
+- 后端 `--demo` 真实 SSE：`250.0 Hz`（UI 显示 `250.0 Hz`，中位周期 4.0 ms，抖动约 0.45–0.92 ms；样本 400+）。
+- 实测遥测年龄均值约 0.5–1.5 ms（本机 headless Chromium + 本机环回）；不是硬件级端到端延迟。
+- 无 demo 且无 XInput 时：`connected=false`、`source=none`、`/api/status` 正常返回；不会伪造在线状态。
+- `--demo` 切换：状态与遥测源同步；UI 全程显示“演示信号 / DEMO FEED / 演示”标记。
+- 页面 Console：overview/link/lab/firmware/settings 及 Lab 四标签、Firmware 预检、导出下载均 **0 error**。
+
+### 1.3.1 实体 USB 手柄（真机已接入）
+
+- Windows PnP：`USB\VID_18D1&PID_9400\99180YCAC5PS7C`（Stadia Controller rev. A）、HID-compliant game controller、`XBOX Synthetic Gamepad Bus`。
+- Hub 启动时自动调用 `/api/wired/start` 启动 `wired_bridge.py`；状态实测：`controller.connected=true`、`source=xinput`、`slot=0`、`link.mode=wired`、`link.wiredBridge.running=true`。
+- `/api/telemetry` 接收到真实非零轴值（例如 `leftX=0.0551, leftY=0.0157`，静止轻微偏移），不是 Demo；UI 显示“有线在线 / WIRED LINK”，主控台 3D 与“左摇杆合成矢量”实时更新，Hub 遥测采样率 250.0Hz。
+- 实拍截图：`research/ui/real-wired-overview.png` → `docs/screenshots/overview-wired-real.png`。
+- 本机状态：`batteryPercent=null`、`charging=true`（XInput 暴露的充电标志；电量数字未从 HID 读取，UI 明示 `NO FEED`）。
+- 仍需专项验收：17 个按键的物理逐键测试、真实扳机 0–255、Guide/Capture/Assistant 物理通道（XInput 不可见）、raw HID 原始回报率/延迟、长按与热键。
+- **真机实时交互观测**（只读采样用户当前会话，不注入任何输入）：输入实验室覆盖计数达到 **14/17**；左右扳机均触达 `255`；左摇杆 `−1.00..+1.00`、右摇杆 `−1.00..+0.99` 与 `−0.84..+0.84`；动作直接来自 `source=xinput`。剩余 3 键未在观测窗口出现，不能算全按键通过。
+- **旁路 raw HID 探针（已废弃）**：venv Python 打开同一 HID 句柄与 wired bridge 并发读取，3s 观测 696Hz/5s 482Hz，并出现 2s 空档 → 共读存在竞争，不可作为真实回报率。v0.3.1 改为暂停 bridge 后独占测量，见 §1.9。
+
+### 1.3.2 Hub 崩溃/遗留桥接接管
+
+- 在隔离数据目录写入 `wired-bridge.pid`（PID + 进程启动时间），挂一个真实长驻 `pythonw.exe` 作为“上次会话遗留桥接”；
+- 启动隔离后端（5190）→ `/api/status.link.wiredBridge` 返回 `running=true, pid=52908`；`POST /api/wired/stop` 成功终止该进程、状态转 false、PID 文件删除；
+- 启动时间不匹配或进程名非 python 时会丢弃快照，避免 PID 复用时误杀；正常 Hub 关闭也会清理 PID 文件。
+
+### 1.4 代理 ↔ 无线热点共存（核心）
+
+以实际 Clash Verge 2.4.3 / Mihomo 1.19.15、真实系统代理 `127.0.0.1:7897`、真实 Windows 移动热点 CCDYX 5GHz 测试：
+
+| 步骤 | 观测 |
+|---|---|
+| 基线 | TUN On、系统代理 On、热点 Off；直接访问 Google `204` |
+| 仅 guard/enable（TUN On） | 返回成功；`pausedTun=true`；TUN 随后被暂停；`api/deepseek` 直连 `401`、百度 `200`、7897 代理 Google `204` |
+| guard/disable（热点/接收端关闭） | TUN 恢复（`Meta Up`），直连 Google 恢复 `204`，百度 `200` |
+| 旧版网络流程（guard 未启用） | 热点 On、接收端 healthy、系统代理 On：代理 Google `204`、百度 `200`；直连百度 `200`、DeepSeek `401` |
+| **最新 UI 流程**：点击「启动无线链路」 | 约 8 秒后：guard active=true、hotspot On/CCDYX/5GHz、receiver healthy/v1.4.0；`tun=false`、`systemProxy=true` |
+| 无线会话中网络 | 7897 代理 Google `204`（~4.9s 冷启动）、百度 `200`；直连百度 `200`、DeepSeek `401`；直连 Google 被重置属预期（TUN 已暂停） |
+| 无线会话中 `POST /api/app/shutdown` | 返回“无线链路已收束”；后端退出；stadiacast 0；`192.168.137.*` 消失；`Meta` 未在热点开启时恢复；7897 代理 Google `204`、百度 `200`；journal 被清空 |
+| BLE 配网失败路径 | 无橙灯手柄：约 8 秒扫描后返回 422，中文错误准确，无挂起；stdout/stderr 无密码 |
+| 热点配置 | WinRT configure 同 SSID、5GHz、保留密码：成功并回读一致；未将密码写入日志 |
+
+证据文件：
+
+- 截图：`research/ui/flow2-wireless-on.png`、`research/ui/link-live-1.png`、`research/ui/wpf-real-overview.png`
+- 后端日志：`research/ui/flow2-backend.out.log`、`research/ui/flow-backend.out.log`
+- 代理研究：`research/proxy/REPORT.md`（只读分析）、`research/proxy/live-evidence/`
+- 测试数据目录：`.devdata\...`（仅测试，无真实凭据；`proxy-guard.json` 在正常收束后删除）
+
+### 1.5 输入实验室
+
+- 17 个数字通道全部在 Demo 中触发；逐键计数、最长保持、已触发状态更新。
+- 摇杆：归一化坐标、合成半径、最大半径、轨迹、死区/外圈参考；实测左右轴值在 ±0.84/±0.80、±0.72/±0.66 范围。
+- 扳机：0–255、最小/最大、不同取值数 256、覆盖区间 100%；实时曲线/游标/进度条更新。
+- 回报率：Hub 采样率 250.0 Hz、SSE 到达率 250.0 Hz；抖动/ P95；遥测年龄。
+- 报告：17/17 覆盖、报告生成、JSON 下载成功；报告明确写出未包含硬件级端到端延迟。
+- 说明：以上为后端 250Hz Demo 与真实 UI 管线的实测；**实体手柄的 XInput 数据**尚未在本轮接入验收。
+
+### 1.6 固件工坊
+
+- 真实读取 `D:\google stadia` 三张镜像并核对 SHA-256：双模/仅高刷/原厂 316382 三个哈希均与归档一致，大小 4,163,944 bytes。
+- **哈希勘误**：归档 README/docs 中 wired-only 哈希有一处转写错误（写成 `…be7bfcdb3e…`）；用 `Get-FileHash` 对归档副本与正式目录两个文件独立计算结果均为 `666023c3d3376be07bcfdb3e1acd5471fe383d0d6caadce1bc1b2b64445d3fcb`。Hub 使用后者的真实值；未修改原始归档。
+- 前端“校验所选镜像”通过；控制台记录哈希；只读预检在“无实体手柄/演示源”时正确阻止，不执行写入。
+- 设备名/型号来自运行时检测；不伪造序列号（Demo 中明确显示 DEMO）。
+- **原生 PnP 设备探测（SetupAPI，不依赖 PowerShell/WMI）**：真机当前 `stage=normal`、`present=true`、`serial=99180YCAC5PS7C`、`name=Stadia Controller rev. A`，实例 `USB\VID_18D1&PID_9400\99180YCAC5PS7C`；接口 `MI_00/MI_01` 与 `XBOX Synthetic Gamepad Bus` 同时存在。
+- **`POST /api/firmware/preflight` + 固件页**：真机点击“运行开箱预检”实测——镜像完整性 pass、序列号 99 前缀 pass、驱动环境 pass、刷机工具链 pass；设备处于普通 USB 模式 warn（需 SDP 才可写）、eFuse 不可逆 warn、备份/回滚 block；`canWrite=false`，UI 显示 `READ-ONLY`，六个向导步骤正确显示 DONE/WAIT。截图：`research/ui/firmware-real-preflight.png`。
+
+### 1.7 设置与诊断
+
+- `GET/PUT /api/settings`：校验、合并、原子写；Demo 开关即时生效并持久化。
+- 诊断快照显示版本/权限/运行环境/XInput/工具/Web root；与真实环境一致。
+- `launchAtLogin` 通过单应用 `HKCU\...\Run\StadiaHub` 实现（仅在 StadiaHub.exe 内启用；设置页默认关）；不写 VBS/PS1 启动项。
+- 设置页新增只读「驱动环境」卡片：ViGEmBus / HidHide / VB-CABLE 状态来自实时 `/api/status.drivers`，实测三项均 READY；安装与白名单管理仍待后续。
+- **驱动补齐（就绪路径）**：`tools\drivers\install-drivers.ps1 -RuntimeRoot "D:\google stadia" -ResultPath <tmp>` 在 Windows PowerShell 5.1 下以非管理员身份运行，检测三项已装后直接返回 `alreadyInstalled=true, ok=true`（无 UAC、无改动）；脚本含中文，已确认需 UTF-8 BOM 供 PS5.1 正确解析。
+- 后端 `/api/drivers/status` 返回 `allReady=true, installersAvailable=true, helperAvailable=true`；`POST /api/drivers/install` 返回 `ok=true` + “均已就绪，无需安装”，不启动提权进程；设置页点击「检查并补齐驱动」显示成功 toast，Console 0 error。
+- **未实测**：缺失驱动时经 UAC 的 `runas` 启动、官方安装器静默安装、HidHide 白名单/cloak 与重启路径（本机三项已装，无法在不破坏当前可玩状态的情况下做卸载演练）。实现已就绪，等待新机/专项回滚测试；如 UAC 被取消，接口返回 403 且不改系统。
+
+### 1.8 v0.3.1 发布打包
+
+- `dotnet build StadiaHub.App -c Release`：0 warning / 0 error；版本 `0.3.1`（assembly + API + UI footer）。
+- `dist\StadiaHub-v0.3.1` 完整复制输出（wwwroot / tools / WebView2 runtimes / 三方 DLL），`dist\StadiaHub-v0.3.1-win-x64.zip` 约 1.86 MB；`dist\LATEST.txt` 指向它。
+- **当前运行的 v0.3.1 WPF 验证**：进程 PID 67560，端口 `127.0.0.1:62542`，`health=0.3.1`；已验证“真实离线”（§1.26，截图 `offline-realtime-v031.png`），并用 0.3.1 的启动无线链路完成自动 ICS 重置（01:39:20–28，热点 01:39:36 On、接收端 healthy、guard active）；截至 01:40:56 等待用户完整断电重启手柄回连（client=0）。
+- 上一版 v0.3.0（PID 62764 / :50193）完整端到端验证了自动 ICS 重置（§1.25）：01:29:05 停止→启动 → 自动 UAC 重置（接收端 PID 41912 不变）→ 热点重开 → 用户完整断电重启手柄 → 01:30:23 `mode=wireless`、电量 53%、代理 204/200；截图 `wireless-connected-v030.png`。
+- 0.3.1 包含实时性门控（§1.26）、握手自检会话清零、Clearcut/完整断电重启指引、2.6s 等待、无线电量、wired_bridge auto-heal。旧 v0.3.0 及更早 `dist` 已清理；`dist/LATEST.txt` 指向 v0.3.1。
+
+### 1.9 Raw HID 真实回报率（v0.2.2 新功能）
+
+- 背景：与 wired_bridge 共读 HID 时速率不稳定（482–696Hz + 2 秒空档），不能代表硬件；新 `RawHidMeasureService` 短暂停止 Hub 自有 bridge（约 5–7 秒），用 venv Python + hidapi 独占读取 4 秒原始报告，再自动重启 bridge。
+- **实测结果（真机 USB，固件双模 1000Hz）**：
+  - API 两次：`980.5 Hz / 3922 份 / 中位 0.999ms / P95 1.141ms / 0 次 >5ms`；`981.5 Hz / 3927 / 0.999 / 1.137 / 0`；
+  - 输入实验室按钮（headless）：`975.7 Hz / 3903 / 0.998 / 1.113 / P99 2.014 / 0 次 >5ms`；`bridgeRestarted=true`，测量后 controller 恢复 true；
+  - v0.3.1 WPF 实机按钮：`979.5 Hz / 3918 / 0.998 / P95 1.172 / P99 1.993 / 0 次 >5ms`；随后 `controller=true, wiredBridge.running=true`（新 PID 54320）；
+  - 对照：Hub 采样率 250.0Hz、SSE 到达率 250.0Hz —— 三套口径分开显示，不再把 250 当硬件回报率。
+- **假低速率防护**：首次实现时遇到一次探测流在 721 份后停滞（显示 178.4Hz，但 median 0.998ms、max gap 3.978ms 自相矛盾）。探针新增 `spanS / idleTailMs`，`idleTailMs>250ms` 或 `<20 份` 标记 `stream_stalled`；后端自动重试一次；连续多次复测均稳定在 ~976–981Hz。
+- 代价与边界：测量期间有线虚拟手柄短暂离线（约 5–7 秒），完成后自动恢复；只支持 USB 有线桥运行中，不能用于无线接收端/演示信号；测量的是原始 HID 报告到达周期，**不是**按键→屏幕像素的端到端延迟，也未测无线链路。
+- 截图：`docs/screenshots/lab-rate-v022.png`；脚本：`tools/probe/raw_hid_probe.py`。
+
+### 1.10 Raw 17 键补测（v0.3.1 新功能）
+
+- **原因**：XInput 只能暴露 14 个通道，本轮真机逐键观测上限恰为 14/17；Guide / Capture / Assistant 在 XInput 中不可见（此前桥接日志曾记录 `Capture long -> Win+Alt+R`，证明物理 Capture 确实有事件）。这三个键只能从 USB 原始 HID 报告读取。
+- **实现**：`raw_hid_probe.py --mode buttons --seconds 15` 解码 17 通道；后端 `/api/rawhid/measure {mode:"buttons",seconds:15}` 复用独占暂停/重试/恢复流程；实验室按键面板新增「Guide / Capture / Assistant 补测」弹窗（倒计时 + 提示 + 结果），结果通过 `recordRawButtonObservations` 只填补未覆盖通道并进入报告。
+- **离线位映射测试**：合成 0x03 USB 报告 10 组（Guide/Capture/Assistant、start/back/rs、ABXY、LB/RB/LS、8 向 hat、组合键）全部与预期一致；`ALL_OK True`。
+- **API 实测（无按键窗口）**：`mode=buttons, seconds=15` → 回包 `ok=true, observedHz=977.2, reports=14658, durationS=15, observedChannels=0, all17=false`；bridge 自动恢复 `controller=true, wired=true`（耗时约 17.9s）。
+- **UI 流程实测**：打开补测弹窗（15 秒倒计时、三键说明）→ 点击开始 → 倒计时/运行态 → 结果弹窗显示 `0/17`、`bridge restored`；Console 0 error；随后 `GET /api/status` 恢复 wired=true。
+- **合并逻辑**：用模块级单元检查注入 `{guide:1,capture:2,assistant:1}` → `added=3`、逐键覆盖 `3`、报告 `tested=[guide,capture,assistant]`、`rawButtonObservations` 正确（测试后已复位，不计为真机结果）。
+- **尚未验证**：在 15 秒 Raw 窗口内真实按下 Guide/Capture/Assistant 并取得 raw 命中（需要实体按键操作）；因此 17/17 真机逐键验收尚未完成，不能宣称已全部通过。
+
+### 1.11 实验性固件写入引擎（v0.2.4 新功能，**仅门禁验证**）
+
+- **实现**：`FirmwareWriteService` 在后台按归档 `flash_oneclick.ps1` 的顺序执行 `win_sdp_overrun.py`（永久模式 stdin 喂入 `REOPEN`）→ 轮询 SDP 重新枚举 → `stadiatool.py flashloader` → 轮询 `15A2:0073` → `stadiatool.py flash_firmware` → 轮询普通 USB 重启；日志 360 行环缓冲，步骤状态见 `/api/firmware/flash/status`；任一步失败即停、不自动重试。
+- **门禁实测（当前设备已被拔出，PnP=none）**：
+  - `/api/firmware/preflight` → `writeEligible=false`，`writeBlockReasons` 含“未检测到 Stadia 设备 / 未取得可确认的零售版序列号”。
+  - `POST /api/firmware/flash` 未确认 → HTTP 400 “必须明确确认没有完整 Flash 备份与已实测回滚路径”，无 session、无 python 写入进程启动。
+  - 已确认但 stage=none → HTTP 409 “设备当前不在可写入阶段（stage=none）…”，无 session。
+  - 固件页预检后 `#fw-open-flash` 保持 disabled，`title=需要设备处于 SDP / Flashloader 并完成预检`，Console 0 error；`flash/status` 仍为空。
+- **额外安全**：`/api/app/shutdown` 在写入运行中返回 409；WPF 关闭流程看到非 2xx 会拒绝关闭并弹窗（代码已编译；未能在真实写入中触发验证）。
+- **未验证（重要）**：真机 SDP/Flashloader 写入全流程、永久解锁 eFuse、Flashloader 加载、写入后重启、失败恢复与回滚。未在设备不在 SDP 的情况下运行任何写入命令；不得把本功能描述为“已通过验证”。请先做受控真机验证并完整记录日志。
+
+### 1.12 无线模式误判修正（v0.2.5）
+
+- **发现**：用户开启无线链路（hotspot On、receiver healthy）同时有线桥也在跑时，旧逻辑仅凭 `receiverOk || hotspotOn` 就把 XInput 手柄标为 `mode=wireless`。实际 stadiacast `/_status` 返回 `controllers={}`、`gamepads={}`、hotspot clientCount=0；当前 XInput 来自有线虚拟手柄。
+- **根因二**：`ReceiverProbe` 只支持 `gamepads` 为数组/数字；v1.4.0 返回对象 `{}`，所以 `gamepadCount` 恒为 0，无法据控制器数判断。
+- **修复**：对象/数组/数字三种形状都计数；新增 `controllerCount/gamepadCount` 到 API 与 UI；`mode=wireless` 仅当 `controllerCount>0`；Link 节点与接收端文案显示 `N CTRL · N PAD` / “等待无线手柄”。
+- **实测**：用户尝试无线期间读取 `/api/status`：接收端 healthy、controllers=0、gamepads=0、hotspot clientCount=0，有线桥 controller 时旧版误报 wireless；修复版本（隔离后端）在同样 live receiver 下 `controllerCount=0`。控制器的 `mode=wired` 分支需等实体重新插入后再做最终复验（逻辑为 `wirelessController ? "wireless" : "wired"`）。**未观察到真实无线控制器接入**，无线握手/配网仍需用户完成橙灯步骤。
+- **配网进展（v0.3.1，用户会话只读观测）**：热点 `clientCount` 从 0 变为 1；`Get-NetNeighbor` 显示 `192.168.137.30` 的 MAC 为 `F0-EF-86-24-1D-1D`（IEEE OUI 属 Google, Inc.）。但同一时刻 stadiacast `controllers={}`、`gamepads={}`，`dns.jsonl` 没有查询记录，`mode=offline`。说明手柄已关联 Wi-Fi，尚未发起 Stadia DNS/信令握手；下一步应短按 Stadia 键唤醒。**仍不能算无线在线**。
+- 已通过运行中的 Webview 发非阻塞提示（未改页面状态）：告知“检测到 Wi-Fi 客户端，但接收端尚未握手，请按 Stadia 键唤醒”。未自动注入任何按键或网络操作。
+
+### 1.13 BLE 配网成功与 Wi-Fi 关联（v0.3.1 观测）
+
+- 页面显示 `BLE 配网完成 / Wi-Fi 配网成功`；热点 `clientCount=1`，邻居 `192.168.137.30` 的 MAC `F0-EF-86-24-1D-1D`（Google OUI）。→ **BLE 写入 Wi-Fi 凭据成功，手柄已关联热点**。
+- 同一时刻接收端 `controllers={}`、`gamepads={}`，`dns.jsonl` 仍只有启动记录（无客户端查询），`mode=offline/controller=false`。说明尚未发生 Stadia DNS/HTTP/DTLS 握手；不能算“无线在线”。
+- 随后用户停止了接收端与热点（receiver=false, hotspot=Off）；guard 仍 active，随后升级修复。未发现握手失败证书/端口报错（因为尚未有握手请求）。
+- 新增 v0.3.1 握手提示：接收端在线 + controllers=0 + hotspot clientCount>0 时，显示正确唤醒步骤；同时 BLE 配网成功 toast 改为“长按 Stadia 约 4 秒关机 → 短按约 1 秒开机，等待两次短震动与稳定灯”。隔离后端 + Playwright 实测提示可见、文案正确、Console 0 error；截图 `docs/screenshots/link-handshake-v026.png`。
+- **按归档排障记录执行 DNS 顺序修复（v0.3.1）**：归档 `01-部署过程与排障记录 §6.4` / `05` 指出——接收端在热点已开后才启动/重启时，本机 DNS 正常但热点客户端查询不达新 helper；有效做法是保持接收端运行、把热点 Stop→Start 一次，再唤醒手柄。v0.3.1 新增 `POST /api/hotspot/rebind`（只切热点，不调用会先停接收端的 `StopAsync`）。
+  - 真机执行：接收端保持 healthy（PID 不变），热点 Stop→Start 共 11.5s，返回 ok；`/api/status` → receiver=true/healthy=true、hotspot=On；约 17s 后手柄自动重连热点（client=1）；guard 始终 active、TUN=false；7897 代理保持可用。
+  - 重绑后 `controllers` 仍为 0、`from_controller` 查询仍为 0；需用户完成长按 4 秒关机→短按约 1 秒开机（或短按 1 秒唤醒）后才会产生握手。**这解决了客户端 DNS 不达 helper 的已知根因，但无线握手仍需物理唤醒来最终验证。**
+  - UI/自动路径：热点面板新增「重绑热点（修 DNS）」；`start-wireless` 在 receiver+hotspot 已同时运行时自动重绑；WPF 实机点击已验证（接收端 PID 不变、热点重绑成功、guard 保持 active、Console 0 error）。
+  - 重绑后复查：手柄重新关联热点并取得新租约 **192.168.137.146**（同 Google MAC `F0-EF-86-24-1D-1D`，clientCount=1）；`controllers` 仍 0，`from_controller` 查询仍 0，`mode=offline`。说明“客户端 DNS 顺序”已按归档修复，但手柄仍未发起握手；归档 §6.5 还记录了**电量偏低（约 30%）会导致连上 Wi-Fi 但不完成会话**，已建议用户短按约 1 秒唤醒（感到首次震动即松手，若只闪一下无震动等 2–3 秒再短按），并插 USB 充到 50% 以上再试。
+- 后续 v0.3.1 观测：热点客户端再次变为 `192.168.137.175`（同 Google MAC），`ping` 2/2 回复、TTL=255；BLE 只读扫描 4 个设备、没有 Stadia 广播（即手柄已退出 BLE setup 广播状态）。但 `controllers`/`gamepads` 仍 0、`from_controller` 查询仍 0，说明手柄 Wi-Fi 芯片在线、尚未进入 Stadia 会话。下一步需要用户确认长按 4 秒关机/短按 1–2 秒开机的灯与震动反馈，或先充电至 50%+ 再试。
+- 用户报告“白→一次震动→橙呼吸灯”后按建议插 USB 充电：`/api/status` → `mode=wired`、`controller=true source=xinput slot=0`、`charging=true`；用归档同款 HID 控制传输读得 `wired_bat=60%`（XInput battery 仍为空）。60% 已达到归档无线成功时的 61–62% 附近；下一步为拔线 → 长按 4 秒关机 → 短按 1–2 秒开机。
+- **网络路径已分段验证（v0.3.1 观测）**：
+  - `Get-NetNeighbor` 显示 192.168.137.5 与旧的 192.168.137.30 同为 Google MAC `F0-EF-86-24-1D-1D`；`ping 192.168.137.5` 2/2 回复（0–1ms），说明手柄 Wi-Fi 在线（.30 已超时，应为旧租约）。
+  - `netstat -ano -p UDP` 显示 ICS `svchost`(4900) 与 stadiacast dns_sink(5188) 同时绑 `0.0.0.0:53`；从本机向 `192.168.137.1:53` 查询 `time.google.com`，`dns.jsonl` 立即记录 `query/redirect -> 192.168.137.1 (from_controller:false)`，说明 **DNS 重定向可用**，不是 DNS 端口被 ICS 独占导致。
+  - 443/80/8008 均由 stadiacast 监听 `0.0.0.0`；接收端无来自 192.168.137.5 的 `tcp_accept`，`dns.jsonl` 也无 `from_controller:true` 查询。当前所有查询均来自本机测试（from_controller=false）。
+  - 结论：热点、DHCP、ICMP、DNS sink、接收端监听均已就绪；**缺的是手柄端发起 Stadia 握手**（需用户完成长按 4 秒关机 → 短按 1 秒开机，等待两次短震动+稳定灯）。仍不能称无线模式已通。
+
+### 1.15 无线握手自检（v0.3.1 新功能）
+
+- `HandshakeDiagnosticsService` + `GET /api/handshake/diagnose` + 连接中心「握手自检」按钮：只读收集 8 项检查（接收端/通告 IP、热点、UDP 53 监听、443·80·8008、合成 DNS 重定向探针、热点客户端、from_controller 查询、controllers/gamepads），返回 `verdict`（ok / waiting-client / waiting-dns / waiting-dtls / waiting-config）与建议。
+- 隔离后端对照实时状态（hotspot On + receiver healthy + client=0）实测：5 项 pass、3 项 warn；`summary=接收端与热点就绪，但热点上没有客户端`；DNS 探针返回 `192.168.137.1 (49 bytes)`；模态框 8 行检查、Console 0 error；截图 `docs/screenshots/handshake-diagnose-v027.png`。
+- 之前 client=1、controllers=0、from_controller=0 的状态由 API 实测得到 `verdict=waiting-dns`、`summary=手柄已关联 Wi-Fi，但还没有向接收端发起 DNS/握手`，并给出“短按约 1 秒 → 低电量先充到 50% → 长按 4 秒关机 → 短按 1–2 秒开机；若热点顺序被破坏先重绑”的建议。
+- 「手动启动接收端且热点已运行」分支新增自动 `hotspotRebind`，与 start-wireless 的自动重绑一致；语法检查通过（v0.3.1 未在 WPF 实机点击该分支，仅代码路径验证）。
+- 仍停留在 `client=1 / controllers=0 / from_controller=0`：手柄是否进入 Stadia 会话取决于实体按键/电量，本自检不唤醒、不修改网络。
+
+### 1.16 有线 HID 电量接入（v0.3.1 修复）
+
+- 现象：用户插 USB 充电时 Hub 概览 POWER CELL 仍显示 `— / NO FEED`；`/api/status.controller.batteryPercent=null`，`charging=true`。XInput 对 Stadia 有线只报 battery type=wired，无百分比。
+- 修复：`tools/probe/stadia_battery.py`（libusb HID class control transfer 0x83/0x84，与归档 `status_helper.py` 相同）→ `WiredBatteryService`（8s 缓存、12s 失败退避、2.4s 超时上限、3s 子进程超时）；`StatusService` 在 connected 且 XInput 无百分比时刷新并在 Build 中回填。
+- 真机实测（USB 充电中）：`wired_bat=61%`；新后端 `/api/status` → `controller.connected=true, source=xinput, slot=0, batteryPercent=61, charging=true`；首次请求 690ms（含子进程），后续 5–9ms。`dotnet build` 0 warning / 0 error。
+- 已部署到运行中的 v0.3.1（PID 38228 / :64106）并在概览 UI 断言 `61` + `CHARGING`、Console 0 error；截图 `docs/screenshots/overview-battery-v027.png`（见 §1.8）。
+
+### 1.17 重复接收端修复（v0.3.1）与“白灯→震动→橙灯”排查
+
+- **真实故障证据**：00:37:51–53 一次“启动无线链路”后出现 3 个 `--preset live` 主进程（4136/16884/24372，父进程均为 38228）+ 各自子进程，共 3 套 dns_sink + 3 套 sntp_server；`netstat` 显示 UDP 53 有 ICS svchost(4900) + 三个 dns_sink(42360/67124/50448) 共 4 个绑定，而 443/80/8008 只由其中一套 (`47616`/`33872`) 持有。
+- **根因**：`link.js` 的 `root.addEventListener('click', …)` 没有登记到 cleanup；页面重复挂载后多个闭包各自触发 `start-wireless`（各有独立 busy 标志）。`firmware.js`、`settings.js` 存在同类监听泄漏，一并修复。
+- **后端防重**：`ReceiverController` 增加 `_lifecycleGate` 串行化 Start/Stop；并发请求第二次看到 healthy 直接返回“已经在线”。
+- **实测（v0.3.1，PID 38432 / :56593）**：冷启动后并发 3 次 `POST /api/receiver/start` → 1 个“已上线”（PID 4836）+ 2 个“已经在线”，2 秒完成；进程树只有 `4836 → 27972 → (dns_sink 33900, sntp_server 63852)`；`netstat` UDP 53 只有 ICS 4900 + dns_sink 33900；443/80/8008 均由 27972 监听。随后 guard enable → hotspot start：`receiver healthy, hotspot On, guard=true, TUN=false, systemProxy=true`。
+- 在干净单接收端上执行 `POST /api/hotspot/rebind`：receiver PID 4836 不变、healthy；热点 Stop→Start 11.7 秒成功；客户端重新关联为 `192.168.137.129`（Google MAC），`client=1`、`controllers=0`、`from_controller=0`。
+- 用户描述“重启后白灯闪一会 → 一次震动 → 橙色闪烁灯”：正对应手柄尝试无线连接后失败、退回配对/配网等待；该现象发生在上述**三套重复接收端存在期间**。还未在“单套干净接收端 + 重绑后”窗口重新按过按键。`sntp.jsonl` 与 `server.jsonl` 里没有任何来自 192.168.137.x 的 SNTP 或 TCP 连接记录（tcp_accept 全为 127.0.0.1），确认手柄尚未触达接收端。
+- 干净链路后（00:43–00:45）复查：`client=1`（192.168.137.129，Google MAC），`controllers=0`、`from_controller=0`，仍无来自 192.168.137.x 的 SNTP/TCP；BLE 扫描 5 个设备中无 Stadia 广播（不在 BLE setup 模式）。鉴于 BLE 配网后手柄可能缓存了“旧三套接收端/失败尝试”的端点状态，下一步建议在干净单套链路上做一次**重新 BLE 配网**（Assistant+Capture 约 6 秒 → 扫描并配网 → 长按关机 → 短按开机），以清除旧会话缓存；文档未声称该步已执行/成功。
+- **更深的网络层发现**：
+  - 用原始 DHCP DISCOVER/REQUEST 探针（伪造客户端 MAC）实测：ICS DHCP 的 OFFER/ACK 仅有 option 1/3/15/46/51/53/54/58/59，**没有 option 6（DNS server）**；router 为 192.168.137.1。绑定热点适配器 DNS 为 192.168.137.1 并重绑热点后，DHCP 仍不含 option 6（Windows ICS 行为）。
+  - 防火墙入站规则中此前没有任何 UDP 53 端口规则（仅 stadiacast.exe 程序级 Allow）；若 DNS 包落到 ICS svchost 的 socket，可能被入站默认阻止。经 UAC 提权运行 `tools/network/repair-handshake.ps1`：为 `192.168.137.0/24` 增加 UDP 53、123、40000–40005 与 TCP 80/443/8008 的入站 Allow 规则；将热点适配器 `本地连接* 10` 的 DNS 设为 192.168.137.1；日志 `%LOCALAPPDATA%\StadiaHub\logs\repair-handshake.log`。未修改全局 DNS/WLAN/防火墙默认策略。之后 `from_controller` 仍为 0（用户尚未在最新链路上再按）。
+  - 按用户要求回退尝试原 `D:\google stadia\scripts\restart-stadiaremote-重启.vbs`：它杀掉所有 stadiacast 与 wired_bridge，但 `_deploy\rebind-hotspot.ps1` 的 `Wait-WinRt StopTetheringAsync` 报 `status= error=`（exit 1），无接收端/热点留下；且原脚本依赖的 **`D:\google stadia\use_pc_hotspot.txt` 缺失**（无此文件则不会强制 advertise .137.1，也不会调用 rebind）。已重建该 marker（内容 192.168.137.1）。
+  - 随后由 Hub 按归档顺序恢复：receiver start（PID 37892，healthy）→ 2.6s → hotspot start（主进程原已启动；后续代码将在启动流程中加入相同 2.5s 等待）→ hotspot On，guard=true/TUN=false；客户端重新关联为 192.168.137.58（同 Google MAC），`client=1`、`controllers=0`、`from_controller=0`。单套 clean receiver 进程树（1 dns_sink、1 sntp）。
+
+### 1.18 Fallback DNS 捕获（v0.2.x 运行期试验，未采用）
+
+- 继 §1.17 的认证 DHCP 探针后确认：Windows ICS 的 DHCP OFFER/ACK **不含 option 6**；因此手柄可能直接使用固件内建 fallback DNS（文档明确提到 `8.8.8.8`），这能解释“WLAN 已关联但 dns.jsonl 一条来自手柄的查询都没有、最后白灯→一次震动→橙灯”。
+- 通过 UAC 提权运行 `tools/network/alias-fallback-dns.ps1`：把 `8.8.8.8/32`、`8.8.4.4/32`、`1.1.1.1/32`、`1.0.0.1/32` 作为 SkipAsSource 地址挂到热点适配器（`本地连接* 10`，ifIndex 20）。此时从热点子网源地址向 8.8.8.8:53 的查询被本机路由到 stadiacast dns_sink：Python 探针收到 49 字节响应且包含 `192.168.137.1`；`dns.jsonl` 记录 `action=redirect, qname=time.google.com, answers=[192.168.137.1]`。从 WLAN 源地址的查询在路由调整后也命中 sink。
+- 添加别名会导致 Windows Mobile Hotspot 进入 InTransition→Off；随后用 Hub 的 hotspot start 重新开启（receiver PID 37892 保持 healthy），别名仍然保留；重新开启后热点 On、guard=true/TUN=false。最新状态：`client=0`（手柄尚未回连/唤醒），`controllers=0`，`from_controller=0`；**尚未验证手柄在 fallback DNS 被接住后的握手结果**。
+- 清理（若需撤销）：`powershell -File tools\network\alias-fallback-dns.ps1 -Remove`（需管理员）；日志 `%LOCALAPPDATA%\StadiaHub\logs\alias-fallback-dns.log`。
+- 注意：该修复只覆盖 8.8.8.8/8.8.4.4/1.1.1.1/1.0.0.1；若手柄仍使用 192.168.10.1（上游路由器）等其它 resolver，需要另行探测/重定向。原脚本 `restart-stadiaremote-重启.vbs` 在此次测试中杀掉了旧接收端但 rebind 失败；`use_pc_hotspot.txt` 已补回，后续不再依赖该现成脚本，而是在 Hub 中复刻其参数与顺序。
+
+### 1.19 无线真机连通（2026-12-18 00:56:50，核心里程碑）
+
+**首次实测无线在线并输入进入 3D/遥测，同时代理保持可用。** 证据如下（运行 v0.3.1，PID 38432 / :56593）：
+
+- 00:56:39 热点重建成功（此前已：移除热点适配器上的 fallback DNS 别名、将热点适配器 DNS 恢复为空、重置 `icssvc`/ICS 状态并重启；`use_pc_hotspot.txt` 已补回）。00:56:44–45 `dns.jsonl` 记录到来自 **192.168.137.72** 的查询：`time.google.com`、`cloudcast-pa.googleapis.com`、`cloudcast-gmsg-prod.googleapis.com`，均 `action=redirect → 192.168.137.1`。
+- 00:56:49.367 `game-started`；00:56:49.646 `game connected`；**00:56:50 `/api/status` → `mode=wireless, controller=true, source=xinput, slot=0, controllerCount=1, gamepadCount=1, hotspot=On, clientCount=1, guard=active, tun=false, systemProxy=true`**。
+- 接收端 `/_status`：`controllers.c0.serial=99180YCAC5PS7C`，`ip=192.168.137.72`，`session.state=dtls-connected`，`display.state=input`，`game.state=game-started`，`display.battery_percent=58`，`game.input_messages=2086`，`gamepad c0 slot=0`，`rtc.srtp_profile=SRTP_AES128_CM_SHA1_80`，`srtp_errors=0`。
+- 真实输入：`/api/telemetry` 22:56:?? 采样 `leftX=-0.8858, leftY=-0.4641`（随后回中 0）；`gamepads.c0.frames` 从 160 增长至 **2072**，`game.input_messages=2086`，`input` 事件含 buttons/axes 变化。主控台显示「无线在线 / WIRELESS LINK」、链路就绪度 **4/4**、5GHz 热点 1 设备；截图 `docs/screenshots/wireless-connected-v028.png`、`docs/screenshots/link-wireless-connected-v028.png`。连接中心显示「接收端在线 · 已接入 1 路无线手柄」。
+- 代理共存：无线在线期间经系统代理 `127.0.0.1:7897` 访问 Google `/generate_204` = **204**、百度 = **200**；直连百度 = **200**；`TUN=false`、`guard=active`。
+- 00:57:43 连接断开并非崩溃：前端命令日志出现「关闭 Windows 移动热点」(`1797526663469`) →「热点已关闭」(`1797526670095`)，WLAN 运行日志 00:57:45 event 8008「开始停止承载网络 … 原因：网络被用户断开」。说明是**有人点了关闭热点**，之前 00:56:50–00:57:43 的无线状态稳定可用。
+- 00:58:36 重新开启热点；00:58:37 手柄自动回连（`client=1`）；截至 00:59:19 仍 `controllers=0`，等待短按唤醒。
+- **重要修正**：`dns.jsonl` 的 `from_controller` 标记为 false 是因为接收端未传 `--controller-ip`（helper 默认 192.168.2.2），并非没有查询。实际来自 .252（00:55:59）和 .72（00:56:44）的查询一直存在；此前 v0.3.1 握手自检把它误计为 0（待 v0.3.1 改为按热点网段 src 计数）。无线连通本身不受该标记影响。
+- 过程事实：节点配置/配网/防火墙/ICS 多次调整后，在“移除 fallback 别名 → 热点适配器 DNS 恢复自动 → icssvc 重置 → receiver→hotspot 重建 → 用户唤醒”后首次连通；其中 BLE 重新配网由用户于 00:48:29–00:48:56 执行成功。尚不能把功劳归因于单个步骤，但**结果已真机验收**。
+
+### 1.20 无线成功后的 USB/桥接缺口与 v0.3.1 修复（尚未部署）
+
+- 用户报告“插 USB 不显示 USB 连接”：实测 `wiredBridge.running=false`，`pythonw` 为 0；`wired_bridge.log` 最后一条是 00:41:27（在回退测试原 restart 脚本之前）。原因是原 `restart-stadiaremote` 脚本杀掉 `wired_bridge.py` 后自身 rebind 失败，Hub 没有自动把桥接重新拉起（`WiredBridgeController` 只会清理 stale `_process`，不会重开）。
+- 现场通过 `POST /api/wired/start` 恢复：PID 57716（父）/40444（子）pythonw 运行，日志 01:00:45 `Watching USB Stadia Controller(s) (mode=xbox)`；`/api/status` wiredBridge=true/57716。随后控制器回连热点 client=1（01:01:12）。
+- v0.3.1 代码修复（未重启）：`GetStatus()` 在 `!suppressed && 12s` 限频下自动 re-arm 桥接；`StopAsync`/Dispose 设置抑制，`StartAsync` 解除。`ReceiverProbe` 增加 BatteryPercent 并从 `_status.controllers.*.session.display.battery_percent` 解析；`StatusService` 在无线控制器路径回填（58%）；`overview.js` 无线时显示 `WIRELESS LINK`。
+- 诊断修正实测：隔离后端 5189（新构建）`GET /api/handshake/diagnose` → `verdict=waiting-client`, `fromControllerQueries=9`, `[pass] 来自手柄的 DNS 查询 :: 共 9 条来自手柄网段（192.168.137.x，非主机）的查询 · 最近 2026-12-18T00:56:44.863+08:00`；旧版会误报 0。未打扰运行中 v0.2.8 链路（hotspot On、receiver healthy、wired bridge running）。
+- **v0.3.1 已部署并验证桥接自动恢复**：01:04:19 关闭 v0.2.8、启动 v0.3.1（PID 60684 / :55013）；01:04:26 用户在 UI 点「启动无线链路」；v0.3.1 单套接收端、2.6s 等待、guard active 生效。01:05:26 外部杀掉 wired_bridge（25412/63852）→ 01:05:31 自动恢复新 PID 9892（约 1.4s）。
+- **v0.3.1 诊断仍暴露一个时序 bug**：`/api/handshake/diagnose` 在 01:05 报 `verdict=waiting-dtls, fromCtrl=9`（9 条为 00:55–00:57 历史查询），但 01:04:28 重启接收端后来自手柄的查询=0；会误导为“DNS 已到、DTLS 卡住”。源码已修为按 dns.jsonl 最后一次 `start` 重置计数（并用 `src=192.168.137.x` 排除主机）；提示文案改为先短按约 1 秒、没反应再长按 4 秒关机→短按 1–2 秒；构建通过（0 warning/0 error），待下次打包部署（未再重启 Hub，避免打断用户）。
+- 当前用户状态（01:06）：v0.3.1；hotspot On、client=1、controllers=0、mode=offline、wiredBridge running(9892)、guard active、USB 未插；等短按唤醒回无线。
+- 已清理旧 v0.2.8 包；`dist/LATEST.txt` 指向 v0.3.1。
+
+### 1.21 无线成功后的状态复核（v0.2.9 运行期，01:06–01:08）
+
+- v0.3.1 已运行（PID 60684 / :55013）；01:04:26 用户启动无线链路后单套接收端（13364→57076→dns 66784/sntp 49308），热点 On、client=1、guard active、wiredBridge 9892（自动恢复成功）。
+- 01:04:28 之后 dns.jsonl 只有 2 条主机自检（`src=192.168.137.1`）查询，来自手柄的查询 = 0，因此 `controllers=0`、`mode=offline`；UI 显示“Wi-Fi 已关联，但接收端还没有收到无线手柄”是**准确状态**。00:56:50 成功会话与现在环境相同，差一次唤醒。
+- 直接从 `192.168.137.1:68` 发 DHCP DISCOVER/REQUEST 再次确认：OFFER/ACK 仍无 option 6，router=192.168.137.1，lease 192.168.137.54；即无 DNS 选项并非临时现象，但成功会话里控制器仍向网关 .137.1 发出了查询（00:55:59 从 .252、00:56:44 从 .72），说明固件会按网关/回退路径解析；别名拦截不是必要条件（现均已撤销）。
+- 当前保留：v0.2.9 运行中、单套接收端、热点 On、client=1、USB 桥接 9892 自动恢复、`use_pc_hotspot.txt` 已补回、热点子网防火墙 Allow 规则（UDP 53/123/40000–40005、TCP 80/443/8008）。静态热点 DNS 与 fallback 别名均已移除，ICS 已重置；`Restart-Service SharedAccess` 失败但 `icssvc` 重启后工作正常。
+- 未部署的源码小修：握手自检按 dns.jsonl 最后一次 `start` 重置查询计数（避免历史 9 条查询导致 waiting-dtls 误判）；握手指引改为“先短按约 1 秒，没反应再长按 4 秒关机 → 短按 1–2 秒”。`dotnet build` 0 warning/0 error；**不再为此重启 Hub**，等下次自然切换。
+- 上述查询计数已抽成纯函数 `DnsLogCounter`（可测、无 I/O），并新增零依赖测试程序 `tools/verify/DnsLogCountTests`：7 项断言全部 PASS（历史会话在 start 处清零；主机 .137.1 不计；.137.72 即使 from_controller=false 也计；显式 flag 计；时间戳与空输入）。`dotnet run --project tools\verify\DnsLogCountTests -c Release` → exit 0。
+
+### 1.22 Clearcut TLS 拒绝与“短按只在重试”定位（01:09–01:12，v0.3.1）
+
+- ICS 重置并重开热点后，控制器（`192.168.137.245`）终于再次发出网络请求：01:09:31 `time.google.com` → SNTP 请求（`accounted` 正常）→ 01:09:51 `play.googleapis.com` → `tls_client_hello` → **`tls_refused`, reason `clearcut-block tls`**。
+- 之后它没有再发 `update`/`connectivitycheck`/`cloudcast-pa`/`cloudcast-gmsg`，而是分别在 **01:10:51.422、01:11:51.436（间隔恰好 60s）**再次查询 `play.googleapis.com` 并被同样拒绝——这是 Clearcut 上传失败的 60 秒重试（stadiacast docs/protocol §7：`live` 预设故意快速拒绝 Clearcut TLS，防止上传成功导致手柄约 0.3s 后自动关机）。在此期间 `controllers=0` 不是 DNS 或热点故障。
+- 00:56:44 成功那次的新一轮 boot 顺序是 `time.google.com → cloudcast-pa.googleapis.com → cloudcast-gmsg-prod.googleapis.com → controller_new → dtls_connected → game_started`，没有先发 `play.googleapis.com`。因此当前“短按唤醒后只反复 play.googleapis.com”的会话，需要**完整断电重启**（长按 Stadia 约 4 秒到灯灭 → 等 3–5 秒 → 短按 1–2 秒到第一次震动 → 等 20–30 秒）才会重新走 cloudcast 发现流程；这也是 00:56 成功的路径。
+- 已更新源码提示与握手自检 advice：显示/提示要求完整断电重启；`waiting-dtls` 时说明若只有 `play.googleapis.com tls_refused` 而无 cloudcast 查询，就是 Clearcut 重试，不要只短按。构建 0 warning / 0 error（待部署）。
+- 用户要求不要再动热点；此阶段未再 rebind/重启/关闭热点或 Hub。当前热点 On、client=1、接收端 healthy、guard active、USB 桥接 running。
+
+### 1.23 v0.2.9 无线再次连通（01:14:08，用户确认“现在又可以了”）
+
+- 在用户按要求完整断电重启后：01:12:51 先出现一次 `play.googleapis.com` 重试；01:13:07 新一轮 boot 到达 `cloudcast-pa.googleapis.com` → `controller_new` → `offer_accepted` → `discovery_resolved`，但首次 `dtls_connected` 未发生（`offer-received / display=idle`）。
+- 随后出现 `boot_state_reset`，第二次 `offer_accepted / dtls_connected` 成功：**01:14:08 起 `game_input` 持续流入；01:14:18 `/api/status` → `mode=wireless, controller=true, source=xinput, slot=0, battery=56, charging=false, controllerCount=1, gamepadCount=1, guard=active, TUN=false`**。`c0: dtls-connected / display=input / game=game-started / ip=192.168.137.245 / battery=56`；`frames=1540 → 6499`，`gameInput=1823 → 6796`（用户移动左摇杆 `leftY=0.9041`）。
+- **v0.2.9 无线电量 UI 实测**：概览 POWER CELL 断言 `#ov-battery-value=56`、`#ov-battery-source=WIRELESS LINK`、note「无线会话 · 电量来自接收端」；截图 `docs/screenshots/wireless-connected-v029.png`、`docs/screenshots/link-wireless-connected-v029.png`；连接中心「接收端在线 · 已接入 1 路无线手柄」，hint 隐藏，Console 0 error。
+- 同时代理仍可用：Google `/generate_204`=**204**、百度=**200**（系统代理 7897）；TUN=false、guard=true。
+- 结论（两次真机成功 00:56:50 与 01:14:08，用户确认）：**无线模式 + 代理同时可用的核心目标已达成且可复现**。成功路径：干净单套接收端 → 等 2.6s → 热点 → 完整断电重启（长按 4s 灯灭 → 等 3–5s → 短按 1–2s）；短按有时只进入 Clearcut 60s 重试。
+- 更正（随后核对 UI 命令日志）：用户 01:14:02 主动点了「停止 USB 有线桥接」，所以 wired_bridge 不自动恢复是 `StopAsync` 的预期抑制，不是 auto-heal 故障。01:14:56 手动 `POST /api/wired/start` 后恢复为 PID 58024；自动恢复 1.4s 的验证见 §1.20。
+
+### 1.24 复现并定位“重启无线链路后只剩 Wi-Fi 已关联”的根因（01:15–01:24）
+
+- 用户 01:15:08 点「停止无线链路」，01:15:14 热点关闭，01:15:19 再点「启动无线链路」：guard → 接收端（PID 29072，01:15:21 上线）→ 2.6s → 热点 On；控制器随后回连为 `192.168.137.177`（ping 通，BLE 无广播）。用户仅完整重启手柄后，界面仍为“Wi-Fi 已关联 1 个客户端 · 等待 Stadia 握手”。
+- 01:15:21–01:21:33：`dns.jsonl` **只有 2 条来自主机 192.168.137.1 的自检查询**，没有来自手柄的查询；server.jsonl 也无 tls/controller 事件。即：这次**重启接收端/热点后，控制器 DNS 不再到达新接收端**（不是手柄没电/没连 Wi-Fi）。
+- 对比成功案例：00:56 成功前（00:56:12）与 01:09 成功前（01:09:05）都执行过 `reset-hotspot-ics.ps1`（重启 `icssvc`、清掉热点适配器静态 DNS）；01:15 这次只做了普通 stop→start，没有 reset → 查询不达。**根因指向 Windows ICS/tethering 的客户端 DNS 状态在链路重启后未刷新；Hub 的「启动无线链路」流程缺少这一步。**
+- 01:21:48 再次执行 `reset-hotspot-ics.ps1`（icssvc 重启；receiver 未重启，PID 29072 保持 healthy）→ 01:21:59 用 Hub 重新开热点；01:23:46 用户开机后立刻出现来自 `192.168.137.233` 的查询，01:23:57 从 `192.168.137.177` 出现 `play`/`cloudcast-pa`/`cloudcast-gmsg`；**01:24:09 `mode=wireless / controllers=1 / gamepads=1` 再次完整连通**。
+- 01:24:21 复核：`dtls-connected / display=input / game=game-started`，IP .177，电量 54%，`frames=293`、`gameInput=338`；代理 Google **204**、百度 **200**，TUN=false；`wiredBridge=true/58024`。
+- **0.3.1 修复（待部署验证）**：`HotspotController.ResetIcsAsync` + `POST /api/hotspot/reset-ics`；「启动无线链路」自动 UAC 重置 ICS 后再开热点；热点面板新增「修复无线 DNS（UAC）」；UAC 取消/超时有回退与明确警告。代码构建 0 warning / 0 error；`reset-hotspot-ics.ps1` 已进入构建输出 `tools/network/`。部署后需按“关闭 Hub → 启动 0.3.1 → 点击启动无线链路（UAC 点是）→ 完整断电重启手柄”验证。
+
+### 1.25 v0.3.1 自动 ICS 重置端到端验收（01:28–01:30）
+
+- **首次自动尝试暴露并修复一个脚本 bug**：01:28 用户启动 v0.3.1 后点「启动无线链路」，自动 UAC 脚本被执行（01:28:29），但当时热点 Off、`192.168.137.1` 尚未出现，脚本报 `ERROR Hotspot IP 192.168.137.1 not found`；Hub 按设计回退普通启动热点并给出「ICS 未重置」警告（旧日志中的错误）。**已修**：`reset-hotspot-ics.ps1` 在热点 Off 时按 `Wi-Fi Direct Virtual Adapter` 描述找适配器；找不到适配器则跳过 adapter DNS 重置，仍然重启 `icssvc`。更新了源码、构建输出与 `dist\StadiaHub-v0.3.1\tools\network\reset-hotspot-ics.ps1`。
+- **从热点 Off 重新端到端验证**（01:29:05）：在运行中的 v0.3.1（PID 62764 / :50193）点「停止无线链路」（接收端/hotspot 全停）→ 01:29:12 点「启动无线链路」→ guard → receiver（PID 41912，01:29:15 healthy）→ 2.6s → **自动 UAC 重置**：`reset-hotspot-ics.log` 01:29:21 `START iface=none`（热点 Off 无适配器）→ icssvc stopped → 01:29:27 icssvc started → **OK**（SharedAccess 停止仍报 warn 但不影响）；01:29:34 热点 On。**接收端 PID 41912 全程未变**。
+- 用户按提示对控制器完整断电重启：01:29:44 来自 `.180` 的 DNS 到达（`time/play`），01:29:56、01:30:11 更多查询（含 `cloudcast-pa`、`cloudcast-gmsg`）；01:30:12 `controllers=1`；**01:30:23 `mode=wireless, gamepads=1`**。
+- 01:30:37 复核：`ver=0.3.1, mode=wireless, controller=true, source=xinput, battery=53, charger=false, controllers=1, gamepads=1, hotspot=On, client=1, guard=active, TUN=false`；c0 `dtls-connected / display=input / game=game-started`，IP .180，`frames=2096`、`gameInput=2412`；`wiredBridge=true/43244`；概览 `#ov-battery-value=53`, `#ov-battery-source=WIRELESS LINK`；代理 Google **204**/百度 **200**；截图 `wireless-connected-v030.png`、`link-wireless-connected-v030.png`。
+- **结论：0.3.1 的“停止→启动链路 → 自动 UAC 重置 ICS → 热点重开 → 完整断电重启手柄 → wireless”路径已端到端通过**；不再需要手工运行 reset 脚本。
+
+### 1.26 实时反馈 / 禁止假在线（0.3.1，01:34–01:40）
+
+- **现象（用户报告）**：关闭热点后主控台仍显示「无线在线 / WIRELESS LINK」、电量 53%、LIVE FEED 和 01:30:33 的旧输入事件。
+- **根因**：stadiacast `/_status` 的 controller 会话在热点消失后不立即清除（01:34:43：`hotspot=Off, clientCount=0`，但 `controllers.c0.last_seen_s=179.3`、`session=dtls-connected`、`display=input`、`game=game-started`、`frames=14613`）；ViGEm 虚拟手柄也仍给出全 0 的 XInput 帧。旧 `StatusService` 的 `wirelessController = receiverOk && ControllerCount>0` 与 `TelemetryService` 的 `slot>=0` 均未做新鲜度/热点门控 → 假在线；旧前端事件列表在断开后不清空，`LIVE` 标签静态。
+- **修复**：`ControllerLiveness`（wireless 需 hotspot On + clientCount>0 + last_seen_s ≤6s；real USB 需 DeviceProbe normal）、`ReceiverProbe.LastSeenSeconds`、StatusService 全量门控（connected/battery/counts/virtual pad/mode）、TelemetryService 幽灵帧门控、前端 `describeConnection` 仅按 `link.mode` 判无线、断开清空事件/速率窗口/history、LIVE→NO SIGNAL。
+- **隔离后端对照真实 ghost 状态验证**（未动运行中 app）：新构建后端 5189 → `mode=offline, controller=false, battery=null, receiver=true/healthy, ctrlCount=0, gamepads=0, hotspot=Off, client=0, virtualPad={slot:null,present:false}`；`/api/telemetry → seq=29, connected=false, source=none`。旧运行实例仍显示假 wireless（部署前）。
+- **单测**：`tools/verify/DnsLogCountTests` 扩为 16 项断言（7 DNS + 9 liveness：新鲜/stale last_seen/热点 Off/client=0/controllers=0/接收端不健康/normal USB/SDP/absent）→ 全部 PASS。
+- **0.3.1 已部署复核（01:38–01:40）**：PID 67560 / :62542；热点 Off、接收端已随旧实例关闭 → `/api/status` `mode=offline, controller=false, battery=null, wired=true, receiver=false, hotspot=Off`；`/api/telemetry` `connected=false, source=none`。Playwright 断言主页：`无线在线=False`、`WIRELESS LINK=False`、`LIVE FEED=False`、`NO SIGNAL=True`、`等待手柄=True`、电量 `— / NO FEED`、事件区「手柄未连接 · 无实时输入事件（旧会话数据已清空）」；截图 `docs/screenshots/offline-realtime-v031.png`。
+- 随后通过 0.3.1 的「启动无线链路」启动链路：自动 UAC 重置 01:39:20–28 成功（`iface=none → icssvc OK`），接收端 healthy、01:39:36 热点 On、guard active。**截至 01:40:56 控制器尚未回连（client=0、controllers=0）**，因此“连接态下门控仍放行无线”尚待用户完整断电重启手柄后复核；9 条 liveness 单测覆盖热点/client/last_seen 判定，旧连接态数据（last_seen=0、hotspot On、client=1）满足该条件。
+
+## 2. 仍未验证 / 未交付
+
+> 核心“无线模式 + 代理同时可用”已在 §1.19（00:56:50–00:57:43）与 §1.23（01:14:08 起）两次真机通过，用户确认“现在又可以了”。下表只列仍未验收/未交付的边界，不否定已完成项。
+
+| 项 | 状态 |
+|---|---|
+| 实体 Stadia 无线握手/输入 + 代理共存 | ✅ 两次真机通过：`mode=wireless`、`dtls-connected`、`display=input`、`game=game-started`、slot 0、电量 56%、输入帧 6499+；同时 Google 204 / 百度 200、TUN=false；用户确认。⏳ 重复性仍依赖完整断电重启（短按可能只触发 Clearcut 重试） |
+| 实体 USB → XInput 实时输入 | ✅ 已接入：真实设备、slot 0、真实轴值、3D/遥测/有线桥接联动 |
+| 实体全按键/扳机逐项 | 🟡 进行中：XInput 真机会话覆盖 14/17；扳机 255、摇杆范围已验；Raw 17 键补测已实现并离线验证映射/合并，真机按下 Guide/Capture/Assistant 的 raw 命中待操作验证 |
+| raw HID 回报率 | ✅ 独占实测 ~976–981Hz，中位 ~0.999ms，P95 ~1.14ms，0 次 >5ms；⏳ 连续统计、无线链路与按键→像素端到端延迟未测 |
+| BLE 配网成功路径（找到橙灯手柄并写入） | ✅ 真机多次成功（00:42/00:48 等；配网后控制器加入 CCDYX，`clientCount=1`）；密码不落盘 |
+| 固件实际写入/永久解锁/恢复原厂 | 🟡 实验性引擎 + 多确认 + 阶段/序列号/哈希门禁已编码并测过拒绝路径；**真机 SDP 写入/解锁/回滚完全未验证**；无完整 Flash 备份 |
+| 新机开箱全程一键 | ⏳ 目前是只读预检 + 安全提示 + 真实镜像校验；写入与 Zadig/UAC 步骤下一阶段 |
+| PS4 模式 / 音频 / 麦克风 / 震动 / Capture/Assistant/Fn | ⏳ 未做回归；仍按归档的未验证项记录 |
+| 多手柄 / 长时间 / 睡眠唤醒 | ⏳ 未测 |
+| wired_bridge 自动恢复 | ✅ 首次外部 kill 后 1.4s 恢复已实测；01:14 的“消失”经核对是用户点了「停止 USB 有线桥接」（预期抑制），随后手动 Start 恢复 PID 58024 |
+| TUN 全流量共存 | ⏳ 当前稳定方案是 TUN 隔离 + 系统代理；研究候选见报告 |
+| 独立安装包（含运行时/驱动/签名） | ⏳ 当前 `dist` 依赖本机 .NET 7 / WebView2 与本机 `D:\google stadia` 资产 |
+
+## 3. 复验命令
+
+```powershell
+# 1) 启动真实后端（不 demo）
+.\src\StadiaHub.Server\bin\Release\net7.0\StadiaHub.Server.exe --port 5189 --data-dir .\.devdata\verify
+# 2) 检查只读状态
+Invoke-RestMethod http://127.0.0.1:5189/api/status -NoProxy | ConvertTo-Json -Depth 5
+# 3) 如需手动验证 guard（请先关闭热点/接收端）：
+Invoke-RestMethod http://127.0.0.1:5189/api/proxy/guard/enable -Method Post -NoProxy
+Invoke-RestMethod http://127.0.0.1:5189/api/proxy/guard/disable -Method Post -NoProxy
+# 4) 关闭并收束：
+Invoke-RestMethod http://127.0.0.1:5189/api/app/shutdown -Method Post -NoProxy
+```
+
+> 在无线会话中不要手动切 TUN；不要在热点 On 时尝试 `guard/disable`（设计上会拒绝）。

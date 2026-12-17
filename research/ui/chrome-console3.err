@@ -1,0 +1,7 @@
+[14508:34996:1217/230123.823:INFO:components\enterprise\browser\controller\chrome_browser_cloud_management_controller.cc:247] No machine level policy manager exists.
+[14508:34996:1217/230125.889:INFO:CONSOLE:0] "[.WebGL-0x203c00634400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:5188/#/overview (0)
+[14508:34996:1217/230125.892:INFO:CONSOLE:569] "[stage] GLB unavailable, using fallback: Unexpected token '<', "<!doctype "... is not valid JSON", source: http://127.0.0.1:5188/src/components/three-stage.js (569)
+[14508:34996:1217/230126.498:INFO:CONSOLE:0] "[.WebGL-0x203c00634400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:5188/#/overview (0)
+[14508:34996:1217/230126.585:INFO:CONSOLE:0] "[.WebGL-0x203c00634400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:5188/#/overview (0)
+[14508:34996:1217/230126.672:INFO:CONSOLE:0] "[.WebGL-0x203c00634400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)", source: http://127.0.0.1:5188/#/overview (0)
+[14508:60428:1217/230153.910:INFO:chrome\browser\extensions\extension_garbage_collector.cc:212] Garbage collection for extensions on file thread is complete.
