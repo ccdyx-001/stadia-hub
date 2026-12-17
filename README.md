@@ -2,7 +2,7 @@
 
 **把 Google Stadia Controller 的固件、热点、配网、输入验证与 3D 遥测，收束成一个精美、可靠、由你掌控的本地桌面应用。**
 
-> 版本：`0.4.1` · Windows 11 x64 · 本地优先 / 无云端账号
+> 版本：`0.5.0` · Windows 11 x64 · 本地优先 / 无云端账号
 >
 > 当前里程碑：**代理共存 + 无线真机连通（DTLS/输入/虚拟手柄，代理保持在线）+ USB 有线桥接 + 实时 3D 主控台 + 原生输入实验室 + 固件工坊（只读预检 + 受控实验性写入）+ 驱动管理**已经落地；实体 Stadia 的 USB 与无线通道均已在本机进入 3D/遥测（无线证据见 [验证记录 §1.19/§1.23/§1.25](docs/VERIFICATION.md) 与 [无线在线截图](docs/screenshots/wireless-connected-v030.png)）。**0.3.1 起「启动无线链路」自动执行一次 UAC ICS 重置，根治“重启链路后只剩 Wi-Fi 已关联”**（端到端已验收）；复盘见 [RETROSPECTIVE.md](docs/RETROSPECTIVE.md)。Guide/Capture/Assistant 真机 raw 命中、固件真机写入/回滚仍待专项验收。
 
@@ -13,6 +13,8 @@
 > **0.4.0 连接中心 4 步向导**：保护代理 → 启动无线链路 → BLE 配网（仅首次/改密码后）→ 完整重启手柄；动态标题直接显示下一步。**改热点密码后自动重置 DNS 并重开热点，不再需要手动点“修复无线 DNS”**；字体放大加粗、去掉重复按钮与冗长说明。见 [验证记录 §1.28](docs/VERIFICATION.md) 与 [截图](docs/screenshots/link-redesign-v040-waiting.png)。
 
 > **0.4.1 有线回报率口径分开**：硬件 Raw HID 最近独占实测 **979.5Hz**；概览的 ~230–250Hz 是 **Hub 对 XInput 虚拟手柄的采样率（上限 250Hz）**，不是手柄硬件回报率。概览已改名 `HUB XINPUT SAMPLE RATE` 并新增「硬件 Raw HID 回报率（上次独占实测）」行。见 [验证记录 §1.29](docs/VERIFICATION.md)。
+
+> **0.5.0 概览主数字 = 实际收到的 Raw HID 回报率**：USB 有线且 wired_bridge 在读取时，主卡片为 `RAW HID · REPORT RATE`，大数字来自 bridge 实时统计（真机 820–900Hz，每 0.5s 刷新；控制器原始独占直读 979.5Hz 并列显示）；无实时 HID 统计（无线/未插 USB）才回退为带明确标注的 Hub XInput 采样率（上限 250Hz）。见 [验证记录 §1.30](docs/VERIFICATION.md) 与真机截图 [overview-actual-rawhid-v050-live.png](docs/screenshots/overview-actual-rawhid-v050-live.png)。
 
 ![Stadia Hub 主控台（真实 USB 手柄在线）](docs/screenshots/overview-v022.png)
 
@@ -45,7 +47,7 @@
 ### 推荐方式：直接运行打包好的单应用
 
 ```powershell
-Start-Process 'D:\Desktop\examples\手柄\stadia-hub\dist\StadiaHub-v0.4.1\StadiaHub.exe'
+Start-Process 'D:\Desktop\examples\手柄\stadia-hub\dist\StadiaHub-v0.5.0\StadiaHub.exe'
 ```
 
 也可以双击同目录下的 `StadiaHub.exe`。它会：
@@ -70,7 +72,7 @@ dotnet build src\StadiaHub.App\StadiaHub.App.csproj -c Release
 .\src\StadiaHub.Server\bin\Release\net7.0\StadiaHub.Server.exe --port 5188 --demo
 ```
 
-需要：Windows 11 x64、已安装 .NET 7 Desktop + ASP.NET Core Runtime（本机已具备）、WebView2 Evergreen Runtime（本机 159.x）。`dist` 为框架依赖发布；0.4.1 仍引用本机 `D:\google stadia` 运行资产（详见 [未完成边界](docs/ROADMAP.md)）。
+需要：Windows 11 x64、已安装 .NET 7 Desktop + ASP.NET Core Runtime（本机已具备）、WebView2 Evergreen Runtime（本机 159.x）。`dist` 为框架依赖发布；0.5.0 仍引用本机 `D:\google stadia` 运行资产（详见 [未完成边界](docs/ROADMAP.md)）。**0.5.0 的实时 Raw HID 主速率依赖本机 wired_bridge.py 的 hid-stats 补丁**（`tools/runtime-patches/wired_bridge_hid_stats.patch`；备份 `.bak-pre-hidstats-20261218`）。
 
 ---
 
@@ -152,7 +154,7 @@ stadia-hub/
 │  ├─ proxy/REPORT.md         # TUN × 热点根因、实验、候选修复
 │  └─ 3d/                     # sculta 源脚本、GLB、渲染、来源/许可、复现脚本
 ├─ docs/                      # 架构、验证、路线、API、截图
-├─ dist/StadiaHub-v0.4.1/    # 可直接运行的发布目录（v0.4.0 等旧版同时保留作对照）
+├─ dist/StadiaHub-v0.5.0/    # 可直接运行的发布目录（v0.4.x 等旧版同时保留作对照）
 └─ README.md
 ```
 
@@ -162,7 +164,7 @@ stadia-hub/
 
 ## 6. 重要边界（不藏）
 
-- **这是 0.4.1 里程碑，不是“所有功能均已认证”的最终版。** USB 与无线实体手柄均已接入并实时进入 XInput/3D/遥测，代理共存实测通过；Guide/Capture/Assistant 真机 raw 命中（17/17）、固件真机写入/回滚、PS4、音频、震动、热键、多手柄等仍需专项验收。连续 1000Hz Raw 遥测（非 4 秒独占测量）尚未实现。
+- **这是 0.5.0 里程碑，不是“所有功能均已认证”的最终版。** USB 与无线实体手柄均已接入并实时进入 XInput/3D/遥测，代理共存实测通过；Guide/Capture/Assistant 真机 raw 命中（17/17）、固件真机写入/回滚、PS4、音频、震动、热键、多手柄等仍需专项验收。USB 有线主速率已接 wired_bridge 实时 Raw HID 统计并经真机验证（bridge 实收 820–900Hz；独占直读 979.5Hz；Hub 采样上限 250Hz）；无线连续 Raw HID 统计未做；实时 bridge 实收若要接近 980Hz 仍需优化 bridge 循环。
 - **Raw 17 键补测**的位映射/离线合成测试/合并逻辑已通过；真机上 Guide、Capture、Assistant 的 raw 命中需要你在 15 秒 Raw 窗口内按下才能完成 17/17 验收（XInput 永远看不到这 3 个键）。
 - **固件写入是实验性、强门禁、尚未真机端到端验收的能力。** 镜像 SHA、PnP 阶段、零售序列号、驱动/工具链与无备份/eFuse 确认缺一不可；仅当设备已物理进入 SDP/Flashloader 才可用，写入期间拒绝关闭 Hub。**没有完整 Flash 备份与完成过的回滚演练**；普通模式、未确认或无效序列号都会被后端拒绝。风险与归档恢复步骤见 docs/ROADMAP 与代码注释。
 - **`dist` 目前依赖本机 `D:\google stadia` 的 stadiacast / Python venv / 固件与已安装驱动**；把运行时、驱动安装器与签名安装包打进一个可迁移发行版是下一阶段工作。
@@ -175,7 +177,7 @@ stadia-hub/
 
 ## 7. 文档
 
-- [版本发布说明 v0.4.1](docs/releases/v0.4.1.md) · [v0.4.0](docs/releases/v0.4.0.md) · [v0.3.2](docs/releases/v0.3.2.md) · [v0.3.1](docs/releases/v0.3.1.md) · [GitHub Releases](https://github.com/ccdyx-001/stadia-hub/releases)
+- [版本发布说明 v0.5.0](docs/releases/v0.5.0.md) · [v0.4.1](docs/releases/v0.4.1.md) · [v0.4.0](docs/releases/v0.4.0.md) · [v0.3.2](docs/releases/v0.3.2.md) · [v0.3.1](docs/releases/v0.3.1.md) · [GitHub Releases](https://github.com/ccdyx-001/stadia-hub/releases)
 - [架构与模块边界](docs/ARCHITECTURE.md)
 - [验证记录与限制](docs/VERIFICATION.md)
 - [下一步路线](docs/ROADMAP.md)

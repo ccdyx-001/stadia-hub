@@ -126,8 +126,8 @@ const TEMPLATE = `
   </div>
 
   <div class="kpi-grid" aria-label="实时遥测">
-    <article class="panel kpi-card" title="这是 Hub 对 XInput 虚拟手柄的采样率（上限 250Hz），不是 USB 手柄的硬件回报率。平均采样率 = 窗口内间隔数 ÷ 时间跨度；中位周期与抖动另列；滚动窗口上限 420 间隔。硬件 Raw HID 回报率见下方独占实测。">
-      <div class="kpi-head"><span class="panel-kicker"><span>HUB XINPUT SAMPLE RATE · AVG</span></span><span class="kpi-tag" id="ov-rate-target">AVG · 设置 250 Hz</span></div>
+    <article class="panel kpi-card" id="ov-rate-card" title="USB 有线时显示 wired_bridge 实测的硬件 Raw HID 回报率；无线/无实时 HID 统计时显示 Hub 的 XInput 采样率（上限 250Hz，不是硬件回报率）。">
+      <div class="kpi-head"><span class="panel-kicker"><span id="ov-rate-kicker">HUB XINPUT SAMPLE RATE · AVG</span></span><span class="kpi-tag" id="ov-rate-target">AVG · 设置 250 Hz</span></div>
       <div class="kpi-body">
         <div class="kpi-value-wrap"><span class="kpi-value" id="ov-rate-value">—</span><span class="kpi-unit">Hz</span></div>
         <div class="kpi-chart" id="ov-rate-chart">${sparklineMarkup([], { width: 138, height: 42, color: 'var(--cyan)' })}</div>
@@ -352,8 +352,13 @@ function renderEventList() {
     .join('');
 }
 
+let wiredHidRate = null;
+const hidRateHistory = [];
+
 function updateKpis(frame) {
   const metrics = getTelemetryMetrics();
+  const rateCard = document.getElementById('ov-rate-card');
+  const rateKicker = document.getElementById('ov-rate-kicker');
   const rateEl = document.getElementById('ov-rate-value');
   const rateSub = document.getElementById('ov-rate-sub');
   const jitterEl = document.getElementById('ov-rate-jitter');
@@ -363,20 +368,41 @@ function updateKpis(frame) {
   const rateMetric = metrics.source.count > 2 ? metrics.source : metrics.arrival;
   const active = frame.connected && rateMetric.count > 2;
   const targetHz = getState().settings?.telemetryRateHz;
-  if (rateTarget) rateTarget.textContent = targetHz ? `AVG · 设置 ${targetHz} Hz · 上限 250` : 'MEASURED AVG · 上限 250';
-  if (rateEl) rateEl.textContent = active && rateMetric.rate ? formatNumber(rateMetric.rate, 1) : '—';
-  if (rateSub) rateSub.textContent = active
-    ? `滚动窗口 ${rateMetric.count} 间隔 · 会话 ${getSession().samples} 帧`
-    : frame.connected ? '正在校准周期…' : '等待遥测信号';
-  if (jitterEl) jitterEl.textContent = active
-    ? `中位 ${formatNumber(rateMetric.median, 1)} ms · JITTER ${formatNumber(rateMetric.jitter, 2)} ms`
-    : 'JITTER —';
-  if (provenance) {
-    provenance.textContent = active
-      ? `实测口径：平均采样率 = ${rateMetric.count} 个时间间隔 ÷ ${formatNumber(rateMetric.windowMs / 1000, 2)} s（中位 ${formatNumber(rateMetric.median, 1)} ms，σ ${formatNumber(rateMetric.jitter, 2)} ms；滚动窗口上限 420 间隔）· 本会话累计 ${getSession().samples} 帧。这是 Hub 的 XInput 采样率（上限 250Hz），不是手柄硬件回报率；USB 原始 HID 约 980Hz（见上方独占实测）。延迟 = 采样时间戳 → 本页面收到（同一台机的单向观测，不含手柄/驱动与游戏渲染）。当前来源：${frame.source}${frame.demo ? '（DEMO 演示信号）' : '（真实输入）'}。`
-      : '实测口径：本卡片是 Hub 对 XInput 虚拟手柄的采样率（上限 250Hz），不是手柄硬件回报率；硬件 Raw HID 约 980Hz（见上方独占实测）。平均采样率 = 窗口内间隔数 ÷ 时间跨度；延迟 = 采样时间戳 → 本页面收到（单向观测）。当前无实时样本，旧会话数据已清空。';
+  const hid = wiredHidRate;
+  if (hid) {
+    if (rateCard) rateCard.title = '实时 Raw HID 回报率：wired_bridge.py 当前实际接收到的 USB 原始 HID 报告窗口计数（bridge 实收，受 Python 循环与系统调度影响）。这不是 Hub 的 XInput 采样率；控制器原始独占直读约 979.5Hz（输入实验室可复核）。';
+    if (rateKicker) rateKicker.textContent = 'RAW HID · REPORT RATE';
+    if (rateTarget) rateTarget.textContent = 'LIVE';
+    if (rateEl) rateEl.textContent = formatNumber(hid.observedHz, 1);
+    if (rateSub) rateSub.textContent = `原始 HID 窗口 ${hid.windowReports ?? '—'} 份 / ${formatNumber((hid.windowMs || 0) / 1000, 2)} s`;
+    if (jitterEl) jitterEl.textContent = `中位 ${formatNumber(hid.medianMs, 3)} ms · P95 ${formatNumber(hid.p95Ms, 3)} ms`;
+    if (provenance) {
+      const hubRateText = active && rateMetric.rate ? `${formatNumber(rateMetric.rate, 1)} Hz` : '—';
+      provenance.textContent = `实测口径：主数字来自 wired_bridge.py 对 USB 原始 HID 报告的实时窗口计数（${hid.windowReports} 份 / ${formatNumber((hid.windowMs || 0) / 1000, 2)} s → ${formatNumber(hid.observedHz, 1)} Hz；中位 ${formatNumber(hid.medianMs, 3)} ms，P95 ${formatNumber(hid.p95Ms, 3)} ms，范围 ${formatNumber(hid.minMs, 3)}–${formatNumber(hid.maxMs, 3)} ms）。这是 wired_bridge 当前实际收到的 Raw HID 回报率（bridge 实收，会随循环/系统负载变化），不是 XInput 采样率；控制器原始独占直读实测约 979.5Hz（输入实验室可复核）。Hub 的 XInput 遥测采样率 ${hubRateText}（设置 ${targetHz ?? '—'}Hz，上限 250Hz，仅用于画面/3D 更新）；PIPELINE LATENCY = 采样时间戳 → 页面收到（单向）。`;
+    }
+    const vals = hidRateHistory.length ? hidRateHistory : [Number(hid.observedHz)];
+    const lo = Math.min(...vals);
+    const hi = Math.max(...vals);
+    const pad = Math.max(2, (hi - lo) * 0.25);
+    updateSparkline(rateSvg, vals.slice(-90), { width: 138, height: 42, domain: { min: Math.max(0, lo - pad), max: hi + pad } });
+  } else {
+    if (rateCard) rateCard.title = '这是 Hub 对 XInput 虚拟手柄的采样率（上限 250Hz），不是 USB 手柄的硬件回报率。平均采样率 = 窗口内间隔数 ÷ 时间跨度；中位周期与抖动另列；滚动窗口上限 420 间隔。连接 USB 有线后主数字会自动切换为 wired_bridge 实时 Raw HID 回报率。';
+    if (rateKicker) rateKicker.textContent = 'HUB XINPUT SAMPLE RATE · AVG';
+    if (rateTarget) rateTarget.textContent = 'AVG · 上限 250 Hz';
+    if (rateEl) rateEl.textContent = active && rateMetric.rate ? formatNumber(rateMetric.rate, 1) : '—';
+    if (rateSub) rateSub.textContent = active
+      ? `滚动窗口 ${rateMetric.count} 间隔 · 会话 ${getSession().samples} 帧`
+      : frame.connected ? '正在校准周期…' : '等待遥测信号';
+    if (jitterEl) jitterEl.textContent = active
+      ? `中位 ${formatNumber(rateMetric.median, 1)} ms · JITTER ${formatNumber(rateMetric.jitter, 2)} ms`
+      : 'JITTER —';
+    if (provenance) {
+      provenance.textContent = active
+        ? `当前无实时 Raw HID 统计（USB 未连接或 wired_bridge 未运行）→ 主数字为 Hub 的 XInput 采样率：${rateMetric.count} 个时间间隔 ÷ ${formatNumber(rateMetric.windowMs / 1000, 2)} s（中位 ${formatNumber(rateMetric.median, 1)} ms，σ ${formatNumber(rateMetric.jitter, 2)} ms；上限 250Hz），不是手柄硬件回报率。连接 USB 有线后主数字自动切换为 wired_bridge 实测的 Raw HID 回报率（约 1000Hz）。延迟 = 采样时间戳 → 本页面收到（单向）。当前来源：${frame.source}${frame.demo ? '（DEMO 演示信号）' : '（真实输入）'}。`
+        : '当前无实时 Raw HID 统计；卡片显示 Hub 对 XInput 的采样率（上限 250Hz），不是手柄硬件回报率。连接 USB 有线后主数字自动切换为 wired_bridge 实测的 Raw HID 回报率（约 1000Hz）。硬件独占实测值见下方；当前无实时样本，旧会话数据已清空。';
+    }
+    updateSparkline(rateSvg, getSourceSeries().slice(-90), { width: 138, height: 42, domain: active ? { min: 0, max: Math.max(8, rateMetric.p95 ?? 8) } : { min: 0, max: 8 } });
   }
-  updateSparkline(rateSvg, getSourceSeries().slice(-90), { width: 138, height: 42, domain: active ? { min: 0, max: Math.max(8, rateMetric.p95 ?? 8) } : { min: 0, max: 8 } });
 
   const latencyEl = document.getElementById('ov-latency-value');
   const latencySub = document.getElementById('ov-latency-sub');
@@ -470,7 +496,13 @@ export function mountOverview(root, ctx) {
   function renderRawHidRate() {
     const el = document.getElementById('ov-hw-text');
     if (!el) return;
-    if (rawHidLatest?.ok) {
+    if (wiredHidRate?.observedHz != null) {
+      const at = wiredHidRate.updatedAt
+        ? new Date(wiredHidRate.updatedAt).toLocaleTimeString('zh-CN', { hour12: false })
+        : '';
+      const exclusive = rawHidLatest?.ok ? ` · 独占直读 ${formatNumber(rawHidLatest.observedHz, 1)} Hz` : '';
+      el.innerHTML = `实时 <b>${formatNumber(wiredHidRate.observedHz, 1)} Hz</b>（bridge 实收） · 中位 ${formatNumber(wiredHidRate.medianMs, 3)} ms · P95 ${formatNumber(wiredHidRate.p95Ms, 3)} ms · 窗口 ${wiredHidRate.windowReports ?? '—'} 份 / ${formatNumber((wiredHidRate.windowMs || 0) / 1000, 2)} s · ${escapeHtml(at)}${exclusive}`;
+    } else if (rawHidLatest?.ok) {
       const at = rawHidLatest.measuredAt
         ? new Date(rawHidLatest.measuredAt).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
         : '';
@@ -496,6 +528,13 @@ export function mountOverview(root, ctx) {
   function refreshStatus(state) {
     if (disposed) return;
     lastStatus = state.status;
+    const hid = state.status?.link?.wiredBridge?.hidRate;
+    wiredHidRate = hid?.live ? hid : null;
+    if (wiredHidRate?.observedHz != null) {
+      hidRateHistory.push(Number(wiredHidRate.observedHz));
+      if (hidRateHistory.length > 90) hidRateHistory.shift();
+    }
+    renderRawHidRate();
     const frame = getFrame();
     if (stageStatus) {
       stageStatus.textContent = frame.connected ? (frame.demo || state.status.demo ? 'DEMO FEED' : 'LIVE FEED') : 'NO SIGNAL';

@@ -1,0 +1,186 @@
+--- a/tools/stadiacast-125hz/wired_bridge.py
++++ b/tools/stadiacast-125hz/wired_bridge.py
+@@ -15,6 +15,7 @@
+ Reads D:\\google stadia\\gamepad_mode.txt ("xbox" or "ps4", default "xbox").
+ """
+ 
++import collections
+ import ctypes
+ from ctypes import wintypes
+ import json
+@@ -30,6 +31,117 @@
+ MODE_FILE = r"D:\google stadia\gamepad_mode.txt"
+ LOG_FILE = r"D:\google stadia\logs\wired_bridge.log"
+ VIGEM_DLL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ViGEmClient.dll")
++HID_STATS_FILE = os.environ.get("STADIAHUB_WIRED_HID_STATS") or os.path.join(
++    os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "StadiaHub", "logs", "wired-hid-rate.json")
++
++
++class _HidRateStats:
++    """Read-only observability: rolling raw HID report rate, flushed every 0.5s.
++
++    The bridge already reads every 11-byte USB report at ~1kHz; this publishes
++    what it actually sees so Hub can show the *hardware* report rate instead of
++    confusing it with Hub's own 250Hz XInput sampling. Never blocks the loop.
++    """
++
++    def __init__(self):
++        self.intervals = collections.deque(maxlen=600)
++        self.last_ts = None
++        self.last_write = 0.0
++        self.total_reports = 0
++        self.state = "connecting"
++        self.last_report_wall = None
++        self._writer_started = False
++
++    def reset(self, state):
++        self.intervals.clear()
++        self.last_ts = None
++        self.total_reports = 0
++        self.state = state
++        self.last_report_wall = None
++        self.last_write = 0.0
++
++    def set_state(self, state):
++        self.state = state
++
++    def start_writer(self):
++        """Periodic file I/O lives on its own daemon thread.
++
++        Writing/AV scanning a JSON file inside the HID read loop caused
++        occasional 100-400ms stalls and dropped the observed rate to ~550Hz.
++        The hot loop now only appends intervals; this thread snapshots + writes.
++        """
++        if self._writer_started:
++            return
++        self._writer_started = True
++        threading.Thread(target=self._writer_loop, daemon=True, name="hid-rate-writer").start()
++
++    def _writer_loop(self):
++        while True:
++            time.sleep(0.5)
++            try:
++                self.flush(force=True)
++            except Exception:
++                pass
++
++    def add(self, now):
++        if self.last_ts is not None:
++            dt = (now - self.last_ts) * 1000.0
++            if 0.0 < dt < 500.0:
++                self.intervals.append(dt)
++        self.last_ts = now
++        self.total_reports += 1
++        self.last_report_wall = time.time()
++        self.state = "reading"
++
++    def flush(self, state=None, force=False):
++        now = time.monotonic()
++        if not force and state is None and now - self.last_write < 0.5:
++            return
++        if state is not None:
++            self.state = state
++        self.last_write = now
++        iso = lambda t: time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(t))
++        payload = {
++            "ok": True,
++            "pid": os.getpid(),
++            "parentPid": os.getppid(),
++            "state": self.state,
++            "totalReports": self.total_reports,
++            "updatedAt": iso(time.time()),
++            "lastReportAt": iso(self.last_report_wall) if self.last_report_wall else None,
++            "windowReports": len(self.intervals),
++            "observedHz": None,
++            "windowMs": None,
++            "medianMs": None,
++            "p95Ms": None,
++            "minMs": None,
++            "maxMs": None,
++        }
++        vals = sorted(list(self.intervals))
++        if len(vals) >= 20:
++            n = len(vals)
++            total = sum(vals)
++            mean = total / n
++            payload.update(
++                observedHz=round(1000.0 / mean, 1) if mean > 0 else None,
++                windowMs=round(total, 1),
++                windowReports=n,
++                medianMs=round(vals[n // 2], 3),
++                p95Ms=round(vals[min(n - 1, int(round((n - 1) * 0.95)))], 3),
++                minMs=round(vals[0], 3),
++                maxMs=round(vals[-1], 3),
++            )
++        try:
++            os.makedirs(os.path.dirname(HID_STATS_FILE), exist_ok=True)
++            tmp = HID_STATS_FILE + ".tmp"
++            with open(tmp, "w", encoding="utf-8") as f:
++                json.dump(payload, f, ensure_ascii=False)
++            os.replace(tmp, HID_STATS_FILE)
++        except Exception:
++            pass
++
++
++_hid_stats = _HidRateStats()
+ 
+ 
+ def _log(msg: str):
+@@ -436,12 +548,14 @@
+ 
+     def run(self):
+         dev = hid.device()
++        _hid_stats.reset("connecting")
+         try:
+             dev.open_path(self.path)
+             dev.set_nonblocking(False)
+             self._dev = dev
+         except Exception as e:
+             _log(f"Failed to open {self.path}: {e}")
++            _hid_stats.set_state("no_device")
+             return
+ 
+         if self.mode == "ps4":
+@@ -454,6 +568,7 @@
+             _log(f"vigem_target_add failed: 0x{err:08x}")
+             self.dll.vigem_target_free(target)
+             dev.close()
++            _hid_stats.set_state("no_device")
+             return
+         self._target = target
+ 
+@@ -469,6 +584,7 @@
+             self.dll.vigem_target_x360_register_notification(self.client, target, self._cb_ref, None)
+ 
+         _log(f"Connected {self.transport} Stadia -> ViGEm ({self.mode.upper()})")
++        _hid_stats.reset("reading")
+ 
+         if self.transport == "wired":
+             def _pulse_connect(m=self.mode):
+@@ -512,6 +628,8 @@
+                         logged_unknown_fmt = True
+                         _log(f"Non-USB HID report format len={len(data)} data={bytes(data[:16]).hex()}")
+                     continue
++
++                _hid_stats.add(now)
+ 
+                 hat = data[1] & 0x0F
+                 sys_b = data[2]
+@@ -643,7 +761,9 @@
+                     self.dll.vigem_target_x360_update(self.client, target, rep)
+         except Exception as e:
+             _log(f"Disconnected: {e}")
++            _hid_stats.set_state("disconnected")
+         finally:
++            _hid_stats.set_state("disconnected")
+             self._dev = None
+             try:
+                 dev.close()
+@@ -659,6 +779,7 @@
+ 
+ 
+ def main():
++    _hid_stats.start_writer()
+     dll = _load_vigem()
+     client = dll.vigem_alloc()
+     if not client:

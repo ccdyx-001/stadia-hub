@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json;
 using StadiaHub.Server.Configuration;
 using StadiaHub.Server.Features.Settings;
 using StadiaHub.Server.Models;
@@ -22,6 +23,7 @@ public sealed class WiredBridgeController : IDisposable
     private volatile bool _autoRestartSuppressed;
     private DateTime _lastAutoRestartAttemptUtc = DateTime.MinValue;
     private string PidFile => Path.Combine(_paths.DataDir, "wired-bridge.pid");
+    private string HidStatsPath => Path.Combine(_paths.DataDir, "logs", "wired-hid-rate.json");
 
     public WiredBridgeController(RuntimePaths paths, SettingsService settings, ILogger<WiredBridgeController> logger)
     {
@@ -64,13 +66,64 @@ public sealed class WiredBridgeController : IDisposable
                 catch (Exception ex) { _logger.LogDebug(ex, "自动恢复 wired_bridge 失败"); }
             });
         }
-        return new WiredBridgeStatus
+        var status = new WiredBridgeStatus
         {
             Running = p != null,
             Pid = p != null ? p.Id : null,
             Mode = _settings.Current.PreferredGamepadMode,
         };
+        status.HidRate = ReadHidRate(status.Pid);
+        return status;
     }
+
+    /// <summary>
+    /// Reads the rolling raw-HID report rate published by wired_bridge.py. Only
+    /// counts as live when it belongs to the current bridge PID, says "reading",
+    /// and was refreshed within the last 3 seconds. Failure is never fatal.
+    /// </summary>
+    private WiredHidRateStatus ReadHidRate(int? pid)
+    {
+        var result = new WiredHidRateStatus();
+        try
+        {
+            string path = HidStatsPath;
+            if (!File.Exists(path)) return result;
+            double ageSeconds = Math.Max(0, (DateTime.UtcNow - File.GetLastWriteTimeUtc(path)).TotalSeconds);
+            using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path));
+            JsonElement root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return result;
+            int? statsPid = root.TryGetProperty("pid", out JsonElement pe) && pe.TryGetInt32(out int pv) ? pv : null;
+            int? statsParentPid = root.TryGetProperty("parentPid", out JsonElement ppe) && ppe.TryGetInt32(out int ppv) ? ppv : null;
+            result.State = root.TryGetProperty("state", out JsonElement se) && se.ValueKind == JsonValueKind.String ? se.GetString() : null;
+            result.ParentPid = statsParentPid;
+            result.ObservedHz = ReadDouble(root, "observedHz");
+            result.WindowReports = ReadInt(root, "windowReports");
+            result.WindowMs = ReadDouble(root, "windowMs");
+            result.MedianMs = ReadDouble(root, "medianMs");
+            result.P95Ms = ReadDouble(root, "p95Ms");
+            result.MinMs = ReadDouble(root, "minMs");
+            result.MaxMs = ReadDouble(root, "maxMs");
+            result.TotalReports = root.TryGetProperty("totalReports", out JsonElement te) && te.TryGetInt64(out long tv) ? tv : null;
+            result.UpdatedAt = root.TryGetProperty("updatedAt", out JsonElement ue) && ue.ValueKind == JsonValueKind.String ? ue.GetString() : null;
+            result.AgeSeconds = Math.Round(ageSeconds, 1);
+            // The venv pythonw.exe launcher is the process Hub tracks; the real
+            // interpreter (which writes the stats) is its child. Accept either
+            // the launcher PID or the child whose parentPid is the launcher.
+            bool belongsToBridge = pid != null && (statsPid == pid || statsParentPid == pid);
+            result.Live = belongsToBridge && ageSeconds <= 3.0 && result.State == "reading" && result.ObservedHz is > 0;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "读取 wired HID 速率统计失败");
+        }
+        return result;
+    }
+
+    private static double? ReadDouble(JsonElement root, string name) =>
+        root.TryGetProperty(name, out JsonElement el) && el.ValueKind == JsonValueKind.Number && el.TryGetDouble(out double v) ? v : null;
+
+    private static int? ReadInt(JsonElement root, string name) =>
+        root.TryGetProperty(name, out JsonElement el) && el.ValueKind == JsonValueKind.Number && el.TryGetInt32(out int v) ? v : null;
 
     public async Task<NetworkOperationResult> StartAsync(CancellationToken ct = default)
     {
@@ -108,6 +161,8 @@ public sealed class WiredBridgeController : IDisposable
                 CreateNoWindow = true,
                 WindowStyle = ProcessWindowStyle.Hidden,
             };
+            try { Directory.CreateDirectory(Path.GetDirectoryName(HidStatsPath)!); } catch { }
+            psi.Environment["STADIAHUB_WIRED_HID_STATS"] = HidStatsPath;
             psi.ArgumentList.Add(script);
             var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
             if (!process.Start()) return NetworkOperationResult.Fail(500, "无法启动有线桥接进程");

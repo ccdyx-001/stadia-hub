@@ -332,6 +332,20 @@
 - **未提高采样上限**：XInput 层 1kHz 轮询只得到约 535 个新包/s，把 Hub 目标调到 1000 只会增加 SSE/UI 负载，不能恢复 1000Hz 硬件报告；连续 1000Hz Raw 遥测需要改造 bridge/采集链路（未做，列入边界）。
 - 测试：`link_ui_tests.py` 56 项、`TelemetryMetricTests` 13 项、`DnsLogCountTests` 16 项保持通过；新增 `overview_rate_tests.py` **7 项 PASS**（隔离静态页 + mock API/SSE）：标题为 `HUB XINPUT SAMPLE RATE`、chip 有“上限 250”、可见口径含“不是手柄硬件回报率”、Raw HID 行显示上次 979.5Hz/0.998ms/时间、实时采样值非 `—`、可跳转输入实验室、0 console error；`XInputRateProbe` 只读实测；JS 语法检查通过。截图 `docs/screenshots/overview-rate-clarity-v041.png`。
 
+### 1.30 概览主速率改为 wired_bridge 实测 Raw HID（0.5.0，03:05–03:25）
+
+- **用户要求**：“这个地方就应该按实际的来，是多少就是多少”——不接受把 250Hz Hub XInput 采样率当主数字。
+- **实现**：给运行期 `wired_bridge.py` 增加只读滚动统计（最近 600 个合法 HID 报告间隔，每 0.5s 原子写入 `%LOCALAPPDATA%\StadiaHub\logs\wired-hid-rate.json`；不改恢复/热键/ViGEm 路径；备份 `.bak-pre-hidstats-20261218`，补丁 `tools/runtime-patches/wired_bridge_hid_stats.patch`）；`WiredBridgeController` 启动时传 `STADIAHUB_WIRED_HID_STATS`，在 `/api/status.link.wiredBridge.hidRate` 输出（当前 PID + state=reading + ≤3s 才 live）；`WiredHidRateStatus` 模型。
+- **概览行为**：有线且 live → 主标题 `RAW HID · REPORT RATE`，主数字=wired_bridge 当前实收的 Raw HID 窗口均值，chip `LIVE`，副标题=窗口份数/时长，下方=中位/P95，sparkline=最近 live 序列；口径明确“这是 bridge 实收的 Raw HID 回报率（会随循环/负载变化），不是 XInput 采样率；控制器原始独占直读约 979.5Hz；Hub XInput 采样率 X Hz（上限 250）仅用于画面/3D”。无 live（无线/未插 USB/桥接未运行）→ 回退 `HUB XINPUT SAMPLE RATE · AVG` 并标 `AVG · 上限 250 Hz` + “当前无实时 Raw HID 统计 / 不是硬件回报率”；硬件行显示“上次独占实测 979.5Hz”并标非实时。USB 插入后自动切换。
+- **验证**：
+  - bridge 统计写入器离线合成 1.02ms 间隔：state=reading、observedHz=980.4、windowReports=600、median=1.02、totalReports=1600（`HID STATS LOGIC OK`）。
+  - `overview_rate_tests.py` **10 项 PASS**：live 主数字 979.8Hz / `LIVE` / 窗口 600 份 / 明示非 XInput；fallback 主数字为 Hub XInput 采样率并标上限 250 / 无 live 提示 / 硬件行显示“上次独占实测”；链接跳输入实验室；0 console error。0.5.0 的 mock 截图 `overview-actual-rawhid-v050.png`；真机 live 截图 `overview-actual-rawhid-v050-live.png`（857.1Hz bridge 实收 / 独占直读 979.5Hz）。
+  - `link_ui_tests.py` 56 项、`TelemetryMetricTests` 13 项、`DnsLogCountTests` 16 项通过；build 0 warning/error；JS syntax 通过。
+- **真机插线验证（03:15–03:19）与两处修正**：
+  - 首次 live 失败：venv `pythonw.exe` 启动器 PID（39532 等）与真正写 stats 的子解释器 PID（68092 等）不同；Hub 只认 `pid==bridge`。bridge stats 增加 `parentPid=os.getppid()`，后端接受 `pid==bridge || parentPid==bridge` 后 03:15:43 live=True、903.6Hz。
+  - 同步写文件导致卡顿：初版在 HID 读循环里每 0.5s 同步写 JSON；真机观测到 `maxMs=431ms`、窗口均值 546–700Hz、文件 age 3.5s 使 live 反复 false。改为 daemon writer 线程（0.5s 异步快照写文件；HID 循环只 deque.append）后，`max` gap 降至 4–8ms，live 稳定。03:17:38–44：live=True、817.5/829.8/824.2/862.0/843.9/841.6/868.3/836.9Hz；03:18:54–56 真实 UI：`RAW HID · REPORT RATE` 863.3→857.1Hz，窗口 600 份/0.70s，中位 1.002ms，P95 2.036ms；硬件行 `实时 857.1 Hz（bridge 实收）… 独占直读 979.5Hz`；providence 同时列出 Hub XInput 采样 249.6Hz（上限 250）。截图 `overview-actual-rawhid-v050-live.png`。
+  - **口径边界**：bridge 实收（当前 820–900Hz）低于独占直读 979.5Hz，差异来自 Python bridge 循环/系统调度丢报；主数字是“bridge 实际收到多少就是多少”，不再显示采样上限或目标值。独占直读作为硬件参考并列显示；若要让实时也接近 980Hz 需优化 bridge 循环（未做）。无线模式无 Raw HID 统计，回退值有明确标注。bridge 补丁仅本机运行期目录，安装包未内置/自动应用。
+
 ## 2. 仍未验证 / 未交付
 
 > 核心“无线模式 + 代理同时可用”已在 §1.19（00:56:50–00:57:43）与 §1.23（01:14:08 起）两次真机通过，用户确认“现在又可以了”。下表只列仍未验收/未交付的边界，不否定已完成项。

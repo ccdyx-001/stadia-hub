@@ -20,7 +20,7 @@ public sealed record AppOptions
 public static class AppOptionsParser
 {
     public const string Usage = """
-            Stadia Hub Server 0.4.1
+            Stadia Hub Server 0.5.0
 
         用法 / Usage:
           StadiaHub.Server [--port <1-65535>] [--demo] [--web-root <dir>] [--data-dir <dir>] [--runtime-dir <dir>]

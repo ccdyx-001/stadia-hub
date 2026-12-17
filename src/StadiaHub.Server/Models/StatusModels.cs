@@ -43,6 +43,25 @@ public sealed class WiredBridgeStatus
     public bool Running { get; set; }
     public int? Pid { get; set; }
     public string Mode { get; set; } = "xbox";
+    public WiredHidRateStatus HidRate { get; set; } = new();
+}
+
+/// <summary>Live raw-HID report statistics published by the patched wired bridge.</summary>
+public sealed class WiredHidRateStatus
+{
+    public bool Live { get; set; }
+    public int? ParentPid { get; set; }
+    public double? ObservedHz { get; set; }
+    public int? WindowReports { get; set; }
+    public double? WindowMs { get; set; }
+    public double? MedianMs { get; set; }
+    public double? P95Ms { get; set; }
+    public double? MinMs { get; set; }
+    public double? MaxMs { get; set; }
+    public long? TotalReports { get; set; }
+    public string? State { get; set; }
+    public string? UpdatedAt { get; set; }
+    public double? AgeSeconds { get; set; }
 }
 
 public sealed class ReceiverStatus

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0 — 2026-12-18
+
+### 概览主速率改为“实际硬件回报率”（wired_bridge 实时统计）
+- 用户要求“这个地方就应该按实际的来，是多少就是多少”：不再让 250Hz 的 Hub 采样率占据主数字。
+- 给运行期 `D:\google stadia\tools\stadiacast-125hz\wired_bridge.py` 增加**只读统计**：每收到一份合法 11 字节 HID 报告记录一个间隔，最近 600 个间隔滚动计算，每 0.5s 原子写入 `%LOCALAPPDATA%\StadiaHub\logs\wired-hid-rate.json`（pid/state/observedHz/windowReports/windowMs/median/P95/min/max/total/updatedAt）；不改 HID 读取与 ViGEm 转发路径。备份 `wired_bridge.py.bak-pre-hidstats-20261218`，补丁存 `tools/runtime-patches/wired_bridge_hid_stats.patch`。
+- 后端 `WiredBridgeController` 启动 bridge 时下发 `STADIAHUB_WIRED_HID_STATS`；`/api/status.link.wiredBridge.hidRate` 输出实时统计（仅当前 bridge PID、state=reading、3s 内更新才算 live）；新增 `WiredHidRateStatus` 模型。
+- 概览：**USB 有线且有实时 bridge 统计时，主卡片标题 = `RAW HID · REPORT RATE`，大数字 = wired_bridge 当前实际收到的 Raw HID 窗口均值**（chip `LIVE`；副标题=窗口份数/时长；下方=中位/P95；sparkline=最近观测序列）；实测口径写明“这是 wired_bridge 实收的 Raw HID 回报率（会随循环/负载变化），不是 XInput 采样率；控制器原始独占直读约 979.5Hz；Hub XInput 采样率 X Hz（上限 250）仅用于画面/3D”。硬件行显示「实时 X Hz（bridge 实收） · 窗口 600 份 / 0.70s · 独占直读 979.5Hz」。
+- 无实时 HID 统计（无线/未插 USB/桥接未运行）时，主卡片回退为 `HUB XINPUT SAMPLE RATE · AVG`，并明确标注“当前无实时 Raw HID 统计 / 上限 250Hz / 不是硬件回报率”；硬件行显示“上次独占实测 979.5Hz”并标明非实时。USB 插上并开始读取后，主数字自动切换为实际 Raw HID 回报率。
+- 测试：`overview_rate_tests.py` **10 项 PASS**（有线 live：主数字 979.8Hz / LIVE / 实时窗口 600 份 / 不混淆 XInput；无 live：回退 XInput 采样率并标上限 250；0 console error）；`link_ui_tests.py` 56 项、`TelemetryMetricTests` 13 项、`DnsLogCountTests` 16 项通过；bridge stats 写入器离线合成 980.4Hz 验证通过。
+- **真机插线验证与两处修正**：
+  - 第一次 live 失败：venv `pythonw.exe` 是启动器（Hub 跟踪的 PID），真正写 stats 的是它的子解释器进程；加 `parentPid` 后 live 成功（03:15:43：903.6Hz）。
+  - 随后发现把 JSON 同步写在 HID 读循环里会偶发 100–431ms 卡顿，实测掉到 546–700Hz 且 stats 过期导致 live 反复 false；改为独立 daemon writer 线程（HID 循环只记间隔）+ 0.5s 异步写。修复后稳定 live：03:17:38–44 817.5–868.3Hz（max gap 4–8ms）；UI 实际显示 `RAW HID · REPORT RATE` 870.8 → 809.8 → 863.3 → 857.1Hz；窗口 600 份 / 0.70s，中位 1.002ms，P95 2.036ms；硬件行 `实时 857.1 Hz（bridge 实收）… 独占直读 979.5Hz`。截图 `docs/screenshots/overview-actual-rawhid-v050-live.png`。
+  - **bridge 实收 ~820–900Hz 低于独占直读 979.5Hz**（Python bridge 循环/系统调度丢报）；主数字现在显示的是这个实际收到值，不是目标/上限；独占直读值作为硬件参考并列显示。若要让实时也接近 980Hz，需优化 bridge 循环（未做）。
+- 边界：实时主数字依赖本机运行期 bridge 已打补丁（安装包尚未内置/自动应用）；无线模式没有 Raw HID 连续统计，仍显示带标注的 Hub XInput 采样率；bridge 实收与独占直读的差值已如实标注。
+
 ## 0.4.1 — 2026-12-18
 
 ### 把“有线 1000Hz 硬件回报率”和“Hub 250Hz XInput 采样率”彻底分开
