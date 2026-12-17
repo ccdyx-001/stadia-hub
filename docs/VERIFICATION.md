@@ -277,6 +277,19 @@
 - **0.3.1 已部署复核（01:38–01:40）**：PID 67560 / :62542；热点 Off、接收端已随旧实例关闭 → `/api/status` `mode=offline, controller=false, battery=null, wired=true, receiver=false, hotspot=Off`；`/api/telemetry` `connected=false, source=none`。Playwright 断言主页：`无线在线=False`、`WIRELESS LINK=False`、`LIVE FEED=False`、`NO SIGNAL=True`、`等待手柄=True`、电量 `— / NO FEED`、事件区「手柄未连接 · 无实时输入事件（旧会话数据已清空）」；截图 `docs/screenshots/offline-realtime-v031.png`。
 - 随后通过 0.3.1 的「启动无线链路」启动链路：自动 UAC 重置 01:39:20–28 成功（`iface=none → icssvc OK`），接收端 healthy、01:39:36 热点 On、guard active。**截至 01:40:56 控制器尚未回连（client=0、controllers=0）**，因此“连接态下门控仍放行无线”尚待用户完整断电重启手柄后复核；9 条 liveness 单测覆盖热点/client/last_seen 判定，旧连接态数据（last_seen=0、hotspot On、client=1）满足该条件。
 
+### 1.27 遥测指标口径核实与纠正（0.3.2，02:00–02:10）
+
+- **用户质疑**：概览长期显示 `250.0 Hz / 采样周期中位 4.0 ms · 420 样本 / 0.9 ms`，怀疑是固定假数据。
+- **核实结论：不是伪造**，但显示口径有误导：
+  - `420` 是 `telemetry.js` 的 `SERIES_LIMIT=420` 滚动窗口上限（250Hz 约 1.68s）；到顶后恒为 420，旧文案称“420 样本”。会话实际帧数未显示，且新会话首帧因 `updateSession` off-by-one 漏计。
+  - 旧 `rate = 1000 / 中位间隔`：中位数忽略偶发长间隔。连接态独立抽样（`/api/telemetry` ×32，3.4s）：`seq` 798 帧、timestamp 跨度 3.41s → **234.8Hz**（按 seq 235Hz）；UI 同时显示 250.0Hz。`TARGET 250` 是 `telemetryRateHz` 设置值。
+  - 实测变化证据（同一连接会话连续 3 次）：JITTER 0.54 → 0.42 → 0.41 ms；PIPELINE LATENCY 0.4 → 0.6 → 0.5 ms；P95 2.0 ms；`source.count=420` 但 `session.samples` 在增长。断开后（01:59:26）：`mode=offline, controller=false, battery=null`，`/api/telemetry` 4Hz idle `connected=false/source=none`，UI KPI 全为 `—`。
+  - `0.9ms` = `Date.now() - frame.timestamp`（同机、采样时间戳→页面收到）；不是端到端/手柄延迟。
+- **0.3.2 修改**：`summarize` 增加 `rate`（平均吞吐=1000×count/sum）、`medianRate`、`windowMs`；概览标题 `TELEMETRY RATE · MEAN`、大数字用平均 rate、副标题「滚动窗口 N 间隔 · 会话 N 帧」、JITTER 行「中位 X ms · JITTER Y ms」、延迟副标题「采样时间戳 → 本机界面（单向）」、新增可见「实测口径」段落 + 卡片 title 提示；Input Lab 同步；`updateSession` 修复首帧漏计；断开清空逻辑保持。
+- **测试**：`node tools/verify/TelemetryMetricTests.mjs` → 13 项 PASS（偏态间隔 23×4ms+2×20ms：medianRate=250.0、meanRate=189.4、windowMs=132；窗口 cap=420、session=526；断开清空）；原 `DnsLogCountTests` 16 项 PASS；JS `node --check` 全通过。
+- **新 UI 隔离实测**（独立后端 5190，DEMO 模式，未动运行中 0.3.1）：页面标明 `演示信号 / DEMO FEED` 与 `SH//0.3.2`；KPI `232.2 Hz`（连续 3 次 234.6 → 232.2 → 232.8 Hz，实时变化）；副标题 `滚动窗口 420 间隔 · 会话 1497 → 1962 → 2441 帧` 持续增长；JITTER 0.44 → 0.60 → 0.46 ms；`中位 4.0 ms · JITTER` 并列；Latency 0.8ms / P95 2.0ms，副标题「采样时间戳 → 本机界面（单向）」；可见实测口径段落出现 `当前来源：demo（DEMO 演示信号）`。独立 seq 抽样 724 帧 / 3.011s = **240.5Hz**，与 UI 均值同量级（不再固定 250.0）。截图 `docs/screenshots/metrics-honest-v032-demo.png`。
+- 说明：0.3.2 已构建/打包并上传 GitHub；运行中的示例仍是 0.3.1（用户正在进行无线链路调试，未擅自重启）。
+
 ## 2. 仍未验证 / 未交付
 
 > 核心“无线模式 + 代理同时可用”已在 §1.19（00:56:50–00:57:43）与 §1.23（01:14:08 起）两次真机通过，用户确认“现在又可以了”。下表只列仍未验收/未交付的边界，不否定已完成项。

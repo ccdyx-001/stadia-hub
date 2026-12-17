@@ -2,11 +2,13 @@
 
 **把 Google Stadia Controller 的固件、热点、配网、输入验证与 3D 遥测，收束成一个精美、可靠、由你掌控的本地桌面应用。**
 
-> 版本：`0.3.1` · Windows 11 x64 · 本地优先 / 无云端账号
+> 版本：`0.3.2` · Windows 11 x64 · 本地优先 / 无云端账号
 >
 > 当前里程碑：**代理共存 + 无线真机连通（DTLS/输入/虚拟手柄，代理保持在线）+ USB 有线桥接 + 实时 3D 主控台 + 原生输入实验室 + 固件工坊（只读预检 + 受控实验性写入）+ 驱动管理**已经落地；实体 Stadia 的 USB 与无线通道均已在本机进入 3D/遥测（无线证据见 [验证记录 §1.19/§1.23/§1.25](docs/VERIFICATION.md) 与 [无线在线截图](docs/screenshots/wireless-connected-v030.png)）。**0.3.1 起「启动无线链路」自动执行一次 UAC ICS 重置，根治“重启链路后只剩 Wi-Fi 已关联”**（端到端已验收）；复盘见 [RETROSPECTIVE.md](docs/RETROSPECTIVE.md)。Guide/Capture/Assistant 真机 raw 命中、固件真机写入/回滚仍待专项验收。
 
 > **0.3.1 实时性修复**：状态/遥测/界面全部经过 `ControllerLiveness` 与新鲜度门控；关闭热点后不再显示“无线在线/旧电量/旧事件”，断开时事件带清空并显示 NO SIGNAL。见 [验证记录 §1.26](docs/VERIFICATION.md)。
+
+> **0.3.2 遥测口径纠正**：概览大数字改为实测**平均**采样率（间隔数 ÷ 时间跨度），不再用中位周期换算成 250.0Hz；`420` 标明是滚动窗口上限，另显示持续增长的会话帧数；延迟标注为“采样时间戳 → 本机界面（单向）”；新增可见「实测口径」。见 [验证记录 §1.27](docs/VERIFICATION.md)。
 
 ![Stadia Hub 主控台（真实 USB 手柄在线）](docs/screenshots/overview-v022.png)
 
@@ -39,7 +41,7 @@
 ### 推荐方式：直接运行打包好的单应用
 
 ```powershell
-Start-Process 'D:\Desktop\examples\手柄\stadia-hub\dist\StadiaHub-v0.3.1\StadiaHub.exe'
+Start-Process 'D:\Desktop\examples\手柄\stadia-hub\dist\StadiaHub-v0.3.2\StadiaHub.exe'
 ```
 
 也可以双击同目录下的 `StadiaHub.exe`。它会：
@@ -64,7 +66,7 @@ dotnet build src\StadiaHub.App\StadiaHub.App.csproj -c Release
 .\src\StadiaHub.Server\bin\Release\net7.0\StadiaHub.Server.exe --port 5188 --demo
 ```
 
-需要：Windows 11 x64、已安装 .NET 7 Desktop + ASP.NET Core Runtime（本机已具备）、WebView2 Evergreen Runtime（本机 159.x）。`dist` 为框架依赖发布；0.3.1 仍引用本机 `D:\google stadia` 运行资产（详见 [未完成边界](docs/ROADMAP.md)）。
+需要：Windows 11 x64、已安装 .NET 7 Desktop + ASP.NET Core Runtime（本机已具备）、WebView2 Evergreen Runtime（本机 159.x）。`dist` 为框架依赖发布；0.3.2 仍引用本机 `D:\google stadia` 运行资产（详见 [未完成边界](docs/ROADMAP.md)）。
 
 ---
 
@@ -146,7 +148,7 @@ stadia-hub/
 │  ├─ proxy/REPORT.md         # TUN × 热点根因、实验、候选修复
 │  └─ 3d/                     # sculta 源脚本、GLB、渲染、来源/许可、复现脚本
 ├─ docs/                      # 架构、验证、路线、API、截图
-├─ dist/StadiaHub-v0.3.1/    # 可直接运行的发布目录
+├─ dist/StadiaHub-v0.3.2/    # 可直接运行的发布目录（v0.3.1 同时保留作对照）
 └─ README.md
 ```
 
@@ -156,7 +158,7 @@ stadia-hub/
 
 ## 6. 重要边界（不藏）
 
-- **这是 0.3.1 里程碑，不是“所有功能均已认证”的最终版。** USB 与无线实体手柄均已接入并实时进入 XInput/3D/遥测，代理共存实测通过；Guide/Capture/Assistant 真机 raw 命中（17/17）、固件真机写入/回滚、PS4、音频、震动、热键、多手柄等仍需专项验收。
+- **这是 0.3.2 里程碑，不是“所有功能均已认证”的最终版。** USB 与无线实体手柄均已接入并实时进入 XInput/3D/遥测，代理共存实测通过；Guide/Capture/Assistant 真机 raw 命中（17/17）、固件真机写入/回滚、PS4、音频、震动、热键、多手柄等仍需专项验收。
 - **Raw 17 键补测**的位映射/离线合成测试/合并逻辑已通过；真机上 Guide、Capture、Assistant 的 raw 命中需要你在 15 秒 Raw 窗口内按下才能完成 17/17 验收（XInput 永远看不到这 3 个键）。
 - **固件写入是实验性、强门禁、尚未真机端到端验收的能力。** 镜像 SHA、PnP 阶段、零售序列号、驱动/工具链与无备份/eFuse 确认缺一不可；仅当设备已物理进入 SDP/Flashloader 才可用，写入期间拒绝关闭 Hub。**没有完整 Flash 备份与完成过的回滚演练**；普通模式、未确认或无效序列号都会被后端拒绝。风险与归档恢复步骤见 docs/ROADMAP 与代码注释。
 - **`dist` 目前依赖本机 `D:\google stadia` 的 stadiacast / Python venv / 固件与已安装驱动**；把运行时、驱动安装器与签名安装包打进一个可迁移发行版是下一阶段工作。
@@ -169,7 +171,7 @@ stadia-hub/
 
 ## 7. 文档
 
-- [版本发布说明 v0.3.1](docs/releases/v0.3.1.md) · [GitHub Releases](https://github.com/ccdyx-001/stadia-hub/releases)
+- [版本发布说明 v0.3.2](docs/releases/v0.3.2.md) · [v0.3.1 发布说明](docs/releases/v0.3.1.md) · [GitHub Releases](https://github.com/ccdyx-001/stadia-hub/releases)
 - [架构与模块边界](docs/ARCHITECTURE.md)
 - [验证记录与限制](docs/VERIFICATION.md)
 - [下一步路线](docs/ROADMAP.md)

@@ -258,7 +258,7 @@ const TEMPLATE = `
       <article class="panel rate-kpi">
         <div class="panel-kicker"><span>HUB SAMPLE RATE</span></div>
         <div class="rate-kpi-value"><strong id="lab-rate-hz">—</strong><span>Hz</span></div>
-        <p>Hub 遥测采样频率 · 中位周期 <b id="lab-rate-median" class="mono">— ms</b></p>
+        <p>实测平均采样率（间隔数 ÷ 时间跨度）· 中位周期 <b id="lab-rate-median" class="mono">— ms</b></p>
       </article>
       <article class="panel rate-kpi">
         <div class="panel-kicker"><span>JITTER / P95</span></div>
@@ -307,7 +307,7 @@ const TEMPLATE = `
       <div class="panel measurement-scope">
         <div class="scope-title">${icon('info', 15)} 测量口径与边界</div>
         <ul>
-          <li><b>Hub 采样率</b>按遥测帧时间戳的中位周期换算；<b>SSE 到达率</b>单列，反映本机界面收到的节拍。两者都不是 USB 总线分析仪实测值。</li>
+          <li><b>Hub 采样率</b>按遥测帧时间戳的平均周期换算（窗口内间隔数 ÷ 总时间）；中位周期与 σ 另列，避免把中位 4 ms 误读成实际吞吐。<b>SSE 到达率</b>单列，反映本机界面收到的节拍。两者都不是 USB 总线分析仪实测值。</li>
           <li><b>遥测年龄</b>是帧采样时间与界面收到时间之差，包含本机调度与 SSE 传输；它不等同于“按键→屏幕像素”的硬件端到端延迟。</li>
           <li>真实端到端延迟需要外部高速相机、光电传感器或微控制器触发；本工具不会把观测值冒充硬件级指标。</li>
           <li>Demo 信号由后端按 250Hz 生成，用于验证界面与流程图；请留意顶部的“演示信号”标识。</li>
@@ -476,7 +476,7 @@ function updateRateDom() {
   set('lab-source-rate', arrival?.rate ? formatNumber(arrival.rate, 1) : '—');
   set('lab-source-period', arrival?.median != null ? formatNumber(arrival.median, 1) : '— ms');
   const note = document.getElementById('lab-rate-sample-note');
-  if (note) note.textContent = rate?.count ? `${rate.count} SAMPLES · MEDIAN ${formatNumber(rate.median, 1)} MS` : 'WAITING';
+  if (note) note.textContent = rate?.count ? `${rate.count} ROLLING INTERVALS · MEDIAN ${formatNumber(rate.median, 1)} MS` : 'WAITING';
   const rateSvg = document.querySelector('#lab-rate-big-chart svg');
   if (rateSvg) updateSparkline(rateSvg, getSourceSeries().slice(-200), { width: 760, height: 148, domain: { min: 0, max: 12 } });
   const ageSvg = document.querySelector('#lab-age-big-chart svg');

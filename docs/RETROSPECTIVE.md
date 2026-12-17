@@ -28,6 +28,7 @@
 | 无线在线时热插 USB 的流程未讲清 | USB 不显示/无线断，难以理解 | 明确：先长按 4 秒关机再插 USB；拔线后短按唤醒；不要热插 |
 | 诊断 advice 用历史查询数判断 waiting-dtls | 误报“DNS 已到、DTLS 卡住” | 源码已按会话清零；Clearcut 重试态给出完整断电重启指引 |
 | 状态只看 `ControllerCount>0`，未校验热点/客户端/`last_seen_s`；遥测直接采信残留 ViGEm XInput；前端旧事件仍标 LIVE | 关闭热点后首页仍显示“无线在线 / 电量53% / LIVE FEED”，属于假实时 | 0.3.1：`ControllerLiveness` 门控 status/telemetry（热点 Off、client=0、last_seen>6s 即离线；有线需真实 USB normal）；断开清空事件/速率窗口/history；LIVE→NO SIGNAL；16 项断言通过 |
+| 把滚动窗口中位数换算的 250.0Hz 当“实测采样率”；把窗口上限 420 写成“420 样本”；会话帧数漏计首帧 | 真实数据被展示成“永远 250.0Hz / 4.0ms / 420 样本”，看起来像写死假数据；实际均值约 235Hz | 0.3.2：平均吞吐 = 1000×间隔数÷时间跨度；中位/σ 另列；显示「滚动窗口 N 间隔 · 会话 N 帧」；可见“实测口径”；首帧 off-by-one 修复；13 项指标测试通过 |
 
 ## 以后怎么用（不踩坑）
 

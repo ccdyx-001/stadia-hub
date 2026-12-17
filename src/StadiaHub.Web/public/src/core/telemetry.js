@@ -95,11 +95,14 @@ function recordButtonTransitions(prev, next, nowPerf) {
 }
 
 function updateSession(frame, nowPerf) {
-  const session = state.session;
+  let session = state.session;
   const source = frame.source || 'unknown';
   if (session.source !== source) {
     const carried = session;
     resetSessionInternal(source);
+    // resetSessionInternal replaces state.session; the first frame of a new
+    // session must count into the NEW object, not the carried one (off-by-one).
+    session = state.session;
     // Source switches (demo → hardware, wired → wireless) start a new report.
     if (carried.samples > 0) state.session.source = source;
   }
@@ -254,8 +257,9 @@ export function recordRawButtonObservations(counts = {}) {
 }
 
 function summarize(values) {
-  if (!values.length) return { count: 0, mean: null, median: null, p95: null, jitter: null, rate: null, min: null, max: null };
-  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  if (!values.length) return { count: 0, mean: null, median: null, p95: null, jitter: null, rate: null, medianRate: null, windowMs: 0, min: null, max: null };
+  const sum = values.reduce((a, b) => a + b, 0);
+  const mean = sum / values.length;
   const variance = values.reduce((acc, v) => acc + (v - mean) ** 2, 0) / values.length;
   const med = median(values);
   return {
@@ -264,7 +268,12 @@ function summarize(values) {
     median: round(med, 3),
     p95: round(percentile(values, 95), 3),
     jitter: round(Math.sqrt(variance), 3),
-    rate: med && med > 0 ? round(1000 / med, 1) : null,
+    // Headline rate = actual average throughput across the rolling window
+    // (intervals / total time). The old 1000/median figure ignored occasional
+    // long gaps and read 250.0 Hz while the real average was ~235 Hz.
+    rate: mean > 0 ? round(1000 / mean, 1) : null,
+    medianRate: med && med > 0 ? round(1000 / med, 1) : null,
+    windowMs: round(sum, 1),
     min: round(Math.min(...values), 3),
     max: round(Math.max(...values), 3),
   };

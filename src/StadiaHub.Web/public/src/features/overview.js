@@ -125,21 +125,21 @@ const TEMPLATE = `
   </div>
 
   <div class="kpi-grid" aria-label="实时遥测">
-    <article class="panel kpi-card">
-      <div class="kpi-head"><span class="panel-kicker"><span>TELEMETRY RATE</span></span><span class="kpi-tag" id="ov-rate-target">TARGET 250</span></div>
+    <article class="panel kpi-card" title="实测平均采样率 = 窗口内间隔数 ÷ 时间跨度；中位周期与抖动另列。滚动窗口上限 420 间隔；TARGET 是设置值，不是显示值。">
+      <div class="kpi-head"><span class="panel-kicker"><span>TELEMETRY RATE · MEAN</span></span><span class="kpi-tag" id="ov-rate-target">AVG · TARGET 250</span></div>
       <div class="kpi-body">
         <div class="kpi-value-wrap"><span class="kpi-value" id="ov-rate-value">—</span><span class="kpi-unit">Hz</span></div>
         <div class="kpi-chart" id="ov-rate-chart">${sparklineMarkup([], { width: 138, height: 42, color: 'var(--cyan)' })}</div>
       </div>
       <div class="kpi-foot"><span id="ov-rate-sub">等待遥测信号</span><span class="mono" id="ov-rate-jitter">JITTER —</span></div>
     </article>
-    <article class="panel kpi-card">
+    <article class="panel kpi-card" title="采样时间戳 → 浏览器收到帧的 Date.now() 之差（同一台机，单向观测）；不含手柄/驱动与游戏渲染延迟。">
       <div class="kpi-head"><span class="panel-kicker"><span>PIPELINE LATENCY</span></span><span class="kpi-tag">HUB OBSERVED</span></div>
       <div class="kpi-body">
         <div class="kpi-value-wrap"><span class="kpi-value" id="ov-latency-value">—</span><span class="kpi-unit">ms</span></div>
         <div class="kpi-chart" id="ov-latency-chart">${sparklineMarkup([], { width: 138, height: 42, color: 'var(--violet)' })}</div>
       </div>
-      <div class="kpi-foot"><span id="ov-latency-sub">输入到本机遥测的观测值</span><span class="mono" id="ov-latency-p95">P95 —</span></div>
+      <div class="kpi-foot"><span id="ov-latency-sub">采样时间戳 → 本机界面（单向）</span><span class="mono" id="ov-latency-p95">P95 —</span></div>
     </article>
     <article class="panel kpi-card">
       <div class="kpi-head"><span class="panel-kicker"><span>ACTIVE INPUTS</span></span><span class="kpi-tag" id="ov-input-tag">0 / 17</span></div>
@@ -159,6 +159,8 @@ const TEMPLATE = `
       <div class="kpi-foot"><span id="ov-stick-sub">左摇杆合成矢量</span><span class="mono" id="ov-stick-peak">PEAK —</span></div>
     </article>
   </div>
+
+  <p class="kpi-provenance" id="ov-kpi-provenance">实测口径：平均采样率 = 窗口内间隔数 ÷ 时间跨度（滚动窗口上限 420 个间隔）；延迟 = 采样时间戳 → 本页面收到（同一台机的单向观测，不含手柄/驱动与游戏渲染）。离开会话即清空，非演示数据。</p>
 
   <div class="overview-lower">
     <section class="panel activity-panel">
@@ -348,12 +350,25 @@ function updateKpis(frame) {
   const rateEl = document.getElementById('ov-rate-value');
   const rateSub = document.getElementById('ov-rate-sub');
   const jitterEl = document.getElementById('ov-rate-jitter');
+  const rateTarget = document.getElementById('ov-rate-target');
+  const provenance = document.getElementById('ov-kpi-provenance');
   const rateSvg = document.querySelector('#ov-rate-chart svg');
   const rateMetric = metrics.source.count > 2 ? metrics.source : metrics.arrival;
   const active = frame.connected && rateMetric.count > 2;
+  const targetHz = getState().settings?.telemetryRateHz;
+  if (rateTarget) rateTarget.textContent = targetHz ? `AVG · TARGET ${targetHz}` : 'MEASURED AVG';
   if (rateEl) rateEl.textContent = active && rateMetric.rate ? formatNumber(rateMetric.rate, 1) : '—';
-  if (rateSub) rateSub.textContent = active ? `采样周期中位 ${formatNumber(rateMetric.median, 1)} ms · ${rateMetric.count} 样本` : frame.connected ? '正在校准周期…' : '等待遥测信号';
-  if (jitterEl) jitterEl.textContent = active ? `JITTER ${formatNumber(rateMetric.jitter, 2)} ms` : 'JITTER —';
+  if (rateSub) rateSub.textContent = active
+    ? `滚动窗口 ${rateMetric.count} 间隔 · 会话 ${getSession().samples} 帧`
+    : frame.connected ? '正在校准周期…' : '等待遥测信号';
+  if (jitterEl) jitterEl.textContent = active
+    ? `中位 ${formatNumber(rateMetric.median, 1)} ms · JITTER ${formatNumber(rateMetric.jitter, 2)} ms`
+    : 'JITTER —';
+  if (provenance) {
+    provenance.textContent = active
+      ? `实测口径：平均采样率 = ${rateMetric.count} 个时间间隔 ÷ ${formatNumber(rateMetric.windowMs / 1000, 2)} s（中位 ${formatNumber(rateMetric.median, 1)} ms，σ ${formatNumber(rateMetric.jitter, 2)} ms；滚动窗口上限 420 间隔）· 本会话累计 ${getSession().samples} 帧。延迟 = 采样时间戳 → 本页面收到（同一台机的单向观测，不含手柄/驱动与游戏渲染）。当前来源：${frame.source}${frame.demo ? '（DEMO 演示信号）' : '（真实输入）'}。`
+      : '实测口径：平均采样率 = 窗口内间隔数 ÷ 时间跨度（滚动窗口上限 420 个间隔）；延迟 = 采样时间戳 → 本页面收到（同一台机的单向观测，不含手柄/驱动与游戏渲染）。当前无实时样本，旧会话数据已清空。';
+  }
   updateSparkline(rateSvg, getSourceSeries().slice(-90), { width: 138, height: 42, domain: active ? { min: 0, max: Math.max(8, rateMetric.p95 ?? 8) } : { min: 0, max: 8 } });
 
   const latencyEl = document.getElementById('ov-latency-value');
@@ -362,7 +377,7 @@ function updateKpis(frame) {
   const latencySvg = document.querySelector('#ov-latency-chart svg');
   const latencyKnown = frame.connected && metrics.age.mean != null;
   if (latencyEl) latencyEl.textContent = latencyKnown ? formatNumber(metrics.age.mean, 1) : '—';
-  if (latencySub) latencySub.textContent = latencyKnown ? '输入帧 → 本机遥测界面' : '输入到本机遥测的观测值';
+  if (latencySub) latencySub.textContent = '采样时间戳 → 本机界面（单向）';
   if (latencyP95) latencyP95.textContent = latencyKnown && metrics.age.p95 != null ? `P95 ${formatNumber(metrics.age.p95, 1)} ms` : 'P95 —';
   updateSparkline(latencySvg, getAgeSeries().slice(-90), { width: 138, height: 42, domain: { min: 0, max: 40 } });
 

@@ -1,7 +1,8 @@
-StadiaHub-v0.3.1
+StadiaHub-v0.3.2
 
 Latest package:
-  dist\StadiaHub-v0.3.1\StadiaHub.exe
-  dist\StadiaHub-v0.3.1-win-x64.zip
+  dist\StadiaHub-v0.3.2\StadiaHub.exe
+  dist\StadiaHub-v0.3.2-win-x64.zip
+  dist\StadiaHub-v0.3.1\StadiaHub.exe   (previous release, kept)
 
-0.3.1: real-time liveness gating (hotspot Off/client 0/stale last_seen => offline; no ghost XInput/battery/LIVE events); NO SIGNAL on disconnect. Includes 0.3.0 automatic UAC ICS reset.
+0.3.2: telemetry metric wording/formula fix — headline rate is now actual average (count/time) instead of 1000/median; 420 is labelled a rolling-window cap; session frame count grows; latency is labelled one-way; visible methodology note.

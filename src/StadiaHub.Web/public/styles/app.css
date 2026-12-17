@@ -1831,6 +1831,14 @@ a {
   margin-top: 12px;
 }
 
+.kpi-provenance {
+  margin: 7px 2px 0;
+  font-size: 8.4px;
+  line-height: 1.55;
+  letter-spacing: 0.015em;
+  color: #61718a;
+}
+
 .kpi-card {
   padding: 12px 15px 10px;
   min-height: 121px;

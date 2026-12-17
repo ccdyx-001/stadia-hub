@@ -70,7 +70,7 @@ function clampInt(value, min, max) {
 export function emptyStatus() {
   return {
     timestamp: new Date().toISOString(),
-      version: '0.3.1',
+      version: '0.3.2',
     demo: false,
     controller: {
       connected: false,

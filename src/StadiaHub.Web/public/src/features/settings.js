@@ -105,7 +105,7 @@ const TEMPLATE = `
         <div class="about-brand">${brandMark(52)}<div><span class="eyebrow">STADIA HUB</span><strong>控制器指挥舱</strong></div></div>
         <p>把一对多、彼此冲突的脚本与驱动，收束成一个可观察、可恢复、由你掌控的本地控制面。</p>
         <div class="about-meta">
-          <div><span>VERSION</span><b class="mono" id="about-version">0.3.1</b></div>
+          <div><span>VERSION</span><b class="mono" id="about-version">0.3.2</b></div>
           <div><span>RUNTIME</span><b class="mono">.NET 7 · WinRT · WebView2</b></div>
           <div><span>GEOMETRY</span><b class="mono">SCULTA 0.4.7</b></div>
           <div><span>UI</span><b class="mono">VANILLA ES MODULES</b></div>
@@ -188,7 +188,7 @@ function renderDiagnostics(diag) {
   const toolEntries = Object.entries(diag.tools || {});
   const presentCount = toolEntries.filter(([, v]) => v === true || v?.available === true).length;
   const rows = [
-        ['APP', diag.version || getState().status.version || '0.3.1', ''],
+        ['APP', diag.version || getState().status.version || '0.3.2', ''],
     ['PRIVILEGE', diag.isElevated ? '管理员已确认' : '普通权限（按需 UAC）', diag.isElevated ? 'good' : ''],
     ['RUNTIME', diag.runtimeExists ? '运行环境已找到' : '未找到运行环境', diag.runtimeExists ? 'good' : 'warn'],
     ['XINPUT', diag.xinputFound ? 'xinput1_4 可用' : '未找到 XInput', diag.xinputFound ? 'good' : 'warn'],
