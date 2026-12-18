@@ -124,14 +124,19 @@ public sealed class ReceiverController
         // --mic-device is optional (mic is off). A freshly installed VB-CABLE
         // has no active playback endpoint until Windows reboots; passing the
         // name unconditionally made stadiacast exit 2 before it could listen.
-        if (HasVbCablePlaybackEndpoint())
+        bool vbCableActive = HasVbCablePlaybackEndpoint();
+        if (vbCableActive && ffmpegDir != null)
         {
             argsList.Add("--mic-device");
             argsList.Add("CABLE In 16ch (VB-Audio Virtual Cable)");
         }
-        else
+        else if (!vbCableActive)
         {
             _logger.LogInformation("未检测到活动的 VB-CABLE 播放端点，跳过 --mic-device（mic=off）；如刚装完驱动请重启 Windows");
+        }
+        else
+        {
+            _logger.LogInformation("未找到 ffmpeg（runtime\\tools\\ffmpeg\\bin 或 PATH），跳过 --mic-device（mic=off）；如需麦克风/音频请补齐 ffmpeg");
         }
         argsList.Add("--log-dir");
         argsList.Add(logDir);

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.5 — 2026-12-18
+
+### 无线 code 2 的真实原因：`--mic-device` 需要 ffmpeg，但单包没带
+- 用户 0.5.4 截图已显示透传后的真实错误：`stadiacast: --mic-device decodes the microphone with ffmpeg, and none was found on PATH`。
+- 本机复现：把 PATH 缩减到只含 Windows/System32 后，带 `--mic-device` 的 stadiacast → exit 2 完全同样的信息；去掉 `--mic-device`（保持 `--mic off`）→ 正常 ready。0.5.4 的条件只看“VB-CABLE 端点存在”，没有检查 ffmpeg；而 0.5.4 单包仍未包含 `tools/ffmpeg`（此前以为可选）。本机 PATH 恰好有 WinGet 的 ffmpeg，掩盖了问题。
+- 修复：
+  - **单包纳入 `runtime\tools\ffmpeg\bin\ffmpeg.exe`**（165.2MB；完整 runtime 325MB，解压后总计 346.7MB；单 zip 174.7MB）。`ReceiverController.FindFfmpegDir()` 会把它加入 stadiacast 的 PATH。
+  - `--mic-device` 仅在 **VB-CABLE 活动播放端点存在 且 ffmpegDir 找到** 时才传；否则省略（mic=off 时实测可正常启动），并在日志说明原因。这样即使以后 ffmpeg 缺失也不会再因此 exit 2。
+  - 仍保留 0.5.4 的全部修复：清理残留 stadiacast、端口预检 + 占用者、错误 detail 透传、单包。
+- 验证：
+  - 直接测试（PATH 仅 Windows + `runtime\tools\ffmpeg\bin`）：带 `--mic-device` → ready，日志 `mic_device=CABLE In 16ch...`。
+  - 直接测试（PATH 仅 Windows，无 ffmpeg）：带 `--mic-device` → 复现 exit 2；不带 `--mic-device` → ready。
+  - 真实解压 0.5.5 单 zip（174.7MB）→ 启动 alt server：runtime=true、固件 3/3、tools=true；`/api/receiver/start` → `ok=true · running=true · healthy=true`；stop 正常。Build 0 warning/0 error；JS syntax 通过。
+- 仍未验证：真实干净电脑 UAC 驱动安装、真机固件写入/回滚、真实“VB-CABLE 不存在”机器（省略分支已用无 ffmpeg 路径与直接启动验证）。
+
 ## 0.5.4 — 2026-12-18
 
 ### 启动无线链路失败 “Stadiacast 接收端启动后退出（code 2）”

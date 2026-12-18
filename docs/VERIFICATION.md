@@ -404,6 +404,14 @@
 - 单包交付：`StadiaHub-v0.5.4-win-x64.zip` = 108.0MB（解压 181.5MB）= 应用 dist + `runtime/`（python 82.9MB + firmware_lab 24.2MB + stadiacast 52.5MB + tools 0.2MB + 应用/驱动器）；真实解压到临时目录后启动 alt server 验证：`runtime=true`、`runtimeRoot=<app>\runtime`、`installersAvailable=true`、固件 3/3、tools=true、`version=0.5.4`；无需第二个 zip。
 - 仍未验证：真实缺 VB-CABLE 端点的机器（省略参数启动路径已测）、真实干净电脑 UAC 驱动安装、真机固件写入/重启/回滚。
 
+### 1.35 0.5.5：code 2 最终定位（ffmpeg 缺失）与单包补全（14:44–15:05）
+
+- 用户 0.5.4 截图真实 detail：`stadiacast: --mic-device decodes the microphone with ffmpeg, and none was found on PATH`。
+- 本机复现：PATH 仅 `C:\Windows\System32;C:\Windows` + 无 ffmpeg 时，runtime pack 的 stadiacast 带 `--mic-device` → exit 2、同样信息；不传 `--mic-device`（保持 `--mic off`）→ ready。带 `runtime\tools\ffmpeg\bin` 的 PATH（且 PATH 无其它 ffmpeg）→ 带 `--mic-device` ready、`mic_device=CABLE In 16ch...`。原因：0.5.4 只判断 VB-CABLE 端点，未判断 ffmpeg；单包漏 ffmpeg；本机 WinGet PATH 里的 ffmpeg 掩盖了问题。
+- 修复：单包纳入 ffmpeg 165.2MB（runtime 325MB；解压 346.7MB；zip 174.7MB）；`--mic-device` 需同时满足 vbCableActive && ffmpegDir != null，否则省略并记录日志。保留 0.5.4 清理/端口预检/错误透传。
+- 验证：真实解压 0.5.5 zip → alt server：runtimeRoot=<app>\runtime、runtime=true、固件 3/3、tools=true；`/api/receiver/start` → `ok=true·running=true·healthy=true`；stop 成功；build 0/0；JS syntax OK。
+- 未验证：真实干净电脑 UAC 驱动安装、真机固件写入/回滚、真实无 VB-CABLE 机器（省略分支已通过无 ffmpeg 直接启动验证）。
+
 ## 2. 仍未验证 / 未交付
 
 > 核心“无线模式 + 代理同时可用”已在 §1.19（00:56:50–00:57:43）与 §1.23（01:14:08 起）两次真机通过，用户确认“现在又可以了”。下表只列仍未验收/未交付的边界，不否定已完成项。
