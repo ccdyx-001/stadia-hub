@@ -162,6 +162,7 @@ public sealed class WiredBridgeController : IDisposable
                 WindowStyle = ProcessWindowStyle.Hidden,
             };
             try { Directory.CreateDirectory(Path.GetDirectoryName(HidStatsPath)!); } catch { }
+            psi.Environment["STADIAHUB_RUNTIME_DIR"] = runtime;
             psi.Environment["STADIAHUB_WIRED_HID_STATS"] = HidStatsPath;
             psi.ArgumentList.Add(script);
             var process = new Process { StartInfo = psi, EnableRaisingEvents = true };

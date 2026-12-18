@@ -54,7 +54,7 @@ public sealed class ProvisionController
             return NetworkOperationResult.Fail(409, "当前没有可用的热点 SSID，请先配置热点。");
 
         string? python = FindRuntimeFile(Path.Combine(".venv", "Scripts", "python.exe"));
-        string bridge = Path.Combine(_paths.RepoRoot, "tools", "provision", "wifi_provision_bridge.py");
+        string bridge = _paths.AssetPath("tools", "provision", "wifi_provision_bridge.py");
         if (python == null || !File.Exists(python))
             return NetworkOperationResult.Fail(500, "未找到 BLE 配网所需的 Python 环境");
         if (!File.Exists(bridge))
@@ -75,6 +75,8 @@ public sealed class ProvisionController
         psi.ArgumentList.Add(bridge);
         psi.Environment["PYTHONIOENCODING"] = "utf-8";
         psi.Environment["PYTHONUNBUFFERED"] = "1";
+        string runtimeEnv = _paths.RuntimeSearchDirs.FirstOrDefault(Directory.Exists) ?? _paths.RuntimeDir;
+        psi.Environment["STADIAHUB_RUNTIME_DIR"] = runtimeEnv;
         if (!string.IsNullOrEmpty(_paths.StadiaCastExe))
             psi.Environment["STADIAHUB_STADIACAST_EXE"] = _paths.StadiaCastExe;
 

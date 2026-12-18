@@ -5,6 +5,7 @@ reuses the BLE provisioner embedded in the proven stadiacast executable, and
 prints only progress/status lines. Passwords are never printed.
 """
 import asyncio
+import glob
 import json
 import marshal
 import os
@@ -19,8 +20,12 @@ def _find_stadiacast():
     candidates = []
     if env:
         candidates.append(env)
+    runtime = os.environ.get("STADIAHUB_RUNTIME_DIR", "")
+    if runtime:
+        candidates += glob.glob(os.path.join(runtime, "stadiacast", "*", "stadiacast.exe"))
+        candidates.append(os.path.join(runtime, "stadiacast", "stadiacast.exe"))
     candidates += [
-        r"D:\google stadia\stadiacast\stadiacast-1.4.0-windows-x86_64\stadiacast.exe",
+        os.path.join(os.path.dirname(__file__), "..", "..", "runtime", "stadiacast", "stadiacast.exe"),
         os.path.join(os.path.dirname(__file__), "..", "..", "research", "proxy", "stadiacast-1.4.0", "stadiacast.exe"),
     ]
     for path in candidates:

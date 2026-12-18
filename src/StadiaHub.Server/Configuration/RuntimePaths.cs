@@ -23,7 +23,6 @@ public sealed record ToolInventory(
 /// </summary>
 public sealed class RuntimePaths
 {
-    private const string DefaultRuntimeDir = @"D:\google stadia";
     private static readonly Regex StadiaCastVersionRegex =
         new(@"stadiacast-(\d+\.\d+(?:\.\d+)*)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
@@ -76,31 +75,45 @@ public sealed class RuntimePaths
             Path.Combine(repoRoot, "data"));
         dataDir = Path.GetFullPath(dataDir);
 
-        string primaryRuntime = FirstNonEmpty(
-            options.RuntimeDir,
-            Environment.GetEnvironmentVariable("STADIAHUB_RUNTIME_DIR"),
-            DefaultRuntimeDir);
-        primaryRuntime = Path.GetFullPath(primaryRuntime);
-        string fallbackRuntime = Path.GetFullPath(Path.Combine(repoRoot, "..", "0.0.1", "software", "runtime"));
-
+        // Runtime discovery is RELATIVE to the app first, so an extracted
+        // folder works anywhere: <app>\runtime, <app>\..\runtime, repo\runtime.
+        // Explicit --runtime-dir / STADIAHUB_RUNTIME_DIR still win; the old
+        // D:\google stadia path is only a last-resort legacy fallback.
         var runtimeSearchDirs = new List<string>();
-        AddDistinct(runtimeSearchDirs, primaryRuntime);
-        AddDistinct(runtimeSearchDirs, fallbackRuntime);
+        void AddRuntime(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return;
+            try { AddDistinct(runtimeSearchDirs, Path.GetFullPath(value)); } catch { }
+        }
+        AddRuntime(options.RuntimeDir);
+        AddRuntime(Environment.GetEnvironmentVariable("STADIAHUB_RUNTIME_DIR"));
+        string appDir = AppContext.BaseDirectory;
+        AddRuntime(Path.Combine(appDir, "runtime"));
+        AddRuntime(Path.Combine(appDir, "..", "runtime"));
+        AddRuntime(Path.Combine(appDir, "..", "..", "runtime"));
+        AddRuntime(Path.Combine(repoRoot, "runtime"));
+        AddRuntime(Path.Combine(repoRoot, "..", "runtime"));
+        AddRuntime(@"D:\google stadia"); // legacy default on the original dev PC
+        AddRuntime(Path.Combine(repoRoot, "..", "0.0.1", "software", "runtime")); // legacy archive
+        if (runtimeSearchDirs.Count == 0)
+        {
+            try { AddDistinct(runtimeSearchDirs, Path.GetFullPath(Path.Combine(appDir, "runtime"))); }
+            catch { AddDistinct(runtimeSearchDirs, Path.Combine(appDir, "runtime")); }
+        }
 
-        string runtimeDir = Directory.Exists(primaryRuntime) ? primaryRuntime
-            : Directory.Exists(fallbackRuntime) ? fallbackRuntime
-            : primaryRuntime;
+        string runtimeDir = runtimeSearchDirs.FirstOrDefault(Directory.Exists) ?? runtimeSearchDirs[0];
+        string fallbackRuntime = runtimeSearchDirs.Skip(1).FirstOrDefault(Directory.Exists)
+            ?? runtimeSearchDirs.ElementAtOrDefault(1) ?? runtimeDir;
 
         var firmwareRoots = new List<string>();
-        AddDistinct(firmwareRoots, Path.Combine(primaryRuntime, "firmware_lab"));
-        AddDistinct(firmwareRoots, Path.Combine(fallbackRuntime, "firmware_lab"));
+        foreach (string root in runtimeSearchDirs) AddDistinct(firmwareRoots, Path.Combine(root, "firmware_lab"));
 
         string firmwareDisplayDir = firmwareRoots
             .Select(root => Path.Combine(root, "out"))
             .FirstOrDefault(Directory.Exists)
             ?? Path.Combine(firmwareRoots[0], "out");
 
-        string hotspotHelper = Path.Combine(repoRoot, "tools", "experiments", "hotspot.ps1");
+        string hotspotHelper = ResolveAssetPath(repoRoot, "tools", "experiments", "hotspot.ps1");
         string powerShell = ResolvePowerShellPath();
         string? stadiaCastExe = FindStadiaCastExe(runtimeSearchDirs);
         bool xinputFound = ResolveXInputFound();
@@ -130,6 +143,23 @@ public sealed class RuntimePaths
         }
         return null;
     }
+
+    /// <summary>
+    /// Resolve a bundled helper next to the executable first (works when the
+    /// extracted folder is launched from any cwd), then the repo/source root.
+    /// </summary>
+    public static string ResolveAssetPath(string repoRoot, params string[] relativeParts)
+    {
+        foreach (string root in new[] { AppContext.BaseDirectory, repoRoot, Directory.GetCurrentDirectory() })
+        {
+            if (string.IsNullOrWhiteSpace(root)) continue;
+            string candidate = Path.Combine(new[] { root }.Concat(relativeParts).ToArray());
+            if (File.Exists(candidate)) return candidate;
+        }
+        return Path.Combine(new[] { repoRoot }.Concat(relativeParts).ToArray());
+    }
+
+    public string AssetPath(params string[] relativeParts) => ResolveAssetPath(RepoRoot, relativeParts);
 
     private static string DetectRepoRoot()
     {

@@ -165,12 +165,8 @@ public sealed class HotspotController
 
     private string? ResolveIcsResetScript()
     {
-        foreach (string root in new[] { _paths.RepoRoot, AppContext.BaseDirectory })
-        {
-            string path = Path.Combine(root, "tools", "network", "reset-hotspot-ics.ps1");
-            if (File.Exists(path)) return path;
-        }
-        return null;
+        string path = _paths.AssetPath("tools", "network", "reset-hotspot-ics.ps1");
+        return File.Exists(path) ? path : null;
     }
 
     public async Task<NetworkOperationResult> ConfigureAsync(string? ssid, string? password, CancellationToken ct = default)

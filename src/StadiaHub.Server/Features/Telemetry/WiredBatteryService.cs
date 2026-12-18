@@ -47,7 +47,7 @@ public sealed class WiredBatteryService
             if (DateTimeOffset.Now < _nextAttemptAt) return null;
 
             string python = Path.Combine(_paths.RuntimeDir, ".venv", "Scripts", "python.exe");
-            string script = Path.Combine(_paths.RepoRoot, "tools", "probe", "stadia_battery.py");
+            string script = _paths.AssetPath("tools", "probe", "stadia_battery.py");
             if (!File.Exists(python) || !File.Exists(script))
             {
                 _nextAttemptAt = DateTimeOffset.Now + FailureBackoff;

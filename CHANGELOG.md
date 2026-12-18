@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.2 — 2026-12-18
+
+### 驱动还是装不上：真正原因是 PowerShell 5.1 编码（BOM 丢失）
+- 0.5.1 修改 `install-drivers.ps1` 后文件变成 **UTF-8 无 BOM**；Hub 用 Windows PowerShell 5.1（`powershell.exe`）执行该脚本，5.1 在无 BOM 时按系统 ANSI（中文 GBK）读取，含中文的字符串字面量被拆成乱码 token → **解析直接失败**（本机复现：`Unexpected token '闇€瑕佺鐞嗗憳...'`、`Try statement is missing Catch`）。脚本没运行、结果 JSON 没生成，UI 一直等，用户看到 UAC 一闪而过、安装无反应。0.3.1–0.5.0 的旧脚本原本有 BOM，是 0.5.1 编辑时丢的。
+- 修复：给 `install-drivers.ps1`、`reset-hotspot-ics.ps1`、`repair-handshake.ps1`、`alias-fallback-dns.ps1` 恢复 **UTF-8 BOM**；Windows PowerShell 5.1 直接执行验证通过（结果 JSON `ok=true, alreadyInstalled=true`，exit 0）；5 个脚本在 5.1 下 AST parse 全部 0 错误。另加：安装前 `Unblock-File`、`Start-Process -WorkingDirectory` 指向安装器目录（VB-CABLE 需要同目录文件）；HidHideCLI 路径改用 `$env:ProgramFiles / ProgramW6432 / ProgramFiles(x86)` 查找，不再写死 `C:\Program Files`。
+- 保留 0.5.1 的随包驱动安装器（33 文件 / 17MB）与 clean-path 解析。
+
+### 全局相对路径审计（不再依赖 D:\google stadia / 安装位置）
+- **运行时发现**（`RuntimePaths.Create`）：删除 `DefaultRuntimeDir = D:\google stadia` 作为默认；顺序改为 显式 `--runtime-dir` → `STADIAHUB_RUNTIME_DIR` → `<程序目录>\runtime` → `<程序目录>\..\runtime` → `<程序目录>\..\..\runtime` → `<repo>\runtime` → `<repo>\..\runtime` → 旧的 `D:\google stadia`（仅最后兼容）→ 旧归档路径。`RuntimeDir` 取第一个存在目录。
+- 助手路径解析：`RuntimePaths.ResolveAssetPath/AssetPath` 优先 `<程序目录>`，回退 repoRoot/cwd；用于 `hotspot.ps1`、`reset-hotspot-ics.ps1`、`install-drivers.ps1`、`wifi_provision_bridge.py`、`raw_hid_probe.py`、`stadia_battery.py`。`wired_bridge.py` 的 `MODE_FILE/LOG_FILE/server_log` 改为 `STADIAHUB_RUNTIME_DIR` 或脚本相对 `../../`；`WiredBridgeController` 与 `ProvisionController` 传入该环境变量。`wifi_provision_bridge.py` 的 stadiacast 路径改为 env/相对查找，不再写死 D:。`settings.js` 的提示改为“程序目录/同级 runtime”。
+- 验证（便携布局模拟）：dist 解压到临时目录，旁边创建 `runtime` junction → 启动 alt server（无 `--runtime-dir`）→ `runtimeRoot=<temp>\StadiaHub-v0.5.2\runtime`、`runtimeAvailable=true`、`installersAvailable=true`、`installersRoot=<app>\runtime\drivers`、`helperAvailable=true`。移除 junction 后目标 `D:\google stadia` 完好。
+- 仍未做/限制：`D:\google stadia` 的运行时本体（stadia 接收端/venv/工具）**没有随发行包附带**；`.venv\pyvenv.cfg` 的 `home` 仍指向 `C:\software\miniconda3`（不能直接跨机），完整便携运行时需下一步。代码里旧 `D:\google stadia` 只作为最后的兼容候选；源码树和开发测试脚本仍有 D: 示例路径。详见 `docs/PORTABILITY.md`。
+
 ## 0.5.1 — 2026-12-18
 
 ### 修复“换一台电脑 → 缺少驱动环境 → 检查并补齐驱动失败”

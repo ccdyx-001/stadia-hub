@@ -105,7 +105,7 @@ const TEMPLATE = `
         <div class="about-brand">${brandMark(52)}<div><span class="eyebrow">STADIA HUB</span><strong>控制器指挥舱</strong></div></div>
         <p>把一对多、彼此冲突的脚本与驱动，收束成一个可观察、可恢复、由你掌控的本地控制面。</p>
         <div class="about-meta">
-          <div><span>VERSION</span><b class="mono" id="about-version">0.5.1</b></div>
+          <div><span>VERSION</span><b class="mono" id="about-version">0.5.2</b></div>
           <div><span>RUNTIME</span><b class="mono">.NET 7 · WinRT · WebView2</b></div>
           <div><span>GEOMETRY</span><b class="mono">SCULTA 0.4.7</b></div>
           <div><span>UI</span><b class="mono">VANILLA ES MODULES</b></div>
@@ -183,7 +183,7 @@ function renderDrivers() {
       setup += `<div class="driver-setup-note is-warn">${icon('alert', 13)} 无法自动补齐：${escapeHtml(missingInstallers.length ? '缺少安装器 ' + missingInstallers.join('、') : '安装助手不可用')}。当前包没有把驱动安装器打进去，也没有下载器；请使用包含 tools/drivers/installers 的发行包。</div>`;
     }
     if (s.runtimeAvailable === false) {
-      setup += `<div class="driver-setup-note is-warn">${icon('alert', 13)} 未找到运行期目录 <b>${escapeHtml(s.runtimeRoot || 'D:\\google stadia')}</b>：驱动可以安装，但无线接收端 / BLE 配网 / 有线桥接仍需要该目录（stadiacast、Python 环境、wired_bridge）。这是当前发行版尚未内置的运行时资产。</div>`;
+      setup += `<div class="driver-setup-note is-warn">${icon('alert', 13)} 未找到运行期目录 <b>${escapeHtml(s.runtimeRoot || 'runtime')}</b>：请把运行时（stadiacast / .venv / tools）放在程序目录或同级的 <b>runtime</b> 文件夹（也可用 --runtime-dir 或 STADIAHUB_RUNTIME_DIR 指定）。驱动可以安装，但无线接收端 / BLE 配网 / 有线桥接仍需要该目录。这是当前发行版尚未内置的运行时资产。</div>`;
     }
   }
   host.innerHTML = rows
@@ -205,7 +205,7 @@ function renderDiagnostics(diag) {
   const toolEntries = Object.entries(diag.tools || {});
   const presentCount = toolEntries.filter(([, v]) => v === true || v?.available === true).length;
   const rows = [
-        ['APP', diag.version || getState().status.version || '0.5.1', ''],
+        ['APP', diag.version || getState().status.version || '0.5.2', ''],
     ['PRIVILEGE', diag.isElevated ? '管理员已确认' : '普通权限（按需 UAC）', diag.isElevated ? 'good' : ''],
     ['RUNTIME', diag.runtimeExists ? '运行环境已找到' : '未找到运行环境', diag.runtimeExists ? 'good' : 'warn'],
     ['XINPUT', diag.xinputFound ? 'xinput1_4 可用' : '未找到 XInput', diag.xinputFound ? 'good' : 'warn'],
@@ -334,7 +334,7 @@ export function mountSettings(root, ctx) {
           tone: 'warn',
           body: `<p>当前包缺少驱动安装器或安装助手：<b>${escapeHtml(missingInstallers.join('、') || '安装助手不可用')}</b>。</p>
             <p>之前版本的“检查并补齐驱动”只会在本机已有官方安装器时运行，<b>没有下载功能</b>；如果没有这些安装器，就不会真正安装。</p>
-            <p class="modal-callout">请使用包含随包安装器的 v0.5.1+ 发行包。若 <code>D:\\google stadia</code> 运行期目录也缺失，无线 / 有线接收端还需要补齐运行时资产。</p>`,
+            <p class="modal-callout">请使用包含随包安装器的 v0.5.2+ 发行包。若程序目录 / 同级的 <code>runtime</code> 文件夹也缺失，无线 / 有线接收端还需要补齐运行时资产。</p>`,
           actions: `<button class="btn btn-primary" data-modal-close>知道了</button>`,
         });
         pushCommandLog({ text: '驱动安装器缺失', tone: 'error', detail: missingInstallers.join('、') || 'helper missing' });

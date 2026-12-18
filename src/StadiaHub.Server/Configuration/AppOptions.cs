@@ -20,7 +20,7 @@ public sealed record AppOptions
 public static class AppOptionsParser
 {
     public const string Usage = """
-            Stadia Hub Server 0.5.1
+            Stadia Hub Server 0.5.2
 
         用法 / Usage:
           StadiaHub.Server [--port <1-65535>] [--demo] [--web-root <dir>] [--data-dir <dir>] [--runtime-dir <dir>]
@@ -30,7 +30,7 @@ public static class AppOptionsParser
           --demo            启动时开启遥测演示信号（250 Hz 合成帧）
           --web-root <dir>  前端静态目录（默认自动定位 src/StadiaHub.Web/public）
           --data-dir <dir>  设置文件目录（默认 %LOCALAPPDATA%\\StadiaHub，可用 STADIAHUB_DATA_DIR 覆盖）
-          --runtime-dir <d> 运行时目录（默认 D:\\google stadia，可用 STADIAHUB_RUNTIME_DIR 覆盖）
+        --runtime-dir <d> 运行时目录（默认先找 <程序目录>\\runtime；也可用 STADIAHUB_RUNTIME_DIR；兼容旧 D:\\google stadia）
           -h, --help        显示帮助
         """;
 

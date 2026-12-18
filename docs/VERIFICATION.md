@@ -363,6 +363,18 @@
   - 因本机三项驱动其实已安装，`missing=[]`；在真正缺驱动的机器上 `missing` 会是三项，而安装器仍由随包目录提供。`install-drivers.ps1` AST parse 0 错误；JS syntax、build 0 warning/0 error。
 - **仍未验证**：在真正缺驱动的电脑上完整走 `UAC → 3 个静默安装 → HidHide 白名单 → 可能需要重启`；需要用户在另一台电脑实测，若失败请回传 `%LOCALAPPDATA%\StadiaHub\logs\drivers-install-result.json` 和 `.json.log`（会写第一步/退出码）。运行时打包（去 `D:\google stadia` 依赖）仍未做，0.5.1 仅在 UI/文档明确提示。
 
+### 1.32 0.5.1 仍装不上驱动：PowerShell 5.1 BOM 丢失 + 相对路径审计（0.5.2，13:08–13:35）
+
+- **用户反馈**：0.5.1 仍然“驱动安装不上”，并要求检查整个软件是否仍用绝对路径。
+- **实际根因（已在本机精确复现）**：0.5.1 修改 `install-drivers.ps1` 后 **UTF-8 BOM 丢失**；Hub 以 Windows PowerShell 5.1 运行该脚本，5.1 对无 BOM 的 .ps1 按 ANSI/GBK 解码，中文提示字符串变成乱码 token → 解析失败（`Unexpected token '闇€瑕佺鐞嗗憳鏉冮檺...'`、`Try statement is missing Catch`），脚本一行未执行；不产生 `drivers-install-result.json`，UI 一直等待/超时，用户只看到 UAC 一闪。0.3.1–0.5.0 原脚本有 BOM，0.5.1 编辑时丢失（回归）。另有 `reset-hotspot-ics.ps1` 等同样无 BOM，一并加回；`install-drivers.ps1` 还加 `Unblock-File`、安装器 `WorkingDirectory`、HidHideCLI 用环境变量 ProgramFiles 查找。
+- **BOM 修复验证**：Windows PowerShell 5.1 直接执行 `install-drivers.ps1 -RuntimeRoot 'D:\google stadia' -ResultPath <temp> -InstallersRoot tools\drivers\installers` → exit 0，结果 JSON `ok=true, alreadyInstalled=true`，日志正常；5 个 tools `.ps1` 在 5.1 AST parse 全 0 错误。
+- **相对路径审计与修复**：
+  - `RuntimePaths` 删除 `DefaultRuntimeDir=D:\google stadia` 首选，改为 显式 → `STADIAHUB_RUNTIME_DIR` → `<app>\runtime` → `<app>\..\runtime` → `<app>\..\..\runtime` → `<repo>\runtime` → `<repo>\..\runtime` → 旧 `D:\google stadia`（仅最后兼容）→ 旧归档。新增 `ResolveAssetPath/AssetPath`（程序目录优先）用于 hotspot/ICS/驱动/BLE/Raw HID/battery 助手。
+  - `wired_bridge.py` 的 MODE_FILE/LOG_FILE/server_log 改 `STADIAHUB_RUNTIME_DIR` 或脚本相对 `../../`；Hub 启动时传该 env（`WiredBridgeController`、`ProvisionController`）；`wifi_provision_bridge.py` stadiacast 路径用 env/相对 glob（去 D: 写死）；`settings.js` runtime 提示改为程序目录/同级 `runtime`。详见 `docs/PORTABILITY.md`。
+  - **便携布局验证**：dist v0.5.2 解压到 `%TEMP%\StadiaHub-portable-test\StadiaHub-v0.5.2`，旁建 `runtime` junction → alt server（不传 --runtime-dir）`/api/drivers/status`：`runtimeRoot=<app>\runtime`、`runtimeAvailable=true`、`installersAvailable=true`、`helperAvailable=true`、`installersRoot=<app>\runtime\drivers`。删除 junction 后 `D:\google stadia\stadiacast` 完好。
+  - 源码/运行期脚本剩余 D: 检索：`RuntimePaths` 仅保留最后兼容项；`install-drivers.ps1` 无 C:\ 写死；旧运行期 `launcher_125hz.py`/`status_helper.py`（Hub 不调用）与开发测试脚本仍有示例路径，记录在 PORTABILITY §4。
+- **仍未解决**：运行时本体未随包（292MB 有效；.venv 的 `home=C:\software\miniconda3`，缺 base Python 的机器上 Python 相关功能仍不可用）；真实干净电脑上的完整 UAC 安装仍需用户复测（0.5.2 修掉了脚本不执行的编码根因，请回传 `drivers-install-result.json(.log)`）。
+
 ## 2. 仍未验证 / 未交付
 
 > 核心“无线模式 + 代理同时可用”已在 §1.19（00:56:50–00:57:43）与 §1.23（01:14:08 起）两次真机通过，用户确认“现在又可以了”。下表只列仍未验收/未交付的边界，不否定已完成项。

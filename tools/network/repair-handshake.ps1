@@ -1,4 +1,4 @@
-# Stadia Hub — elevated handshake-path repair (scope: the 192.168.137.0/24
+﻿# Stadia Hub — elevated handshake-path repair (scope: the 192.168.137.0/24
 # hotspot subnet only). Adds explicit inbound allow rules for the ports the
 # Stadia controller needs (DNS 53, SNTP 123, HTTP/HTTPS 80/443/8008 and the
 # first WebRTC UDP pair 40000-40005) and sets the hotspot adapter's own DNS

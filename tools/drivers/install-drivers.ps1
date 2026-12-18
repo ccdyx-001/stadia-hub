@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)][string]$RuntimeRoot,
     [Parameter(Mandatory = $true)][string]$ResultPath,
     [string]$InstallersRoot = ''
@@ -82,7 +82,8 @@ function Invoke-Installer([string]$Name, [string]$FilePath, [string[]]$Arguments
         return $false
     }
     try {
-        $p = Start-Process -FilePath $FilePath -ArgumentList $Arguments -Wait -PassThru
+        try { Unblock-File -LiteralPath $FilePath -ErrorAction SilentlyContinue } catch {}
+        $p = Start-Process -FilePath $FilePath -ArgumentList $Arguments -WorkingDirectory (Split-Path -Parent $FilePath) -Wait -PassThru
         $code = [int]$p.ExitCode
         $ok = ($code -eq 0 -or $code -eq 3010 -or $code -eq 1641)
         if ($code -eq 3010 -or $code -eq 1641) { $script:result.needsReboot = $true }
@@ -97,9 +98,15 @@ function Invoke-Installer([string]$Name, [string]$FilePath, [string[]]$Arguments
 }
 
 function Set-HidHideConfig {
-    $cli = 'C:\Program Files\Nefarius Software Solutions\HidHide\x64\HidHideCLI.exe'
-    if (-not (Test-Path -LiteralPath $cli)) {
-        [void]$steps.Add([ordered]@{ name = 'HidHide whitelist'; ok = $false; exitCode = -1; note = 'HidHideCLI not found' })
+    $cliCandidates = @()
+    foreach ($base in @($env:ProgramFiles, ${env:ProgramW6432}, ${env:ProgramFiles(x86)})) {
+        if ([string]::IsNullOrWhiteSpace($base)) { continue }
+        $cliCandidates += (Join-Path $base 'Nefarius Software Solutions\HidHide\x64\HidHideCLI.exe')
+        $cliCandidates += (Join-Path $base 'Nefarius Software Solutions\HidHide\HidHideCLI.exe')
+    }
+    $cli = $cliCandidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+    if (-not $cli) {
+        [void]$steps.Add([ordered]@{ name = 'HidHide whitelist'; ok = $false; exitCode = -1; note = 'HidHideCLI not found under Program Files' })
         return $false
     }
     $apps = New-Object System.Collections.Generic.List[string]

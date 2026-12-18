@@ -1,16 +1,29 @@
 --- a/tools/stadiacast-125hz/wired_bridge.py
 +++ b/tools/stadiacast-125hz/wired_bridge.py
-@@ -15,6 +15,7 @@
- Reads D:\\google stadia\\gamepad_mode.txt ("xbox" or "ps4", default "xbox").
+@@ -12,9 +12,12 @@
+   - Hold Assistant >= 1.0 s + A: Play / Pause
+   - Hold Assistant >= 1.0 s + B: System Mute / Unmute
+ 
+-Reads D:\\google stadia\\gamepad_mode.txt ("xbox" or "ps4", default "xbox").
++Reads <runtime>\\gamepad_mode.txt ("xbox" or "ps4", default "xbox"); the
++runtime root comes from STADIAHUB_RUNTIME_DIR or is derived relative to this
++script (../../ from tools/stadiacast-125hz), so the folder can live anywhere.
  """
  
 +import collections
  import ctypes
  from ctypes import wintypes
  import json
-@@ -30,6 +31,117 @@
- MODE_FILE = r"D:\google stadia\gamepad_mode.txt"
- LOG_FILE = r"D:\google stadia\logs\wired_bridge.log"
+@@ -27,9 +30,122 @@
+ 
+ VID = 0x18D1
+ PID = 0x9400
+-MODE_FILE = r"D:\google stadia\gamepad_mode.txt"
+-LOG_FILE = r"D:\google stadia\logs\wired_bridge.log"
++RUNTIME_ROOT = os.environ.get("STADIAHUB_RUNTIME_DIR") or os.path.abspath(
++    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
++MODE_FILE = os.path.join(RUNTIME_ROOT, "gamepad_mode.txt")
++LOG_FILE = os.path.join(RUNTIME_ROOT, "logs", "wired_bridge.log")
  VIGEM_DLL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ViGEmClient.dll")
 +HID_STATS_FILE = os.environ.get("STADIAHUB_WIRED_HID_STATS") or os.path.join(
 +    os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "StadiaHub", "logs", "wired-hid-rate.json")
@@ -126,7 +139,7 @@
  
  
  def _log(msg: str):
-@@ -436,12 +548,14 @@
+@@ -436,12 +552,14 @@
  
      def run(self):
          dev = hid.device()
@@ -141,7 +154,7 @@
              return
  
          if self.mode == "ps4":
-@@ -454,6 +568,7 @@
+@@ -454,6 +572,7 @@
              _log(f"vigem_target_add failed: 0x{err:08x}")
              self.dll.vigem_target_free(target)
              dev.close()
@@ -149,7 +162,7 @@
              return
          self._target = target
  
-@@ -469,6 +584,7 @@
+@@ -469,6 +588,7 @@
              self.dll.vigem_target_x360_register_notification(self.client, target, self._cb_ref, None)
  
          _log(f"Connected {self.transport} Stadia -> ViGEm ({self.mode.upper()})")
@@ -157,7 +170,7 @@
  
          if self.transport == "wired":
              def _pulse_connect(m=self.mode):
-@@ -512,6 +628,8 @@
+@@ -512,6 +632,8 @@
                          logged_unknown_fmt = True
                          _log(f"Non-USB HID report format len={len(data)} data={bytes(data[:16]).hex()}")
                      continue
@@ -166,7 +179,7 @@
  
                  hat = data[1] & 0x0F
                  sys_b = data[2]
-@@ -643,7 +761,9 @@
+@@ -643,7 +765,9 @@
                      self.dll.vigem_target_x360_update(self.client, target, rep)
          except Exception as e:
              _log(f"Disconnected: {e}")
@@ -176,7 +189,7 @@
              self._dev = None
              try:
                  dev.close()
-@@ -659,6 +779,7 @@
+@@ -659,6 +783,7 @@
  
  
  def main():
@@ -184,3 +197,12 @@
      dll = _load_vigem()
      client = dll.vigem_alloc()
      if not client:
+@@ -675,7 +800,7 @@
+     last_mic_target = None
+     _log(f"Watching USB Stadia Controllers (mode={current_mode})...")
+ 
+-    server_log = r"D:\google stadia\logs\server.jsonl"
++    server_log = os.path.join(RUNTIME_ROOT, "logs", "server.jsonl")
+     log_pos = os.path.getsize(server_log) if os.path.exists(server_log) else 0
+     low_bat_alerted = {}  # ctrl -> bool
+ 

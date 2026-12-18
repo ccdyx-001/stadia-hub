@@ -63,7 +63,7 @@ appEl.innerHTML = `
       <div class="shield-mini" id="shield-mini"></div>
       <div class="side-spacer"></div>
       <div class="side-foot">
-        <div class="side-foot-row"><span class="mono">SH//0.5.1</span><span>LOCAL-FIRST</span></div>
+        <div class="side-foot-row"><span class="mono">SH//0.5.2</span><span>LOCAL-FIRST</span></div>
         <div class="side-foot-hint">所有控制面都在本机闭环</div>
       </div>
     </aside>

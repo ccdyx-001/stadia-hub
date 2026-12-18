@@ -1,4 +1,4 @@
-# Stadia Hub — catch the controller's fallback public DNS.
+﻿# Stadia Hub — catch the controller's fallback public DNS.
 # Our DHCP probe showed Windows ICS advertises no DNS option (option 6), so the
 # Stadia firmware may fall back to 8.8.8.8 (its known fallback) or another
 # public resolver. Adding these /32 addresses to the hotspot adapter makes

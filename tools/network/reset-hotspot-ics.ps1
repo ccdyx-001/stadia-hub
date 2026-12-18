@@ -1,4 +1,4 @@
-# Stadia Hub — reset unstable Windows tethering state after handshake-path tests.
+﻿# Stadia Hub — reset unstable Windows tethering state after handshake-path tests.
 # - restores the hotspot adapter DNS setting to automatic (removes our static
 #   192.168.137.1 which made tethering flap On/InTransition/Off)
 # - recycles the Windows Mobile Hotspot service (icssvc) and ICS (SharedAccess)

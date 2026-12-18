@@ -1,7 +1,7 @@
-StadiaHub-v0.5.1
+StadiaHub-v0.5.2
 
 Latest package:
-  dist\StadiaHub-v0.5.1\StadiaHub.exe
-  dist\StadiaHub-v0.5.1-win-x64.zip   (≈20MB, includes bundled driver installers)
+  dist\StadiaHub-v0.5.2\StadiaHub.exe
+  dist\StadiaHub-v0.5.2-win-x64.zip   (includes bundled driver installers)
 
-0.5.1: fixes missing driver installers on another PC — official ViGEmBus/VB-CABLE/HidHide installers are bundled under tools\drivers\installers; installer resolution + UI warnings fixed. Runtime D:\google stadia is still NOT bundled (not portable yet).
+0.5.2: fix driver install still failing — PowerShell 5.1 BOM loss caused install-drivers.ps1 parse failure; restored BOM & verified under WinPS 5.1. Runtime discovery and helper paths now relative/bundled first (legacy D: only last fallback). Runtime assets and portable Python are still NOT bundled.

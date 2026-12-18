@@ -92,7 +92,7 @@ public sealed class RawHidMeasureService
 
             string runtime = RuntimeRoot;
             string python = Path.Combine(runtime, ".venv", "Scripts", "python.exe");
-            string script = Path.Combine(_paths.RepoRoot, "tools", "probe", "raw_hid_probe.py");
+        string script = _paths.AssetPath("tools", "probe", "raw_hid_probe.py");
             if (!File.Exists(python)) return Fail("python_missing", "未找到运行环境的 Python，无法测量 Raw HID。");
             if (!File.Exists(script)) return Fail("probe_missing", "未找到 raw_hid_probe.py 测量脚本。");
 
