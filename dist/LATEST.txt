@@ -2,5 +2,6 @@ StadiaHub-v0.5.5 — ONE ZIP (108.0MB; no ffmpeg bundled)
 
 Download & extract ONCE:
   dist\StadiaHub-v0.5.5-win-x64.zip   (app + runtime; ffmpeg not included)
+  dist\StadiaHub-v0.5.5-update-win-x64.zip (12.5MB app-only update for existing v0.5.4 folders; keep runtime\)
 
 0.5.5: fixes the real code 2 error from 0.5.4: "--mic-device decodes the microphone with ffmpeg, and none was found on PATH". --mic-device is passed only when VB-CABLE endpoint AND runtime ffmpeg exist; otherwise omitted (--mic off still starts). Single package stays 108MB; optional audio can be enabled by placing ffmpeg.exe at runtime\tools\ffmpeg\bin. Kept: stale stadiacast cleanup, port precheck/owner, detail passthrough, single package.

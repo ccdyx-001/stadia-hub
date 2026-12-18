@@ -26,6 +26,8 @@
 
 > **0.5.5 无线 code 2 最终修复**：0.5.4 已把真实错误显示出来——`--mic-device` 需要 ffmpeg，而单包没带。现在只有 **VB-CABLE 端点存在且运行时 ffmpeg 可用** 才传 `--mic-device`，否则省略（`--mic off`，接收端仍正常启动）；**单包保持 108.0MB，不塞 165MB ffmpeg**（音频为可选能力，需要时自行放 `ffmpeg.exe` 到 `runtime\tools\ffmpeg\bin`）。本机 VB-CABLE 端点存在、runtime 无 ffmpeg 时实测 `/api/receiver/start` → `ok=true·running=true·healthy=true`。见 [v0.5.5 发布说明](docs/releases/v0.5.5.md)。
 
+> **已装 0.5.4 的电脑快速更新**：只下 `StadiaHub-v0.5.5-update-win-x64.zip`（12.5MB），解压覆盖到现有 0.5.4 文件夹（保留 `runtime\`）即可；**新电脑**仍用完整单包 `StadiaHub-v0.5.5-win-x64.zip`（108.0MB，下载解压一次）。两个 zip 都在 v0.5.5 Release。
+
 ![Stadia Hub 主控台（真实 USB 手柄在线）](docs/screenshots/overview-v022.png)
 
 关闭热点后的真实离线界面（0.3.1，无假在线/旧事件）：[offline-realtime-v031.png](docs/screenshots/offline-realtime-v031.png)
