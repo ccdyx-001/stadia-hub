@@ -24,7 +24,7 @@
 
 > **0.5.4 单包 + 无线 code 2 修复**：只发**一个** `StadiaHub-v0.5.4-win-x64.zip`（应用 + `runtime/` 一次解压，不再分两个包）。`Stadiacast 接收端启动后退出（code 2）` 已定位为 stadiacast 启动被拒（TCP 443 / UDP 40000 被占，或刚装 VB-CABLE 未重启导致 `--mic-device` 不存在）；现启动前自动清理残留 stadiacast、预检端口并报告占用者，VB-CABLE 端点未生效时自动省略 `--mic-device`，并把 stadiacast 原始错误 `detail` 透传到 toast/操作日志。见 [验证记录 §1.34](docs/VERIFICATION.md) 与 [v0.5.4 发布说明](docs/releases/v0.5.4.md)。
 
-> **0.5.5 无线 code 2 最终修复**：0.5.4 已把真实错误显示出来——`--mic-device` 需要 ffmpeg，而单包没带。现在**单包已包含 `runtime\tools\ffmpeg\bin\ffmpeg.exe`**（包 174.7MB），并且只有 **VB-CABLE 端点存在且 ffmpeg 可用** 才传 `--mic-device`，否则省略（`--mic off`，接收端仍正常启动）。真实解压 v0.5.5 单包后 `/api/receiver/start` → `ok=true·running=true·healthy=true`。见 [v0.5.5 发布说明](docs/releases/v0.5.5.md)。
+> **0.5.5 无线 code 2 最终修复**：0.5.4 已把真实错误显示出来——`--mic-device` 需要 ffmpeg，而单包没带。现在只有 **VB-CABLE 端点存在且运行时 ffmpeg 可用** 才传 `--mic-device`，否则省略（`--mic off`，接收端仍正常启动）；**单包保持 108.0MB，不塞 165MB ffmpeg**（音频为可选能力，需要时自行放 `ffmpeg.exe` 到 `runtime\tools\ffmpeg\bin`）。本机 VB-CABLE 端点存在、runtime 无 ffmpeg 时实测 `/api/receiver/start` → `ok=true·running=true·healthy=true`。见 [v0.5.5 发布说明](docs/releases/v0.5.5.md)。
 
 ![Stadia Hub 主控台（真实 USB 手柄在线）](docs/screenshots/overview-v022.png)
 
@@ -70,10 +70,10 @@ Start-Process 'D:\Desktop\examples\手柄\stadia-hub\dist\StadiaHub-v0.5.5\Stadi
 
 ### 换一台电脑：只需下载、解压一次
 
-1. 下载 **唯一的** `StadiaHub-v0.5.5-win-x64.zip`（GitHub Release 附件，174.7MB；应用 + 运行时 + ffmpeg 已合并）。
-2. 解压到任意文件夹。直接得到 `StadiaHub.exe` 与 `runtime\`（`python\`、`firmware_lab\`、`stadiacast\`、`tools\stadiacast-125hz\`、`tools\ffmpeg\`）以及 `tools\drivers\installers\`；**不需要再单独下载运行时包或 ffmpeg**。
+1. 下载 **唯一的** `StadiaHub-v0.5.5-win-x64.zip`（GitHub Release 附件，108.0MB；应用 + 运行时已合并）。
+2. 解压到任意文件夹。直接得到 `StadiaHub.exe` 与 `runtime\`（`python\`、`firmware_lab\`、`stadiacast\`、`tools\stadiacast-125hz\`）以及 `tools\drivers\installers\`；**不需要再单独下载运行时包**。
 3. 运行 `StadiaHub.exe`；按需通过 UAC 补驱动（装完建议重启一次）。设置页应显示运行时已找到、驱动 READY；固件页「重新扫描」→ 3/3 镜像、SHA 匹配；无线启动失败时 toast 会显示真实错误原因。
-4. 包内已含 `tools/ffmpeg`；未含 `logs`、旧 `.venv`、研究归档；`drivers` 已随包。
+4. 包内未含 `tools/ffmpeg`（165MB，可选音频；需要时放 `ffmpeg.exe` 到 `runtime\tools\ffmpeg\bin` 即自动启用）、`logs`、旧 `.venv`、研究归档；`drivers` 已随包。
 
 ### 开发运行
 
@@ -185,7 +185,7 @@ stadia-hub/
 - **Raw 17 键补测**的位映射/离线合成测试/合并逻辑已通过；真机上 Guide、Capture、Assistant 的 raw 命中需要你在 15 秒 Raw 窗口内按下才能完成 17/17 验收（XInput 永远看不到这 3 个键）。
 - **固件写入是实验性、强门禁、尚未真机端到端验收的能力。** 镜像 SHA、PnP 阶段、零售序列号、驱动/工具链与无备份/eFuse 确认缺一不可；仅当设备已物理进入 SDP/Flashloader 才可用，写入期间拒绝关闭 Hub。**没有完整 Flash 备份与完成过的回滚演练**；普通模式、未确认或无效序列号都会被后端拒绝。风险与归档恢复步骤见 docs/ROADMAP 与代码注释。
 - **0.5.5 单包含运行时与 ffmpeg**：便携 Python 3.13.13、`firmware_lab`（三镜像 + stadiatool + sdp + zadig）、`stadiacast`、`tools/stadiacast-125hz`、`tools/ffmpeg`（165.2MB）都在同一个 zip 的 `runtime/`。未包含 `logs`、旧 `.venv`、研究归档；`drivers` 已随包；老运行期脚本 `launcher_125hz.py`/`status_helper.py` 仍有 D: 写死（Hub 不调用）。
-- **无线启动 code 2**：已验证 stadiacast 在 443/UDP 40000 被占、或无 VB-CABLE 播放端点时 exit 2；0.5.4 自动清理残留 stadiacast、端口预检并显示占用者、缺 VB-CABLE 时省略 `--mic-device`、把 stadiacast 原始错误透传到 toast。**如果仍失败**，先把 toast 完整内容/`%LOCALAPPDATA%\StadiaHub\logs\receiver\server.jsonl` 发我；若是 IIS/其它程序占 443，需要关闭该程序。
+- **无线启动 code 2**：已定位到 stadiacast 自身启动被拒：TCP 443 / UDP 40000 被占，或 `--mic-device` 需要 ffmpeg 而 0.5.4 没带。0.5.5 自动清理残留 stadiacast、端口预检并显示占用者，只在 VB-CABLE 端点 + 运行时 ffmpeg 同时可用时传 `--mic-device`（否则 `--mic off` 启动），并把 stadiacast 原始错误透传到 toast。**如果仍失败**，先把 toast 完整内容 / `%LOCALAPPDATA%\StadiaHub\logs\receiver\server.jsonl` 发我；若是 IIS/其它程序占 443，需要关闭该程序。
 - **驱动安装**：就绪路径已实测（本机三项 READY，零改动）；**0.5.1 的“仍装不上”已定位为脚本 BOM 丢失导致 PowerShell 5.1 解析失败，0.5.2 已修复并在本机 5.1 直接执行验证**；真正缺驱动的电脑上 `UAC→静默安装→白名单→重启` 仍需你实测；结果 JSON 与日志在 `%LOCALAPPDATA%\StadiaHub\logs\drivers-install-result.json(.log)`。0.5.3 修复装完后卡片不刷新（优先用 `/api/drivers/status` 新值）与黄色提示竖排。
 - **TUN 全流量共存尚未解决**；当前稳定方案是系统代理 + TUN 隔离。不要在 Hub 无线会话期间手动切回 TUN。
 - 模型尺寸为约 164.5 × 115.6 × 58.7 mm（官方 163 × 105 × 65），差异与简化见 3D 报告；参考图仅本地研究，未嵌入发布物。
@@ -203,4 +203,3 @@ stadia-hub/
 - [更新日志](CHANGELOG.md)
 - [代理共存研究报告](research/proxy/REPORT.md)
 - [3D 模型研究、节点与复现](research/3d/REPORT.md)
-

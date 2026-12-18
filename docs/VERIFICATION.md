@@ -408,8 +408,8 @@
 
 - 用户 0.5.4 截图真实 detail：`stadiacast: --mic-device decodes the microphone with ffmpeg, and none was found on PATH`。
 - 本机复现：PATH 仅 `C:\Windows\System32;C:\Windows` + 无 ffmpeg 时，runtime pack 的 stadiacast 带 `--mic-device` → exit 2、同样信息；不传 `--mic-device`（保持 `--mic off`）→ ready。带 `runtime\tools\ffmpeg\bin` 的 PATH（且 PATH 无其它 ffmpeg）→ 带 `--mic-device` ready、`mic_device=CABLE In 16ch...`。原因：0.5.4 只判断 VB-CABLE 端点，未判断 ffmpeg；单包漏 ffmpeg；本机 WinGet PATH 里的 ffmpeg 掩盖了问题。
-- 修复：单包纳入 ffmpeg 165.2MB（runtime 325MB；解压 346.7MB；zip 174.7MB）；`--mic-device` 需同时满足 vbCableActive && ffmpegDir != null，否则省略并记录日志。保留 0.5.4 清理/端口预检/错误透传。
-- 验证：真实解压 0.5.5 zip → alt server：runtimeRoot=<app>\runtime、runtime=true、固件 3/3、tools=true；`/api/receiver/start` → `ok=true·running=true·healthy=true`；stop 成功；build 0/0；JS syntax OK。
+- 修复：`--mic-device` 需同时满足 vbCableActive && ffmpegDir != null，否则省略并记录日志。**最终决定不把 165MB ffmpeg 放进单包**（单 zip 保持 108.0MB / 解压 181.5MB；下载更快）。麦克风/耳机音频是可选能力、Hub 目前不使用；需要时自行放 `ffmpeg.exe` 到 `runtime\tools\ffmpeg\bin` 即自动启用。保留 0.5.4 清理/端口预检/错误透传。
+- 验证：直接测试无 ffmpeg 时带 `--mic-device` → 复现 exit 2；不带 → ready；有 ffmpeg 时带 → ready（`mic_device=CABLE In 16ch...`）。**最终无 ffmpeg 的 0.5.5 单 zip 真实解压** → alt server：runtimeRoot=<app>\runtime、runtime=true、固件 3/3、tools=true；`/api/receiver/start` → `ok=true·running=true·healthy=true`（本机 VB-CABLE 端点存在、runtime 无 ffmpeg，自动省略 mic-device，正对应用户环境）；stop 成功；build 0/0；JS syntax OK。
 - 未验证：真实干净电脑 UAC 驱动安装、真机固件写入/回滚、真实无 VB-CABLE 机器（省略分支已通过无 ffmpeg 直接启动验证）。
 
 ## 2. 仍未验证 / 未交付
