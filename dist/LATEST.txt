@@ -1,6 +1,8 @@
-StadiaHub-v0.5.6 — Win10 hotspot fix; smaller single package
+StadiaHub-v0.5.7 — includes StadiaHubUninstall.exe
 
-Full single package (new PC):   dist\StadiaHub-v0.5.6-win-x64.zip  (73.5MB; app+runtime)
-Update for existing v0.5.5:     dist\StadiaHub-v0.5.6-update-win-x64.zip (12.5MB; keep runtime\)
+Full single package (new PC):   dist\StadiaHub-v0.5.7-win-x64.zip  (73.5MB; app+runtime+uninstaller)
+Update for existing v0.5.6:     dist\StadiaHub-v0.5.7-update-win-x64.zip (12.6MB; keep runtime\)
 
-0.5.6: Win10 19045 lacks TetheringAuthenticationKind -> hotspot.ps1 null.ToString() crash -> no JSON -> "开启移动热点失败" / status always Off. Now state/band/authentication null-safe. Removed unused stadiacast-provision.exe + stadiacast.exe.orig (BLE module still extracted from stadiacast.exe, tested) -> full zip 73.5MB. Keeps 0.5.5 --mic-device/ffmpeg fix, stale stadiacast cleanup, port precheck, detail passthrough.
+Uninstall: close StadiaHub normally -> run StadiaHubUninstall.exe (UAC) -> review -> Start complete uninstall -> reboot if asked.
+Removes processes/hotspot/ICS-DNS/proxy-TUN guard, HidHide config, optional ViGEmBus/VB-CABLE/HidHide drivers, Run/startup/tasks/shortcuts/firewall rules, appdata/logs, install dir (firmware images, Python, tools, uninstaller itself), optional sibling old versions/zips and legacy D:\google stadia.
+Controller firmware is NOT reverted; Windows hotspot SSID/password config remains; Windows event logs not touched. See docs/UNINSTALL.md.

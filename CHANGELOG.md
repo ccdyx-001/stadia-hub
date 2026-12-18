@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.7 — 2026-12-18
+
+### 新增彻底卸载：`StadiaHubUninstall.exe`（随包）
+- 包根目录新增 `StadiaHubUninstall.exe`（原生启动器，UAC 提权）+ `tools\uninstall\uninstall.ps1`（WinForms 卸载界面）；完整单包与更新包都包含。
+- 卸载内容（可在界面里勾选）：
+  - 先尝试正常关闭 StadiaHub（让其退出路径恢复 TUN/系统代理），再结束残留 StadiaHub / stadiacast / wired_bridge / 相关 Python；关闭热点、重置 ICS/热点适配器 DNS；按 `proxy-guard.json` 恢复被改写的系统代理，并 best-effort 经 Clash named-pipe 恢复被暂停的 TUN。
+  - HidHide：cloak off、unhide 被隐藏的 Stadia 控制器、解除 StadiaHub/runtime 相关白名单；随后按注册表 UninstallString 用 `msiexec /x /qn` 卸载 HidHide、ViGEmBus，用 `VBCABLE_Setup_x64.exe -u -h` 卸载 VB-CABLE（可取消“卸载驱动”，因为驱动可能被其它软件共用）。
+  - 清理 `HKCU Run\StadiaHub`、开始菜单/桌面/启动文件夹快捷方式、计划任务、Windows 防火墙规则；`HKCU/HKLM\Software\StadiaHub`。
+  - 删除 `%LOCALAPPDATA%\StadiaHub`、`%TEMP%\stadiacast-*` 等；删除安装目录（含 runtime、固件镜像、Python、工具、本卸载器自身）；可选删同目录旧版 `StadiaHub-v*`/`runtime-pack-*`/`StadiaHub-*.zip` 与旧 `D:\google stadia`。
+  - 安全边界：不删除控制器里已刷的固件（需卸载前刷回原厂）；不删除 Windows 移动热点 SSID/密码配置（关闭但保留系统设置）；不改 Windows Event Log/MUI/还原点；`D:\google stadia` 默认不删。
+- 验证：WinPS 5.1 解析 0 错误；`-DryRun` 只读扫描（3 驱动、14 防火墙、6 HidHide 白名单、1 隐藏设备、388MB 数据）；`-FilesOnlyTest` 在 `%TEMP%` 沙箱删目录成功；`-TestUi` 表单冒烟正常；解压 v0.5.7 单包后脚本正确推导安装目录、version 0.5.7、receiver healthy。**未在开发机执行真实卸载**；真实驱动静默卸载/代理恢复需另一台电脑实测。
+
 ## 0.5.6 — 2026-12-18
 
 ### Win10 22H2 (19045)「开启移动热点失败」：hotspot.ps1 的 AuthenticationKind 空引用

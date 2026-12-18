@@ -2,7 +2,7 @@
 
 **把 Google Stadia Controller 的固件、热点、配网、输入验证与 3D 遥测，收束成一个精美、可靠、由你掌控的本地桌面应用。**
 
-> 版本：`0.5.6` · Windows 11 x64 · 本地优先 / 无云端账号
+> 版本：`0.5.7` · Windows 11 x64 · 本地优先 / 无云端账号
 >
 > 当前里程碑：**代理共存 + 无线真机连通（DTLS/输入/虚拟手柄，代理保持在线）+ USB 有线桥接 + 实时 3D 主控台 + 原生输入实验室 + 固件工坊（只读预检 + 受控实验性写入）+ 驱动管理**已经落地；实体 Stadia 的 USB 与无线通道均已在本机进入 3D/遥测（无线证据见 [验证记录 §1.19/§1.23/§1.25](docs/VERIFICATION.md) 与 [无线在线截图](docs/screenshots/wireless-connected-v030.png)）。**0.3.1 起「启动无线链路」自动执行一次 UAC ICS 重置，根治“重启链路后只剩 Wi-Fi 已关联”**（端到端已验收）；复盘见 [RETROSPECTIVE.md](docs/RETROSPECTIVE.md)。Guide/Capture/Assistant 真机 raw 命中、固件真机写入/回滚仍待专项验收。
 
@@ -29,6 +29,8 @@
 > **已装 0.5.4 的电脑快速更新**：只下 `StadiaHub-v0.5.5-update-win-x64.zip`（12.5MB），解压覆盖到现有 0.5.4 文件夹（保留 `runtime\`）即可；**新电脑**仍用完整单包 `StadiaHub-v0.5.5-win-x64.zip`（108.0MB，下载解压一次）。两个 zip 都在 v0.5.5 Release。
 
 > **0.5.6 Win10 热点脚本修复 + 单包瘦身**：Win10 19045 没有 `TetheringAuthenticationKind` 投影 → `hotspot.ps1` 里 `$cfg.AuthenticationKind.ToString()` 空引用异常，脚本没输出 JSON；于是热点实际已开、Hub 却报“开启移动热点失败”，状态也一直读成 Off。现对 `state/band/authentication` 全部 null 安全（Win10 的 `authentication` 可为 null）。同时移除 Hub 未用的 `stadiacast-provision.exe`/`stadiacast.exe.orig`，**完整单包降到 73.5MB**（解压 146.6MB）；已有 0.5.5 只需 **12.5MB 更新包**覆盖。见 [v0.5.6 发布说明](docs/releases/v0.5.6.md)。
+
+> **0.5.7 新增彻底卸载 `StadiaHubUninstall.exe`**：v0.5.7 起完整单包与更新包根目录都带卸载器。先正常关闭 Hub → 运行 `StadiaHubUninstall.exe`（UAC）→ 一键清理进程、热点/ICS/DNS、代理/TUN 记录、HidHide 白名单与隐藏设备、**可选卸载 ViGEmBus / VB-CABLE / HidHide**、自启动/快捷方式/计划任务/防火墙规则、`%LOCALAPPDATA%\StadiaHub`、安装目录（含 runtime 固件镜像/Python/工具/卸载器自身）、可选同目录旧版与 `D:\google stadia`。**控制器里已刷的固件不会自动恢复**（要回原厂请卸载前刷原厂）；Windows 热点 SSID/密码配置保留。详见 [UNINSTALL.md](docs/UNINSTALL.md) 与 [v0.5.7 发布说明](docs/releases/v0.5.7.md)。
 
 ![Stadia Hub 主控台（真实 USB 手柄在线）](docs/screenshots/overview-v022.png)
 
@@ -74,10 +76,18 @@ Start-Process 'D:\Desktop\examples\手柄\stadia-hub\dist\StadiaHub-v0.5.5\Stadi
 
 ### 换一台电脑：只需下载、解压一次
 
-1. 下载 **唯一的** `StadiaHub-v0.5.6-win-x64.zip`（GitHub Release 附件，73.5MB；应用 + 运行时已合并）。
+1. 下载 **唯一的** `StadiaHub-v0.5.7-win-x64.zip`（GitHub Release 附件，73.5MB；应用 + 运行时 + 卸载器已合并）。
 2. 解压到任意文件夹。直接得到 `StadiaHub.exe` 与 `runtime\`（`python\`、`firmware_lab\`、`stadiacast\`、`tools\stadiacast-125hz\`）以及 `tools\drivers\installers\`；**不需要再单独下载运行时包**。
 3. 运行 `StadiaHub.exe`；按需通过 UAC 补驱动（装完建议重启一次）。设置页应显示运行时已找到、驱动 READY；固件页「重新扫描」→ 3/3 镜像、SHA 匹配；无线启动失败时 toast 会显示真实错误原因。
 4. 包内未含 `tools/ffmpeg`（165MB，可选音频；需要时放 `ffmpeg.exe` 到 `runtime\tools\ffmpeg\bin` 即自动启用）、`logs`、旧 `.venv`、研究归档；`drivers` 已随包。
+
+> 已有 v0.5.6：只下 12.6MB `StadiaHub-v0.5.7-update-win-x64.zip`，解压覆盖到现有 `StadiaHub-v0.5.6-win-x64` 文件夹（保留 `runtime\`）即可获得卸载器与 0.5.7。
+
+### 彻底卸载
+
+1. 先正常关闭 StadiaHub（点 X；它会恢复 Clash TUN/系统代理）。
+2. 运行安装目录里的 **`StadiaHubUninstall.exe`**，接受 UAC，按需勾选，点「开始彻底卸载」。
+3. 完成后按提示重启（驱动移除）。日志 `%TEMP%\StadiaHub-Uninstall.log`。完整清理项与不会删除的内容见 [docs/UNINSTALL.md](docs/UNINSTALL.md)。
 
 ### 开发运行
 
@@ -175,7 +185,7 @@ stadia-hub/
 │  ├─ proxy/REPORT.md         # TUN × 热点根因、实验、候选修复
 │  └─ 3d/                     # sculta 源脚本、GLB、渲染、来源/许可、复现脚本
 ├─ docs/                      # 架构、验证、路线、API、截图
-├─ dist/StadiaHub-v0.5.6/    # 可直接运行的发布目录（v0.5.5 等旧版同时保留作对照）
+├─ dist/StadiaHub-v0.5.7/    # 可直接运行的发布目录（v0.5.6 等旧版同时保留作对照）
 └─ README.md
 ```
 
@@ -185,7 +195,7 @@ stadia-hub/
 
 ## 6. 重要边界（不藏）
 
-- **这是 0.5.6 里程碑，不是“所有功能均已认证”的最终版。** USB 与无线实体手柄均已接入并实时进入 XInput/3D/遥测，代理共存实测通过；Guide/Capture/Assistant 真机 raw 命中（17/17）、固件真机写入/回滚、PS4、音频、震动、热键、多手柄等仍需专项验收。USB 有线主速率已接 wired_bridge 实时 Raw HID 统计并经真机验证（bridge 实收 820–900Hz；独占直读 979.5Hz；Hub 采样上限 250Hz）；无线连续 Raw HID 统计未做；实时 bridge 实收若要接近 980Hz 仍需优化 bridge 循环。**0.5.6 修复 Win10 热点 helper 空引用并瘦身单包（73.5MB，不含可选 ffmpeg）；win10 修复基于诊断机证据 + WinPS 5.1 null-safe 模拟，尚未在 Win10 物理机实测 start；真实干净电脑 UAC 驱动安装、真机固件写入与回滚仍未验收。**
+- **这是 0.5.7 里程碑，不是“所有功能均已认证”的最终版。** USB 与无线实体手柄均已接入并实时进入 XInput/3D/遥测，代理共存实测通过；Guide/Capture/Assistant 真机 raw 命中（17/17）、固件真机写入/回滚、PS4、音频、震动、热键、多手柄等仍需专项验收。USB 有线主速率已接 wired_bridge 实时 Raw HID 统计并经真机验证（bridge 实收 820–900Hz；独占直读 979.5Hz；Hub 采样上限 250Hz）；无线连续 Raw HID 统计未做；实时 bridge 实收若要接近 980Hz 仍需优化 bridge 循环。**0.5.7 新增随包卸载器（含驱动/HidHide/防火墙/自启动清理），已做 dry-run、沙箱删文件与 UI 冒烟，但未在开发机实际执行完整卸载；Win10 热点修复基于诊断机证据 + null-safe 模拟；真实干净电脑 UAC 驱动安装、真机固件写入与回滚仍未验收。**
 - **Raw 17 键补测**的位映射/离线合成测试/合并逻辑已通过；真机上 Guide、Capture、Assistant 的 raw 命中需要你在 15 秒 Raw 窗口内按下才能完成 17/17 验收（XInput 永远看不到这 3 个键）。
 - **固件写入是实验性、强门禁、尚未真机端到端验收的能力。** 镜像 SHA、PnP 阶段、零售序列号、驱动/工具链与无备份/eFuse 确认缺一不可；仅当设备已物理进入 SDP/Flashloader 才可用，写入期间拒绝关闭 Hub。**没有完整 Flash 备份与完成过的回滚演练**；普通模式、未确认或无效序列号都会被后端拒绝。风险与归档恢复步骤见 docs/ROADMAP 与代码注释。
 - **0.5.6 单包含运行时（73.5MB）**：便携 Python 3.13.13、`firmware_lab`（三镜像 + stadiatool + sdp + zadig）、`stadiacast`（仅 `stadiacast.exe`；已删未用的 provision/备份 exe）、`tools/stadiacast-125hz` 都在同一个 zip 的 `runtime/`。未包含 `tools/ffmpeg`（165MB，可选音频；0.5.5 起缺它时自动省略 `--mic-device`）、`logs`、旧 `.venv`、研究归档；`drivers` 已随包；老运行期脚本 `launcher_125hz.py`/`status_helper.py` 仍有 D: 写死（Hub 不调用）。
@@ -199,7 +209,7 @@ stadia-hub/
 
 ## 7. 文档
 
-- [版本发布说明 v0.5.6](docs/releases/v0.5.6.md) · [v0.5.5](docs/releases/v0.5.5.md) · [v0.5.4](docs/releases/v0.5.4.md) · [v0.5.3](docs/releases/v0.5.3.md) · [v0.5.2](docs/releases/v0.5.2.md) · [v0.5.1](docs/releases/v0.5.1.md) · [v0.5.0](docs/releases/v0.5.0.md) · [v0.4.1](docs/releases/v0.4.1.md) · [v0.4.0](docs/releases/v0.4.0.md) · [v0.3.2](docs/releases/v0.3.2.md) · [v0.3.1](docs/releases/v0.3.1.md) · [GitHub Releases](https://github.com/ccdyx-001/stadia-hub/releases)
+- [版本发布说明 v0.5.7](docs/releases/v0.5.7.md) · [v0.5.6](docs/releases/v0.5.6.md) · [v0.5.5](docs/releases/v0.5.5.md) · [v0.5.4](docs/releases/v0.5.4.md) · [v0.5.3](docs/releases/v0.5.3.md) · [v0.5.2](docs/releases/v0.5.2.md) · [v0.5.1](docs/releases/v0.5.1.md) · [v0.5.0](docs/releases/v0.5.0.md) · [v0.4.1](docs/releases/v0.4.1.md) · [v0.4.0](docs/releases/v0.4.0.md) · [v0.3.2](docs/releases/v0.3.2.md) · [v0.3.1](docs/releases/v0.3.1.md) · [GitHub Releases](https://github.com/ccdyx-001/stadia-hub/releases)
 - [架构与模块边界](docs/ARCHITECTURE.md)
 - [验证记录与限制](docs/VERIFICATION.md)
 - [下一步路线](docs/ROADMAP.md)

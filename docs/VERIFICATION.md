@@ -420,6 +420,12 @@
 - 打包：移除 Hub 未使用的 `stadiacast-provision.exe`、`stadiacast.exe.orig`；完整单包 73.5MB（解压 146.6MB），update 包 12.5MB；build 0 warning/0 error。
 - 未验证：本机为 Win11，未在 Win10 物理机上实际点 start；真实干净电脑 UAC 驱动安装、真机固件写入/回滚仍未实测。
 
+### 1.37 0.5.7：随包卸载器 StadiaHubUninstall.exe + 彻底清理（17:00–17:40）
+
+- 新增 `StadiaHubUninstall.exe`（164KB WinExe 启动器，runas 启动 `tools\uninstall\uninstall.ps1`，WinForms UI）。功能：正常关 Hub → 结束残留进程；关热点/重置 ICS；按 proxy-guard.json 恢复系统代理并 named-pipe 恢复 Clash TUN；HidHide cloak-off/unhide/unreg；按注册表卸载 HidHide/ViGEmBus（msiexec）与 VB-CABLE（-u -h）；Run/启动项/计划任务/快捷方式/防火墙规则；%LOCALAPPDATA%\StadiaHub 与 %TEMP%\stadiacast-*；安装目录（含 runtime/固件镜像/Python/工具/自身）；可选同目录旧版与 zip、可选 D:\google stadia；驱动卸载需重启时提示。
+- 验证：WinPS 5.1 AST parse 0 错；`-DryRun`（dev dist）识别 installDir、data 388MB、3 驱动（VBCABLE/HidHide/ViGEmBus）、14 防火墙规则、6 HidHide 白名单、1 隐藏设备、11 sibling 目录 + 14 zip、legacy D:\google stadia；`-FilesOnlyTest` 在 %TEMP% 沙箱成功删除模拟安装目录与数据目录（exit 0）；`-TestUi` 表单冒烟 1500ms 退出 0；真实解压 v0.5.7 单包后 `-DryRun` 自动推导安装目录 146.8MB；/api/status version=0.5.7；receiver start→healthy→stop。
+- 未验证（诚实）：**没有在开发机执行真实卸载**（会移除本机驱动/运行资产）；真实驱动静默卸载、HidHide 清理、防火墙/任务删除、代理/TUN 恢复与重启路径需用户机器实测；日志 `%TEMP%\StadiaHub-Uninstall.log`。控制器固件不会被卸载器恢复（需卸载前刷原厂）；Windows 热点 SSID/密码配置保留；Windows 日志/MUI/还原点不清理。
+
 ## 2. 仍未验证 / 未交付
 
 > 核心“无线模式 + 代理同时可用”已在 §1.19（00:56:50–00:57:43）与 §1.23（01:14:08 起）两次真机通过，用户确认“现在又可以了”。下表只列仍未验收/未交付的边界，不否定已完成项。
