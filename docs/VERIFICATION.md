@@ -391,6 +391,19 @@
   - 固件页 UI（runtime 就位、无设备）：三卡 3.97MB + SHA 匹配归档、`校验通过`，预检镜像/工具链 pass、设备 warn、备份 block、writeEligible=false、0 console error；截图 `firmware-v053-runtime-check.png`。
 - **未验证**：真机 SDP→Flashloader→写入→重启全流程、eFuse、回滚；干净电脑 UAC 驱动安装；运行时包下的无线/BLE/有线实际启动。均如实写入发布说明。
 
+### 1.34 0.5.4：接收端 code 2 故障注入、诊断透传、单包交付（14:12–14:40）
+
+- 用户 0.5.3 报 `启动无线链路失败 · Stadiacast 接收端启动后退出（code 2）`。0.5.3 `api.js` 丢弃服务端 `detail`，toast 只剩 code。
+- 故障注入（runtime pack 的 stadiacast，无 ffmpeg，真实启动）：
+  - baseline → ready，监听 443/80/8008，UDP 40000/40001；说明无 ffmpeg 不影响接收端。
+  - 独占 TCP 443 → exit 2 `TCP port 443 is taken by another program`；独占 UDP 40000 → exit 2；`--mic-device` 为不存在设备 → exit 2 `no playback device matches 'CABLE In 16ch ...'`（对应刚装 VB-CABLE 未重启）；占用 8008 → 不退出但无控制端口（Hub 15s 超时）。
+  - 不带 `--mic-device`（`--mic off`）→ ready、`mic_device=None`，可正常启动。
+- 修复（ReceiverController）：非健康状态也先 StopCore 清理所有 stadiacast 进程树；端口预检 TCP 443/80/8008 + UDP 40000/40001（UDP 53/123 易与 Windows 共享绑定误报，移出硬预检）；冲突时 409 + best-effort 占用者（Get-NetTCPConnection/Get-NetUDPEndpoint → PID → 进程名）；`--mic-device` 仅在注册表 MMDevices\Audio\Render 有 DeviceState=1 且友好名含 `CABLE In 16ch` 时传入；失败标题翻译 + detail 原始输出。
+- `api.js` `ApiError.detail` 透传 `payload.detail`；`link.js` 启动失败 toast/操作日志展示 detail 摘要（≤600 字符）。
+- 验证：`/api/receiver/start` → ok=true, running=true, healthy=true（PID 67972）；`/api/receiver/stop` → 1 进程已停止；独占 443 → 409 `启动端口被占用：HTTPS（TCP 443） — PID 56416 · python`（不再启动 stadiacast）。Build 0 warning/0 error；overview 10 / link 56 / telemetry 13 / DNS 16 PASS。
+- 单包交付：`StadiaHub-v0.5.4-win-x64.zip` = 108.0MB（解压 181.5MB）= 应用 dist + `runtime/`（python 82.9MB + firmware_lab 24.2MB + stadiacast 52.5MB + tools 0.2MB + 应用/驱动器）；真实解压到临时目录后启动 alt server 验证：`runtime=true`、`runtimeRoot=<app>\runtime`、`installersAvailable=true`、固件 3/3、tools=true、`version=0.5.4`；无需第二个 zip。
+- 仍未验证：真实缺 VB-CABLE 端点的机器（省略参数启动路径已测）、真实干净电脑 UAC 驱动安装、真机固件写入/重启/回滚。
+
 ## 2. 仍未验证 / 未交付
 
 > 核心“无线模式 + 代理同时可用”已在 §1.19（00:56:50–00:57:43）与 §1.23（01:14:08 起）两次真机通过，用户确认“现在又可以了”。下表只列仍未验收/未交付的边界，不否定已完成项。

@@ -38,8 +38,9 @@
 
 ## 4. 还没解决（必须知道）
 
-1. **0.5.3 起有独立运行时包**（GitHub Release 附件 `StadiaHub-runtime-v0.5.3-win-x64.zip`，96.9MB，顶层 `runtime/`）：便携 Python 3.13.13（82.9MB，含 site-packages）、`firmware_lab`（24.2MB）、`stadiacast`（52.5MB）、`tools/stadiacast-125hz`（0.2MB）。解压到 `<app>\` 即成为 `<app>\runtime`；应用优先用它，`.venv` 只是旧布局回退。
-2. **运行时包未含**：`tools/ffmpeg`（165MB，接收端可选音频路径）、`logs`（412MB）、`drivers`（应用已随包）、旧 `.venv`；也没有研究归档。需要音频/完整旧脚本时再补。
+1. **0.5.4 起单包交付**：`StadiaHub-v0.5.4-win-x64.zip` 已把应用与 `runtime/` 合并（便携 Python 3.13.13、`firmware_lab`、`stadiacast`、`tools/stadiacast-125hz`）；解压一次即可，不再需要单独的运行时包。应用优先用它，`.venv` 只是旧布局回退。
+2. **单包未含**：`tools/ffmpeg`（165MB，接收端可选音频路径）、`logs`（412MB）、`drivers`（应用已随包）、旧 `.venv`；也没有研究归档。需要音频/完整旧脚本时再补。
 3. 老运行期脚本（`launcher_125hz.py`、`status_helper.py`、旧 `scripts/*.ps1`）仍有写死 D: 路径；Hub 当前不调用它们，未改。`install-drivers.ps1` 的 HidHide 白名单同时支持 `runtime\python` 与 `.venv`。
 4. 真正缺驱动的电脑上完整 UAC → 三个静默安装器 → HidHide 白名单 → 重启流程仍需实测；0.5.2 已修掉 BOM 导致的脚本完全不执行，0.5.3 保留每步退出码日志。
 5. **固件写入仍未真机端到端验收**：没有完整 Flash 备份与回滚演练；需按固件页顺序：普通 USB 预检记录序列号 → SDP → 预检 → 显式确认 → 写入。运行时到位后镜像/工具链/哈希都是 pass，但真实写入/重启/回滚需自担风险并回传日志。
+6. **无线 code 2**：0.5.4 已实现自动清理残留 stadiacast、端口预检（TCP 443/80/8008、UDP 40000/40001）与占用者提示、VB-CABLE 端点不存在时省略 `--mic-device`、stadiacast 错误 detail 透传。若仍失败，先重启 Windows（驱动生效）并查看 toast 的详细原因；若是 IIS 等其它程序占 443，需要关闭该程序。

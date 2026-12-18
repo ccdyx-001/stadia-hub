@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.4 — 2026-12-18
+
+### 启动无线链路失败 “Stadiacast 接收端启动后退出（code 2）”
+- **排查结论（故障注入实测）**：`code 2` 是 stadiacast 自己拒绝启动，常见三类：
+  1. **TCP 443 被占用**：独占占用 443 后启动 → exit 2，`cannot listen on 0.0.0.0:443 (https): TCP port 443 is taken by another program...`。
+  2. **UDP 40000 被占用**：独占占用 40000 → exit 2，`UDP (display link) port 40000 is taken by another program`。
+  3. **VB-CABLE 音频端点未生效**：传了不存在的 `--mic-device` → exit 2，`no playback device matches 'CABLE In 16ch (VB-Audio Virtual Cable)'`。刚装完 VB-CABLE 但还没重启 Windows 时最像这种情况（驱动已进注册表、音频端点还没上线）。
+  - 另测：TCP 8008 被占 → stadiacast 不会 exit 2，而是缺控制端口运行，Hub 15s 超时。无 `ffmpeg` 时 runtime pack 可正常启动，不是 ffmpeg 问题。
+  - **0.5.3 的 UI 把 stadiacast 的 stderr/tail 丢了**：服务端 `detail` 有真实原因，但 `api.js` 的 `ApiError` 只取了 `message`，toast 只显示“code 2”。现已把 `detail` 透传到 `ApiError.detail`，无线启动失败 toast/操作日志显示真实错误行。
+- 修复：
+  - 启动前**无条件清理所有 stadiacast 进程树**（之前 `existing.Running=false` 时不清理；残留 stadiacast 占着 443/40000 会让新实例 exit 2）。
+  - 启动前端口预检 TCP 443/80/8008、UDP 40000/40001；冲突时返回 409，并尽力查出占用者（`PID · 进程名`）和中文提示，不再盲目启动。UDP 53/123 因 Windows 共享绑定可能误报，未纳入硬拦截，交由 stadiacast 自身处理并在 detail 中如实报错。
+  - `--mic-device` 改为**仅在检测到活动 VB-CABLE 播放端点（注册表 MMDevices\Audio\Render，DeviceState=1，友好名含 `CABLE In 16ch`）时传**；`--mic off` 时省略该参数 stadiacast 仍能正常启动（实测）。刚装 VB-CABLE 未重启也不再阻断接收端。
+  - 将 stadiacast 常见退出原因翻译成明确标题（443/80/40000/40001/音频设备/端口占用），detail 保留原始输出。
+- **单包交付**（用户要求）：不再分应用包+运行时包。`StadiaHub-v0.5.4-win-x64.zip` 一次解压 = 程序 + `runtime/`（便携 Python、firmware_lab、stadiacast、有线桥、驱动安装器）。旧 v0.5.3 的双包保留在历史 Release，不再需要。
+- 验证：修复后用 runtime pack 启动 `/api/receiver/start` → `ok=true`、`running=true`、`healthy=true`、PID 67972；`/api/receiver/stop` 清理成功；独占占 443 后启动 → `409`「启动端口被占用：HTTPS（TCP 443）— PID 56416 · python」；不带 `--mic-device` 的 stadiacast 可 ready；build 0 warning/0 error，JS syntax 通过，overview 10 / link 56 / telemetry 13 / DNS 16 PASS。**未验证**：真实缺 VB-CABLE 端点的机器（这里只能测省略参数的启动路径）、真实干净电脑 UAC 驱动安装、真机固件写入/重启/回滚。驱动刚装完仍建议重启 Windows（ViGEmBus 等需要生效）。
+
 ## 0.5.3 — 2026-12-18
 
 ### 设置页：驱动装完不再需要重启才更新；黄色提示不再竖排

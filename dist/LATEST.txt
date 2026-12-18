@@ -1,8 +1,6 @@
-StadiaHub-v0.5.3
+StadiaHub-v0.5.4 — ONE ZIP
 
-Latest packages:
-  dist\StadiaHub-v0.5.3\StadiaHub.exe
-  dist\StadiaHub-v0.5.3-win-x64.zip           (app; bundled driver installers)
-  dist\StadiaHub-runtime-v0.5.3-win-x64.zip   (runtime pack 96.9MB; extract into app folder)
+Download & extract ONCE:
+  dist\StadiaHub-v0.5.4-win-x64.zip   (108MB; includes runtime/)
 
-0.5.3: driver UI auto-refresh + note layout; firmware missing-image/tools UI; portable Python + runtime pack (python, firmware_lab, stadiacast, tools/stadiacast-125hz); SDP/normal-USB guidance. Real firmware flashing/rollback and clean-PC UAC install still awaiting real-device verification.
+0.5.4: fixes "Stadiacast 接收端启动后退出（code 2）" — auto-clean stale stadiacast, precheck TCP 443/80/8008 + UDP 40000/40001 with owner, omit --mic-device when VB-CABLE endpoint is not active, surface stadiacast detail; single app+runtime zip. Reboot after driver install is still recommended.

@@ -9,11 +9,12 @@
 const API_ROOT = '/api';
 
 export class ApiError extends Error {
-  constructor(message, { status = 0, path = '' } = {}) {
+  constructor(message, { status = 0, path = '', detail = '' } = {}) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.path = path;
+    this.detail = detail || '';
   }
 }
 
@@ -39,7 +40,8 @@ export async function request(path, { method = 'GET', body, timeoutMs = 6500, si
     }
     if (!response.ok) {
       const message = payload?.message || payload?.error || `请求失败（HTTP ${response.status}）`;
-      throw new ApiError(message, { status: response.status, path });
+      const detail = typeof payload?.detail === 'string' ? payload.detail : '';
+      throw new ApiError(message, { status: response.status, path, detail });
     }
     return payload;
   } catch (error) {

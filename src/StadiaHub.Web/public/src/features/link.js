@@ -560,8 +560,13 @@ export async function mountLink(root, ctx) {
         logAction('等待手柄连接', 'warn', 'DNS 重置未完成；若一直等待握手，请到排障里重置热点服务');
       }
     } catch (error) {
-      logAction('启动无线链路失败', 'error', error?.message || '');
-      toast('启动无线链路失败', { tone: 'error', detail: error?.message || '请查看「热点设置与排障」里的最近操作。' });
+      const detail = String(error?.detail || '').trim();
+      const brief = detail.replace(/\s+/g, ' ').slice(0, 600);
+      logAction('启动无线链路失败', 'error', (error?.message || '') + (detail ? ' · ' + brief : ''));
+      toast('启动无线链路失败', {
+        tone: 'error',
+        detail: detail ? `${error?.message || '启动失败'} · ${brief}` : (error?.message || '请查看「热点设置与排障」里的最近操作。'),
+      });
       await refresh();
     } finally {
       setBusy('', '');

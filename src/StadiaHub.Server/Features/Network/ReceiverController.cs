@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using Microsoft.Win32;
 using StadiaHub.Server.Configuration;
 using StadiaHub.Server.Features.System;
 using StadiaHub.Server.Features.Settings;
@@ -66,11 +68,17 @@ public sealed class ReceiverController
         ReceiverObservation existing = await _probe.ReadAsync(ct).ConfigureAwait(false);
         if (existing.Running && existing.Healthy)
             return NetworkOperationResult.Success("Stadiacast 接收端已经在线。", $"v{existing.Version ?? "1.4.0"} · :{existing.Port}");
-        if (existing.Running)
+        // Stop any receiver tree before starting, even when the health probe
+        // says "not running": a crashed/orphaned stadiacast can still hold
+        // TCP 443 / UDP 40000, making the new instance exit with code 2.
+        if (existing.Running || Process.GetProcessesByName("stadiacast").Length > 0)
         {
             await StopCoreAsync(ct).ConfigureAwait(false);
             await Task.Delay(500, ct).ConfigureAwait(false);
         }
+
+        NetworkOperationResult? portConflict = CheckReceiverPorts();
+        if (portConflict != null) return portConflict;
 
         string? gateway = FindWlanGateway();
         string logDir = Path.Combine(_paths.DataDir, "logs", "receiver");
@@ -104,17 +112,30 @@ public sealed class ReceiverController
             StandardOutputEncoding = global::System.Text.Encoding.UTF8,
             StandardErrorEncoding = global::System.Text.Encoding.UTF8,
         };
-        foreach (string arg in new[]
-                 {
-                     "--preset", "live",
-                     "--advertise-ip", "192.168.137.1",
-                     "--dns-upstream", gateway ?? "192.168.10.1",
-                     "--dns-redirect", "time.google.com,clients3.google.com,clients4.google.com,connectivitycheck.gstatic.com,connectivitycheck.tencent.com,www.google.com",
-                     "--gamepad", "vigem",
-                     "--mic", "off",
-                     "--mic-device", "CABLE In 16ch (VB-Audio Virtual Cable)",
-                     "--log-dir", logDir,
-                 })
+        var argsList = new List<string>
+        {
+            "--preset", "live",
+            "--advertise-ip", "192.168.137.1",
+            "--dns-upstream", gateway ?? "192.168.10.1",
+            "--dns-redirect", "time.google.com,clients3.google.com,clients4.google.com,connectivitycheck.gstatic.com,connectivitycheck.tencent.com,www.google.com",
+            "--gamepad", "vigem",
+            "--mic", "off",
+        };
+        // --mic-device is optional (mic is off). A freshly installed VB-CABLE
+        // has no active playback endpoint until Windows reboots; passing the
+        // name unconditionally made stadiacast exit 2 before it could listen.
+        if (HasVbCablePlaybackEndpoint())
+        {
+            argsList.Add("--mic-device");
+            argsList.Add("CABLE In 16ch (VB-Audio Virtual Cable)");
+        }
+        else
+        {
+            _logger.LogInformation("未检测到活动的 VB-CABLE 播放端点，跳过 --mic-device（mic=off）；如刚装完驱动请重启 Windows");
+        }
+        argsList.Add("--log-dir");
+        argsList.Add(logDir);
+        foreach (string arg in argsList)
             psi.ArgumentList.Add(arg);
 
         if (!string.IsNullOrEmpty(ffmpegDir))
@@ -153,7 +174,8 @@ public sealed class ReceiverController
                 _managed = null;
                 _logger.LogWarning("stadiacast 提前退出: code={Code}, tail={Tail}", exitCode, tail);
                 await _detection.RefreshNowAsync(ct).ConfigureAwait(false);
-                return NetworkOperationResult.Fail(500, $"Stadiacast 接收端启动后退出（code {exitCode}）", string.IsNullOrWhiteSpace(tail) ? "未捕获到错误输出；请查看接收端日志。" : tail);
+                (string message, string detail) = DescribeStadiacastFailure(exitCode, tail);
+                return NetworkOperationResult.Fail(500, message, detail);
             }
             ReceiverObservation probe = await _probe.ReadAsync(ct).ConfigureAwait(false);
             if (probe.Running && probe.Healthy)
@@ -239,6 +261,132 @@ public sealed class ReceiverController
             if (Directory.Exists(dir)) return dir;
         }
         return null;
+    }
+
+    private static readonly (string Proto, int Port, string Label)[] ReceiverPorts =
+    {
+        ("tcp", 443, "HTTPS"),
+        ("tcp", 80, "HTTP"),
+        ("tcp", 8008, "控制端口"),
+        ("udp", 40000, "display link"),
+        ("udp", 40001, "game link"),
+    };
+
+    private NetworkOperationResult? CheckReceiverPorts()
+    {
+        foreach ((string proto, int port, string label) in ReceiverPorts)
+        {
+            bool canBind;
+            try
+            {
+                if (proto == "tcp")
+                {
+                    var listener = new TcpListener(IPAddress.Any, port) { ExclusiveAddressUse = true };
+                    listener.Start();
+                    listener.Stop();
+                }
+                else
+                {
+                    using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp)
+                    {
+                        ExclusiveAddressUse = true,
+                    };
+                    socket.Bind(new IPEndPoint(IPAddress.Any, port));
+                }
+                canBind = true;
+            }
+            catch
+            {
+                canBind = false;
+            }
+            if (canBind) continue;
+            string owner = DescribePortOwner(port, proto == "udp");
+            string message = $"启动端口被占用：{label}（{proto.ToUpperInvariant()} {port}）" + (owner.Length > 0 ? $" — {owner}" : "");
+            string detail = "Stadiacast 需要 TCP 443/80/8008 与 UDP 40000/40001（以及 UDP 53/123，由内置 DNS/SNTP 尝试绑定）。请关闭占用程序后重试（常见：IIS 或其它 Web 服务、另一个代理/服务、残留 stadiacast）。若刚装完驱动，也请重启 Windows 后再试。" +
+                            (owner.Length > 0 ? "\n占用来源：" + owner : "");
+            return NetworkOperationResult.Fail(409, message, detail);
+        }
+        return null;
+    }
+
+    private string DescribePortOwner(int port, bool udp)
+    {
+        try
+        {
+            string ps = udp
+                ? $"Get-NetUDPEndpoint -LocalPort {port} -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty OwningProcess"
+                : $"Get-NetTCPConnection -LocalPort {port} -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty OwningProcess";
+            var psi = new ProcessStartInfo
+            {
+                FileName = _paths.PowerShellPath,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            };
+            psi.ArgumentList.Add("-NoProfile");
+            psi.ArgumentList.Add("-NonInteractive");
+            psi.ArgumentList.Add("-Command");
+            psi.ArgumentList.Add(ps);
+            using Process? p = Process.Start(psi);
+            if (p == null) return "";
+            string text = p.StandardOutput.ReadToEnd();
+            if (!p.WaitForExit(2500)) { try { p.Kill(true); } catch { } return ""; }
+            if (!int.TryParse(text.Trim().Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0), out int pid) || pid <= 0) return "";
+            using Process? owner = Process.GetProcessById(pid);
+            return $"PID {pid} · {owner.ProcessName}";
+        }
+        catch
+        {
+            return "";
+        }
+    }
+
+    private static (string Message, string Detail) DescribeStadiacastFailure(int exitCode, string tail)
+    {
+        string clean = string.IsNullOrWhiteSpace(tail) ? "未捕获到错误输出；请查看接收端日志。" : tail;
+        string message = $"Stadiacast 接收端启动后退出（code {exitCode}）";
+        if (clean.Contains("TCP port 443", StringComparison.OrdinalIgnoreCase) || clean.Contains("0.0.0.0:443", StringComparison.OrdinalIgnoreCase))
+            message = "启动失败：TCP 443（HTTPS）被占用";
+        else if (clean.Contains("TCP port 80", StringComparison.OrdinalIgnoreCase) || clean.Contains("0.0.0.0:80", StringComparison.OrdinalIgnoreCase))
+            message = "启动失败：TCP 80（HTTP）被占用";
+        else if (clean.Contains("port 40000", StringComparison.OrdinalIgnoreCase))
+            message = "启动失败：UDP 40000（display link）被占用";
+        else if (clean.Contains("port 40001", StringComparison.OrdinalIgnoreCase))
+            message = "启动失败：UDP 40001（game link）被占用";
+        else if (clean.Contains("no playback device matches", StringComparison.OrdinalIgnoreCase))
+            message = "启动失败：找不到指定音频播放设备（VB-CABLE 未生效）";
+        else if (clean.Contains("address already in use", StringComparison.OrdinalIgnoreCase) || clean.Contains("taken by another program", StringComparison.OrdinalIgnoreCase))
+            message = "启动失败：端口被其它程序占用";
+        return (message, clean);
+    }
+
+    /// <summary>
+    /// Active Windows playback endpoint named "CABLE In 16ch". Registry only;
+    /// no COM/audio session, safe to call before stadiacast starts.
+    /// </summary>
+    private static bool HasVbCablePlaybackEndpoint()
+    {
+        try
+        {
+            using RegistryKey? root = Registry.LocalMachine.OpenSubKey(
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render");
+            if (root == null) return false;
+            foreach (string sub in root.GetSubKeyNames())
+            {
+                using RegistryKey? dev = root.OpenSubKey(sub);
+                if (dev?.GetValue("DeviceState") is not int state || state != 1) continue;
+                using RegistryKey? props = dev.OpenSubKey("Properties");
+                if (props?.GetValue("{a45c254e-df1c-4efd-8020-67d146a850e0},2") is string name &&
+                    name.Contains("CABLE In 16ch", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            global::System.Diagnostics.Debug.WriteLine("VB-CABLE endpoint probe failed: " + ex.Message);
+        }
+        return false;
     }
 
     private static string? FindWlanGateway()
