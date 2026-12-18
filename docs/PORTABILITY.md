@@ -38,7 +38,7 @@
 
 ## 4. 还没解决（必须知道）
 
-1. **0.5.5 起单包交付**：`StadiaHub-v0.5.5-win-x64.zip`（108.0MB；解压 181.5MB）已把应用与 `runtime/` 合并（便携 Python 3.13.13、`firmware_lab`、`stadiacast`、`tools/stadiacast-125hz`）；解压一次即可，不再需要单独的运行时包。应用优先用它，`.venv` 只是旧布局回退。
+1. **0.5.6 起单包交付（73.5MB；解压 146.6MB）**：`StadiaHub-v0.5.6-win-x64.zip` 已把应用与 `runtime/` 合并（便携 Python 3.13.13、`firmware_lab`、仅 `stadiacast.exe` 的 `stadiacast`、`tools/stadiacast-125hz`）；解压一次即可，不再需要单独的运行时包。应用优先用它，`.venv` 只是旧布局回退。已装 0.5.5 的只需 12.5MB `StadiaHub-v0.5.6-update-win-x64.zip` 覆盖。
 2. **单包未含**：`tools/ffmpeg`（165MB，可选音频；0.5.5 起缺它时自动省略 `--mic-device` 仍可启动；需要时放 `ffmpeg.exe` 到 `runtime\tools\ffmpeg\bin`）、`logs`（412MB）、`drivers`（应用已随包）、旧 `.venv`；也没有研究归档。
 3. 老运行期脚本（`launcher_125hz.py`、`status_helper.py`、旧 `scripts/*.ps1`）仍有写死 D: 路径；Hub 当前不调用它们，未改。`install-drivers.ps1` 的 HidHide 白名单同时支持 `runtime\python` 与 `.venv`。
 4. 真正缺驱动的电脑上完整 UAC → 三个静默安装器 → HidHide 白名单 → 重启流程仍需实测；0.5.2 已修掉 BOM 导致的脚本完全不执行，0.5.3 保留每步退出码日志。

@@ -125,15 +125,26 @@ if ($Action -in @('start', 'restart')) {
 }
 
 $cfg = $manager.GetCurrentAccessPointConfiguration()
+# Windows 10 19045 has no TetheringAuthenticationKind projection on the
+# AccessPointConfiguration object: accessing it yields $null. Never call
+# .ToString() on optional WinRT properties directly; Windows 11 may fill them,
+# Windows 10 legitimately reports null. The backend does not consume
+# `authentication`; it is diagnostic only.
+$stateText = $null
+if ($null -ne $manager.TetheringOperationalState) { $stateText = $manager.TetheringOperationalState.ToString() }
+$bandText = $null
+if ($null -ne $cfg.Band) { $bandText = $cfg.Band.ToString() }
+$authText = $null
+if ($null -ne $cfg.AuthenticationKind) { $authText = $cfg.AuthenticationKind.ToString() }
 $result = [ordered]@{
     timestamp = (Get-Date).ToString('o')
     action = $Action
     profile = $profile.ProfileName
-    state = $manager.TetheringOperationalState.ToString()
+    state = $stateText
     clientCount = $manager.ClientCount
     ssid = $cfg.Ssid
-    band = $cfg.Band.ToString()
-    authentication = $cfg.AuthenticationKind.ToString()
+    band = $bandText
+    authentication = $authText
     passphrasePresent = -not [string]::IsNullOrEmpty($cfg.Passphrase)
 }
 $result | ConvertTo-Json -Compress

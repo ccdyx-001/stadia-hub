@@ -1,7 +1,6 @@
-StadiaHub-v0.5.5 — ONE ZIP (108.0MB; no ffmpeg bundled)
+StadiaHub-v0.5.6 — Win10 hotspot fix; smaller single package
 
-Download & extract ONCE:
-  dist\StadiaHub-v0.5.5-win-x64.zip   (app + runtime; ffmpeg not included)
-  dist\StadiaHub-v0.5.5-update-win-x64.zip (12.5MB app-only update for existing v0.5.4 folders; keep runtime\)
+Full single package (new PC):   dist\StadiaHub-v0.5.6-win-x64.zip  (73.5MB; app+runtime)
+Update for existing v0.5.5:     dist\StadiaHub-v0.5.6-update-win-x64.zip (12.5MB; keep runtime\)
 
-0.5.5: fixes the real code 2 error from 0.5.4: "--mic-device decodes the microphone with ffmpeg, and none was found on PATH". --mic-device is passed only when VB-CABLE endpoint AND runtime ffmpeg exist; otherwise omitted (--mic off still starts). Single package stays 108MB; optional audio can be enabled by placing ffmpeg.exe at runtime\tools\ffmpeg\bin. Kept: stale stadiacast cleanup, port precheck/owner, detail passthrough, single package.
+0.5.6: Win10 19045 lacks TetheringAuthenticationKind -> hotspot.ps1 null.ToString() crash -> no JSON -> "开启移动热点失败" / status always Off. Now state/band/authentication null-safe. Removed unused stadiacast-provision.exe + stadiacast.exe.orig (BLE module still extracted from stadiacast.exe, tested) -> full zip 73.5MB. Keeps 0.5.5 --mic-device/ffmpeg fix, stale stadiacast cleanup, port precheck, detail passthrough.

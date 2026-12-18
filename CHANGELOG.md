@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.6 — 2026-12-18
+
+### Win10 22H2 (19045)「开启移动热点失败」：hotspot.ps1 的 AuthenticationKind 空引用
+- 另一台电脑诊断：Win10 19045 没有 `TetheringAuthenticationKind` WinRT 投影，`$cfg.AuthenticationKind` 为 `$null`；`hotspot.ps1` 第 136 行无条件 `.ToString()` 抛 `You cannot call a method on a null-valued expression`。脚本 `$ErrorActionPreference='Stop'`，异常发生在组装结果 JSON 时 → 无 JSON 输出、exit 1 → Hub 报“开启移动热点失败”，`-Action status` 同样失败 → 界面一直以为热点关闭，其实 5GHz 热点已成功 On（诊断机实测 `TetheringOperationalState=On`, `FiveGigahertz`, 192.168.137.1）。
+- 修复 `tools\experiments\hotspot.ps1`：组装 JSON 时对 `TetheringOperationalState`、`Band`、`AuthenticationKind` 全部 null 安全（`authentication` 在 Win10 可为 null，后端不消费该字段）。其余 WinRT 调用（`TetheringWiFiBand`/`TetheringOperationalState`/manager）在 Win10 19045 正常，未改。
+- 验证：本机 WinPS 5.1 `hotspot.ps1 -Action status` → exit 0，输出标准 JSON（`state`/`band`/`authentication`）；WinPS 5.1 模拟缺失 `AuthenticationKind` 的对象 → `authentication:null`，不再异常；真实解压 0.5.6 单包 → `/api/status.hotspot.state=Off`（本机实际 Off）、`supported=true`、固件 3/3、receiver start→healthy。
+- **单包瘦身**：移除未被 Hub 使用的 `stadiacast-provision.exe` 与 `stadiacast.exe.orig`（保留 `stadiacast.exe`）；BLE 配网桥从 `stadiacast.exe` 提取 `stadiacast.ble_provisioner` 实测成功。0.5.6 完整单包从 108MB 降到 **73.5MB**（解压 146.6MB）；已有 0.5.5 的电脑只需 12.5MB 更新包覆盖。
+
 ## 0.5.5 — 2026-12-18
 
 ### 无线 code 2 的真实原因：`--mic-device` 需要 ffmpeg，而单包没带

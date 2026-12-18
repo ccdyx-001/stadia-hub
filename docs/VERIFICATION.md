@@ -412,6 +412,14 @@
 - 验证：直接测试无 ffmpeg 时带 `--mic-device` → 复现 exit 2；不带 → ready；有 ffmpeg 时带 → ready（`mic_device=CABLE In 16ch...`）。**最终无 ffmpeg 的 0.5.5 单 zip 真实解压** → alt server：runtimeRoot=<app>\runtime、runtime=true、固件 3/3、tools=true；`/api/receiver/start` → `ok=true·running=true·healthy=true`（本机 VB-CABLE 端点存在、runtime 无 ffmpeg，自动省略 mic-device，正对应用户环境）；stop 成功；build 0/0；JS syntax OK。
 - 未验证：真实干净电脑 UAC 驱动安装、真机固件写入/回滚、真实无 VB-CABLE 机器（省略分支已通过无 ffmpeg 直接启动验证）。
 
+### 1.36 0.5.6：Win10 19045 热点脚本 AuthenticationKind 空引用修复（16:02–16:30）
+
+- 用户另一台电脑诊断（`D:\Desktop\StadiaHub-无线链路-移动热点报错-诊断.md`）：Win10 22H2 19045 无 `TetheringAuthenticationKind` 投影，`$cfg.AuthenticationKind` 为 null；`hotspot.ps1` 结果组装时直接 `.ToString()` → `InvokeMethodOnNull`；`$ErrorActionPreference='Stop'` → 无 JSON、exit 1。于是 `start` 已把 5GHz 热点打开，但 Hub 报“开启移动热点失败”；`status` 同段代码失败 → UI 永远“热点已关”。诊断机实测热点 On/FiveGigahertz/192.168.137.1。与 0.5.5 ffmpeg 问题无关。
+- 修复：`tools\experiments\hotspot.ps1` 对 `TetheringOperationalState` / `Band` / `AuthenticationKind` 做 null 安全；`authentication` Win10 允许 null（服务端不消费）。其余 WinRT 调用 Win10 正常，未改。
+- 验证：WinPS 5.1 本机 `-Action status` exit 0、输出 JSON（state Off / band FiveGigahertz / auth Wpa2）；WinPS 5.1 模拟无 AuthenticationKind 的 PSCustomObject → `authentication:null`、无异常；真实解压 0.5.6 单包 → `/api/status` hotspot.state=Off（本机实际）、supported=true、固件 3/3、tools=true、receiver start→healthy、BLE 配网桥从 `stadiacast.exe` 提取 `stadiacast.ble_provisioner` 成功。
+- 打包：移除 Hub 未使用的 `stadiacast-provision.exe`、`stadiacast.exe.orig`；完整单包 73.5MB（解压 146.6MB），update 包 12.5MB；build 0 warning/0 error。
+- 未验证：本机为 Win11，未在 Win10 物理机上实际点 start；真实干净电脑 UAC 驱动安装、真机固件写入/回滚仍未实测。
+
 ## 2. 仍未验证 / 未交付
 
 > 核心“无线模式 + 代理同时可用”已在 §1.19（00:56:50–00:57:43）与 §1.23（01:14:08 起）两次真机通过，用户确认“现在又可以了”。下表只列仍未验收/未交付的边界，不否定已完成项。
