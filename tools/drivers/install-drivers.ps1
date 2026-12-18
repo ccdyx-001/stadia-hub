@@ -1,6 +1,7 @@
-﻿param(
+param(
     [Parameter(Mandatory = $true)][string]$RuntimeRoot,
-    [Parameter(Mandatory = $true)][string]$ResultPath
+    [Parameter(Mandatory = $true)][string]$ResultPath,
+    [string]$InstallersRoot = ''
 )
 
 # Stadia Hub managed driver bootstrap (elevated helper).
@@ -143,7 +144,8 @@ function Set-HidHideConfig {
 }
 
 try {
-    Log "Stadia Hub driver bootstrap start; RuntimeRoot=$RuntimeRoot"
+    if ([string]::IsNullOrWhiteSpace($InstallersRoot)) { $InstallersRoot = Join-Path $RuntimeRoot 'drivers' }
+    Log "Stadia Hub driver bootstrap start; RuntimeRoot=$RuntimeRoot; InstallersRoot=$InstallersRoot"
     $missing = @(Get-Missing)
     $script:result.missingBefore = $missing
     if ($missing.Count -eq 0) {
@@ -164,15 +166,15 @@ try {
 
     $allOk = $true
     if ($missing -contains 'ViGEmBus') {
-        $vigem = Join-Path $RuntimeRoot 'drivers\ViGEmBus\ViGEmBus_1.22.0_x64_x86_arm64.exe'
+        $vigem = Join-Path $InstallersRoot 'ViGEmBus\ViGEmBus_1.22.0_x64_x86_arm64.exe'
         if (-not (Invoke-Installer 'ViGEmBus 1.22.0' $vigem @('/exenoui', '/qn', '/norestart'))) { $allOk = $false }
     }
     if ($missing -contains 'VB-CABLE') {
-        $vbcable = Join-Path $RuntimeRoot 'drivers\VBCABLE\VBCABLE_Setup_x64.exe'
+        $vbcable = Join-Path $InstallersRoot 'VBCABLE\VBCABLE_Setup_x64.exe'
         if (-not (Invoke-Installer 'VB-CABLE' $vbcable @('-i', '-h'))) { $allOk = $false }
     }
     if ($missing -contains 'HidHide') {
-        $hid = Join-Path $RuntimeRoot 'drivers\HidHide\HidHide_1.5.230_x64.exe'
+        $hid = Join-Path $InstallersRoot 'HidHide\HidHide_1.5.230_x64.exe'
         if (-not (Invoke-Installer 'HidHide 1.5.230' $hid @('/quiet', '/norestart'))) { $allOk = $false }
     }
 

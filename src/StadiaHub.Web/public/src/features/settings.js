@@ -105,7 +105,7 @@ const TEMPLATE = `
         <div class="about-brand">${brandMark(52)}<div><span class="eyebrow">STADIA HUB</span><strong>控制器指挥舱</strong></div></div>
         <p>把一对多、彼此冲突的脚本与驱动，收束成一个可观察、可恢复、由你掌控的本地控制面。</p>
         <div class="about-meta">
-          <div><span>VERSION</span><b class="mono" id="about-version">0.5.0</b></div>
+          <div><span>VERSION</span><b class="mono" id="about-version">0.5.1</b></div>
           <div><span>RUNTIME</span><b class="mono">.NET 7 · WinRT · WebView2</b></div>
           <div><span>GEOMETRY</span><b class="mono">SCULTA 0.4.7</b></div>
           <div><span>UI</span><b class="mono">VANILLA ES MODULES</b></div>
@@ -160,6 +160,8 @@ function setControlsFromSettings() {
   }
 }
 
+let driverSetup = null;
+
 function renderDrivers() {
   const host = document.getElementById('settings-drivers');
   if (!host) return;
@@ -169,13 +171,28 @@ function renderDrivers() {
     ['HidHide', '隔离原始 HID，避免游戏双输入', d.hidhide],
     ['VB-CABLE', '耳机 / 麦克风虚拟声卡', d.vbcable],
   ];
+  let setup = '';
+  if (driverSetup) {
+    const s = driverSetup;
+    if (s.installersAvailable && s.helperAvailable) {
+      setup += `<div class="driver-setup-note is-ok">${icon('check', 13)} 驱动安装器已随包提供，无需联网下载；缺失项安装时会请求一次 UAC。</div>`;
+    } else if (s.allReady) {
+      setup += `<div class="driver-setup-note is-ok">${icon('check', 13)} 三项驱动已就绪，无需安装。</div>`;
+    } else {
+      const missingInstallers = s.missingInstallers || [];
+      setup += `<div class="driver-setup-note is-warn">${icon('alert', 13)} 无法自动补齐：${escapeHtml(missingInstallers.length ? '缺少安装器 ' + missingInstallers.join('、') : '安装助手不可用')}。当前包没有把驱动安装器打进去，也没有下载器；请使用包含 tools/drivers/installers 的发行包。</div>`;
+    }
+    if (s.runtimeAvailable === false) {
+      setup += `<div class="driver-setup-note is-warn">${icon('alert', 13)} 未找到运行期目录 <b>${escapeHtml(s.runtimeRoot || 'D:\\google stadia')}</b>：驱动可以安装，但无线接收端 / BLE 配网 / 有线桥接仍需要该目录（stadiacast、Python 环境、wired_bridge）。这是当前发行版尚未内置的运行时资产。</div>`;
+    }
+  }
   host.innerHTML = rows
     .map(([name, detail, ok]) => `<div class="driver-item ${ok ? 'is-ok' : 'is-missing'}">
         <span class="driver-light"><i></i></span>
         <div><strong>${name}</strong><span>${detail}</span></div>
         <b class="mono">${ok ? 'READY' : 'MISSING'}</b>
       </div>`)
-    .join('');
+    .join('') + setup;
 }
 
 function renderDiagnostics(diag) {
@@ -188,7 +205,7 @@ function renderDiagnostics(diag) {
   const toolEntries = Object.entries(diag.tools || {});
   const presentCount = toolEntries.filter(([, v]) => v === true || v?.available === true).length;
   const rows = [
-        ['APP', diag.version || getState().status.version || '0.5.0', ''],
+        ['APP', diag.version || getState().status.version || '0.5.1', ''],
     ['PRIVILEGE', diag.isElevated ? '管理员已确认' : '普通权限（按需 UAC）', diag.isElevated ? 'good' : ''],
     ['RUNTIME', diag.runtimeExists ? '运行环境已找到' : '未找到运行环境', diag.runtimeExists ? 'good' : 'warn'],
     ['XINPUT', diag.xinputFound ? 'xinput1_4 可用' : '未找到 XInput', diag.xinputFound ? 'good' : 'warn'],
@@ -231,6 +248,14 @@ export function mountSettings(root, ctx) {
   let disposed = false;
   const unsubs = [];
   let driverPollTimer = null;
+  async function loadDriverSetup() {
+    try {
+      driverSetup = await api.driverStatus();
+    } catch {
+      driverSetup = null;
+    }
+    renderDrivers();
+  }
   setControlsFromSettings();
   renderDrivers();
   unsubs.push(subscribe(() => {
@@ -238,6 +263,7 @@ export function mountSettings(root, ctx) {
     renderDrivers();
   }));
   loadDiagnostics();
+  loadDriverSetup();
 
   async function updateSetting(key, value) {
     try {
@@ -263,7 +289,8 @@ export function mountSettings(root, ctx) {
     driverPollTimer = setInterval(async () => {
       ticks += 1;
       try {
-        const status = await api.driverStatus();
+          const status = await api.driverStatus();
+          driverSetup = status;
         if (!status.installing) {
           clearInterval(driverPollTimer);
           driverPollTimer = null;
@@ -291,12 +318,28 @@ export function mountSettings(root, ctx) {
   async function handleInstallDrivers() {
     try {
       const current = await api.driverStatus();
+      driverSetup = current;
+      renderDrivers();
       if (current.allReady) {
         toast('驱动环境已就绪', { tone: 'success', detail: 'ViGEmBus / HidHide / VB-CABLE 均已安装，无需变更系统。' });
         pushCommandLog({ text: '检查驱动环境', tone: 'success', detail: '三项已就绪' });
         return;
       }
       const missing = current.missing || [];
+      if (!current.helperAvailable || !current.installersAvailable) {
+        const missingInstallers = current.missingInstallers || [];
+        ctx.openModal({
+          eyebrow: 'DRIVER SETUP UNAVAILABLE',
+          title: '无法自动补齐驱动',
+          tone: 'warn',
+          body: `<p>当前包缺少驱动安装器或安装助手：<b>${escapeHtml(missingInstallers.join('、') || '安装助手不可用')}</b>。</p>
+            <p>之前版本的“检查并补齐驱动”只会在本机已有官方安装器时运行，<b>没有下载功能</b>；如果没有这些安装器，就不会真正安装。</p>
+            <p class="modal-callout">请使用包含随包安装器的 v0.5.1+ 发行包。若 <code>D:\\google stadia</code> 运行期目录也缺失，无线 / 有线接收端还需要补齐运行时资产。</p>`,
+          actions: `<button class="btn btn-primary" data-modal-close>知道了</button>`,
+        });
+        pushCommandLog({ text: '驱动安装器缺失', tone: 'error', detail: missingInstallers.join('、') || 'helper missing' });
+        return;
+      }
       const modal = ctx.openModal({
         eyebrow: 'ELEVATED DRIVER SETUP',
         title: '补齐缺失驱动',
@@ -304,6 +347,7 @@ export function mountSettings(root, ctx) {
         body: `<p>检测到缺失：<b>${escapeHtml(missing.join('、') || '未知')}</b>。Hub 将执行以下受控操作：</p>
           <ul>
             <li>只安装缺失的官方驱动安装器；已就绪的驱动不会重装。</li>
+            <li>安装器已随包提供（约 17MB），不需要联网下载。</li>
             <li>配置 HidHide 白名单与 cloak，避免原始 HID 造成双输入。</li>
             <li>不会添加自启动、不会创建桌面快捷方式、不会启动 Stadia 进程。</li>
             <li>需要你在 UAC 窗口确认；安装期间可能闪屏，完成后可能要求重启。</li>

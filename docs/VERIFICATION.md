@@ -346,6 +346,23 @@
   - 同步写文件导致卡顿：初版在 HID 读循环里每 0.5s 同步写 JSON；真机观测到 `maxMs=431ms`、窗口均值 546–700Hz、文件 age 3.5s 使 live 反复 false。改为 daemon writer 线程（0.5s 异步快照写文件；HID 循环只 deque.append）后，`max` gap 降至 4–8ms，live 稳定。03:17:38–44：live=True、817.5/829.8/824.2/862.0/843.9/841.6/868.3/836.9Hz；03:18:54–56 真实 UI：`RAW HID · REPORT RATE` 863.3→857.1Hz，窗口 600 份/0.70s，中位 1.002ms，P95 2.036ms；硬件行 `实时 857.1 Hz（bridge 实收）… 独占直读 979.5Hz`；providence 同时列出 Hub XInput 采样 249.6Hz（上限 250）。截图 `overview-actual-rawhid-v050-live.png`。
   - **口径边界**：bridge 实收（当前 820–900Hz）低于独占直读 979.5Hz，差异来自 Python bridge 循环/系统调度丢报；主数字是“bridge 实际收到多少就是多少”，不再显示采样上限或目标值。独占直读作为硬件参考并列显示；若要让实时也接近 980Hz 需优化 bridge 循环（未做）。无线模式无 Raw HID 统计，回退值有明确标注。bridge 补丁仅本机运行期目录，安装包未内置/自动应用。
 
+### 1.31 另一台电脑“缺少驱动环境 / 补齐失败”的根因与修复（0.5.1，12:45–13:10）
+
+- **用户报告**：从 GitHub 最新版在另一台电脑上运行 → 驱动环境缺失；点「检查并补齐驱动」并请求管理员权限后“没能正常下载”。
+- **核对结果**：这不是网络问题，是发行包缺件 + 根本没有下载器。
+  - GitHub v0.5.0 asset `StadiaHub-v0.5.0-win-x64.zip` = **1,918,573 字节**；`tools\drivers\` 下只有 `install-drivers.ps1`（8.5KB），**没有** ViGEmBus/HidHide/VB-CABLE 安装器；也没有 `D:\google stadia` 运行时。
+  - `DriverController.InstallerPaths()` 只查 `RuntimeRoot\drivers\...`（本机 = `D:\google stadia\drivers`）；`StartInstallAsync` 在启动 PowerShell/UAC **之前**就检查安装器存在，缺失时返回 500 “缺少驱动安装器：…”（不会弹 UAC）。
+  - `install-drivers.ps1` 没有 `Invoke-WebRequest/下载` 逻辑，只对三个本地 `.exe` 执行 `Start-Process`。所以“管理员权限后下载失败”实质是：包里没有安装器，也没有任何下载实现；弹窗按钮文案“确认并请求管理员权限”进一步误导。
+  - 独立缺口：运行时目录 703.8MB（日志 411.9MB；有效约 292MB：stadiacast 52.5MB、tools 165.2MB 其中 ffmpeg 165.2MB、.venv 32.5MB、drivers 17MB、firmware_lab 24.3MB）；`.venv\pyvenv.cfg` 的 home 指向 `C:\software\miniconda3`，不能直接搬到另一台机器。没有该目录时驱动安装成功也无法启动接收端/有线桥接。
+- **0.5.1 修复**：
+  - 官方安装器原样入包：`tools\drivers\installers\{ViGEmBus,VBCABLE,HidHide}`（33 文件 / 17.0MB；VBCABLE 31 文件整套），csproj `Content Include="..\..\tools\drivers\installers\**\*"` 复制到 `tools\drivers\installers\`；dist 从 6.5MB 增至 **21.7MB**，zip 从 1.9MB 增至 **13.1MB**。
+  - `DriverController`：`ResolveInstallers()` 依次检查 `RuntimeRoot\drivers`、`AppContext.BaseDirectory\tools\drivers\installers`、`RepoRoot\tools\drivers\installers`，选第一个三项齐全的目录；`HelperPath` 优先 RepoRoot、回退 BaseDirectory；UAC 调用增加 `-InstallersRoot \"...\"`；DTO 增加 `runtimeAvailable/installersRoot`。`install-drivers.ps1` 增加 `-InstallersRoot`（默认 RuntimeRoot\drivers）并用它定位三个安装器。
+  - 设置页：/api/drivers/status 显示“安装器已随包提供，无需联网下载”或明确列出 missingInstallers；runtime 缺失时警告“驱动可装，但无线/有线仍需运行期目录”；安装器缺失时不再进入 UAC，改为说明原因。
+- **干净路径模拟**（dist 解压到 `%TEMP%\StadiaHub-clean-test\StadiaHub-v0.5.1`，alt server `--port 5196 --runtime-dir <不存在目录> --data-dir <temp>`）：
+  - `/api/drivers/status`：`installersAvailable=true`、`helperAvailable=true`、`missingInstallers=[]`、`installersRoot=<temp>\StadiaHub-v0.5.1\tools\drivers\installers`、`runtimeAvailable=false`、`runtimeRoot=<temp>\no-such-runtime`。
+  - 因本机三项驱动其实已安装，`missing=[]`；在真正缺驱动的机器上 `missing` 会是三项，而安装器仍由随包目录提供。`install-drivers.ps1` AST parse 0 错误；JS syntax、build 0 warning/0 error。
+- **仍未验证**：在真正缺驱动的电脑上完整走 `UAC → 3 个静默安装 → HidHide 白名单 → 可能需要重启`；需要用户在另一台电脑实测，若失败请回传 `%LOCALAPPDATA%\StadiaHub\logs\drivers-install-result.json` 和 `.json.log`（会写第一步/退出码）。运行时打包（去 `D:\google stadia` 依赖）仍未做，0.5.1 仅在 UI/文档明确提示。
+
 ## 2. 仍未验证 / 未交付
 
 > 核心“无线模式 + 代理同时可用”已在 §1.19（00:56:50–00:57:43）与 §1.23（01:14:08 起）两次真机通过，用户确认“现在又可以了”。下表只列仍未验收/未交付的边界，不否定已完成项。

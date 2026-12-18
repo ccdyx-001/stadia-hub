@@ -1,7 +1,7 @@
-StadiaHub-v0.5.0
+StadiaHub-v0.5.1
 
 Latest package:
-  dist\StadiaHub-v0.5.0\StadiaHub.exe
-  dist\StadiaHub-v0.5.0-win-x64.zip
+  dist\StadiaHub-v0.5.1\StadiaHub.exe
+  dist\StadiaHub-v0.5.1-win-x64.zip   (≈20MB, includes bundled driver installers)
 
-0.5.0: Overview headline = actual hardware report rate (~980 Hz live from wired_bridge raw HID stats) when USB wired; clearly-labelled Hub XInput sample rate (cap 250Hz) only as fallback. Runtime bridge patch included in repo (tools/runtime-patches) and applied locally.
+0.5.1: fixes missing driver installers on another PC — official ViGEmBus/VB-CABLE/HidHide installers are bundled under tools\drivers\installers; installer resolution + UI warnings fixed. Runtime D:\google stadia is still NOT bundled (not portable yet).

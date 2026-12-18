@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.1 — 2026-12-18
+
+### 修复“换一台电脑 → 缺少驱动环境 → 检查并补齐驱动失败”
+- 根因（代码/包核对）：
+  1. **GitHub v0.5.0 的 zip（1.9MB）没有带任何驱动安装器**，只有 8.5KB 的 `install-drivers.ps1`。`DriverController` 只会在 `RuntimeRoot\drivers\...` 找本机已有的 ViGEmBus/HidHide/VB-CABLE 安装器；新电脑没有 `D:\google stadia` → `installersAvailable=false`、`missingInstallers=[三项]`，`/api/drivers/install` 直接返回 500 “缺少驱动安装器…”，**根本不会弹 UAC**。
+  2. **代码里没有下载器**：`install-drivers.ps1` 只会 `Start-Process` 本地安装器，不访问网络。所谓“请求管理员权限后下载失败”其实是“安装器不在包里、也没有下载逻辑”。
+  3. UI 在弹确认框前只列了缺失驱动，没有显示 `missingInstallers / error`；按钮写着“确认并请求管理员权限”，容易误以为已进入下载/UAC 流程。
+  4. 另一个独立缺口：发行版仍不带 `D:\google stadia` 运行时（703.8MB，其中日志 411.9MB；有效约 292MB；`.venv/pyvenv.cfg` 指向 `C:\software\miniconda3`）。新电脑没有这个目录时，即使补齐驱动，无线接收端/BLE 配网/有线桥接/固件工具也不可用。
+- 修复：
+  - 把本机 `D:\google stadia\drivers` 的官方安装器原样打包进仓库与发行包：`tools\drivers\installers\{ViGEmBus,VBCABLE,HidHide}`，共 **33 个文件 / 17.0MB**（含 VB-CABLE 全套依赖文件），csproj 自动复制到 `dist\tools\drivers\installers\`。
+  - `DriverController` 现在按 **运行期目录 → 随包目录（AppContext.BaseDirectory\tools\drivers\installers）→ 源码目录** 的顺序解析完整安装器集；`HelperPath` 同样优先 RepoRoot、再回退 AppContext.BaseDirectory；启动 elevated script 时新增 `-InstallersRoot`。`install-drivers.ps1` 用 `-InstallersRoot` 定位三个安装器（默认回退 RuntimeRoot\drivers）。
+  - 新增 `/api/drivers/status` 字段：`runtimeAvailable`、`installersRoot`；设置页显示“安装器已随包提供，无需联网下载”或“缺少安装器”的明确提示，并在 runtime 缺失时警告“驱动可装，但无线/有线仍需运行期资产”。安装器缺失时不再诱导 UAC，而是弹“无法自动补齐驱动”的原因说明。
+- 验证：
+  - 干净路径模拟（把 dist 解压到临时目录 + 指定不存在的 `--runtime-dir` + 独立 data-dir 启动 alt server）：`installersAvailable=true`、`helperAvailable=true`、`missingInstallers=[]`、`installersRoot=<temp>\StadiaHub-v0.5.1\tools\drivers\installers`、`runtimeAvailable=false`。→ 新电脑无需下载即可找到三个安装器；本机驱动已就绪，所以 missing 为空。
+  - `install-drivers.ps1` PowerShell AST 解析 0 错误；JS `node --check` 通过；`dotnet build` 0 warning/0 error；安装器全部进入构建输出。
+  - **未验证**：在真正缺驱动的干净电脑上点完整 UAC → 三个安装器静默安装 → HidHide 白名单 → 重启；这需要另一台机器实测（请把 `%LOCALAPPDATA%\StadiaHub\logs\drivers-install-result.json` 与 `.json.log` 发回）。运行时资产打包仍未做（见 0.5.0/边界），另一台电脑仍需自备 `D:\google stadia`；0.5.1 起界面会明确提示。
+
 ## 0.5.0 — 2026-12-18
 
 ### 概览主速率改为“实际硬件回报率”（wired_bridge 实时统计）

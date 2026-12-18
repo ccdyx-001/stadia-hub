@@ -21,6 +21,8 @@ public sealed class DriverStatusDto
     public string? LastMessage { get; set; }
     public JsonElement? LastResult { get; set; }
     public string RuntimeRoot { get; set; } = "";
+    public bool RuntimeAvailable { get; set; }
+    public string InstallersRoot { get; set; } = "";
     public string? Error { get; set; }
 }
 
@@ -62,11 +64,8 @@ public sealed class DriverController
         if (!d.Vigem) missing.Add("ViGEmBus");
         if (!d.Hidhide) missing.Add("HidHide");
         if (!d.Vbcable) missing.Add("VB-CABLE");
-        var missingInstallers = new List<string>();
-        foreach ((string name, string path) in InstallerPaths())
-        {
-            if (!File.Exists(path)) missingInstallers.Add(name);
-        }
+        (string installersRoot, List<(string Name, string Path)> installers) = ResolveInstallers();
+        var missingInstallers = installers.Where(i => !File.Exists(i.Path)).Select(i => i.Name).ToList();
         bool installing;
         JsonElement? last;
         string? message;
@@ -90,8 +89,10 @@ public sealed class DriverController
             LastMessage = message,
             LastResult = last,
             RuntimeRoot = RuntimeRoot,
+            RuntimeAvailable = Directory.Exists(RuntimeRoot),
+            InstallersRoot = installersRoot,
             Error = missing.Count > 0 && missingInstallers.Count > 0
-                ? "缺少驱动安装器，无法自动补齐：" + string.Join("、", missingInstallers)
+                ? "缺少驱动安装器，无法自动补齐：" + string.Join("、", missingInstallers) + "（请使用包含 tools/drivers/installers 的发行包，或把官方安装器放到该目录）"
                 : null,
         };
     }
@@ -109,7 +110,8 @@ public sealed class DriverController
         }
         if (!File.Exists(HelperPath))
             return new DriverOperationResult(false, 500, "未找到驱动安装助手 install-drivers.ps1");
-        List<string> missingInstallers = InstallerPaths().Where(p => !File.Exists(p.Path)).Select(p => p.Name).ToList();
+        (string installersRoot, List<(string Name, string Path)> installers) = ResolveInstallers();
+        List<string> missingInstallers = installers.Where(p => !File.Exists(p.Path)).Select(p => p.Name).ToList();
         if (missingInstallers.Count > 0)
             return new DriverOperationResult(false, 500, "缺少驱动安装器：" + string.Join("、", missingInstallers));
         if (!File.Exists(_paths.PowerShellPath))
@@ -126,7 +128,7 @@ public sealed class DriverController
         }
 
         string script = HelperPath;
-        string args = $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\" -RuntimeRoot \"{RuntimeRoot}\" -ResultPath \"{ResultPath}\"";
+        string args = $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\" -RuntimeRoot \"{RuntimeRoot}\" -ResultPath \"{ResultPath}\" -InstallersRoot \"{installersRoot}\"";
         var psi = new ProcessStartInfo
         {
             FileName = _paths.PowerShellPath,
@@ -206,13 +208,51 @@ public sealed class DriverController
         }
     }
 
-    private string HelperPath => Path.Combine(_paths.RepoRoot, "tools", "drivers", "install-drivers.ps1");
-
-    private IEnumerable<(string Name, string Path)> InstallerPaths()
+    private string HelperPath
     {
-        string root = RuntimeRoot;
-        yield return ("ViGEmBus", Path.Combine(root, "drivers", "ViGEmBus", "ViGEmBus_1.22.0_x64_x86_arm64.exe"));
-        yield return ("VB-CABLE", Path.Combine(root, "drivers", "VBCABLE", "VBCABLE_Setup_x64.exe"));
-        yield return ("HidHide", Path.Combine(root, "drivers", "HidHide", "HidHide_1.5.230_x64.exe"));
+        get
+        {
+            foreach (string root in new[] { _paths.RepoRoot, AppContext.BaseDirectory })
+            {
+                string candidate = Path.Combine(root, "tools", "drivers", "install-drivers.ps1");
+                if (File.Exists(candidate)) return candidate;
+            }
+            return Path.Combine(_paths.RepoRoot, "tools", "drivers", "install-drivers.ps1");
+        }
+    }
+
+    private static readonly (string Name, string Relative)[] InstallerSpecs =
+    {
+        ("ViGEmBus", Path.Combine("ViGEmBus", "ViGEmBus_1.22.0_x64_x86_arm64.exe")),
+        ("VB-CABLE", Path.Combine("VBCABLE", "VBCABLE_Setup_x64.exe")),
+        ("HidHide", Path.Combine("HidHide", "HidHide_1.5.230_x64.exe")),
+    };
+
+    /// <summary>
+    /// Finds one complete installer set. Prefer the local runtime copy (proven
+    /// layout on the build machine), then the installers bundled with the app
+    /// (tools\drivers\installers, so a fresh PC needs no download), then next to
+    /// the source tree. Missing installers are reported, never faked.
+    /// </summary>
+    private (string Root, List<(string Name, string Path)> Items) ResolveInstallers()
+    {
+        var roots = new List<string>();
+        void Add(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return;
+            string full = Path.GetFullPath(value);
+            if (!roots.Contains(full, StringComparer.OrdinalIgnoreCase)) roots.Add(full);
+        }
+        Add(Path.Combine(RuntimeRoot, "drivers"));
+        Add(Path.Combine(AppContext.BaseDirectory, "tools", "drivers", "installers"));
+        Add(Path.Combine(_paths.RepoRoot, "tools", "drivers", "installers"));
+
+        foreach (string root in roots)
+        {
+            var items = InstallerSpecs.Select(s => (s.Name, Path: Path.Combine(root, s.Relative))).ToList();
+            if (items.All(i => File.Exists(i.Path))) return (root, items);
+        }
+        string fallback = roots.FirstOrDefault(Directory.Exists) ?? roots[0];
+        return (fallback, InstallerSpecs.Select(s => (s.Name, Path: Path.Combine(fallback, s.Relative))).ToList());
     }
 }
