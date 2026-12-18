@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.3 — 2026-12-18
+
+### 设置页：驱动装完不再需要重启才更新；黄色提示不再竖排
+- 驱动卡片 READY/MISSING 改为优先取刚拉到的 `/api/drivers/status` 快照（刚探测的 `vigem/hidhide/vbcable`），不再被全局 `/api/status` 的旧缓存覆盖；安装轮询结束后卡片立即刷新。用 Playwright 模拟“全局 status 仍为 MISSING、drivers/status 已 READY”验证：三张卡显示 READY。
+- 黄色“未找到运行期目录”提示之前是 **flex 容器直接塞文本 + `<b>`**，中文被拆成一字一行。现用 `.driver-setup-note > span` 包住文本并 `overflow-wrap:anywhere`；实测提示块宽 845px、高 75px（横向正常换行）。截图 `docs/screenshots/settings-driver-warning-v053.png`。
+- 黄色是**运行时缺失**警告，与驱动安装无关；把运行时放到 `<程序目录>\runtime` 后会消失（驱动装完不复位它是正确的）。措辞改为明确指向 `runtime` 文件夹与 `--runtime-dir/STADIAHUB_RUNTIME_DIR`。
+
+### 固件页为什么烧录不可用（三张图的原因与修复）
+- 之前“固件库已刷新：3 个镜像”把 3 个**定义**当成 3 个可用镜像（实际 0 个文件）；卡片 0 B、`需核验哈希`，再点“校验所选镜像”会被误导成哈希失败。现在：显示 `可用数 / 总数`；缺失卡片标 `镜像文件缺失 · 需 runtime` 并加虚线警告样式；校验按钮对缺失镜像直接说“镜像文件缺失（不是哈希不匹配）”；预检 detail 写出文件名与需要 `runtime\firmware_lab`；有文件时按真实 SHA 自动显示 `校验通过`（仍可手动校验）。
+- **缺失工具/镜像的根因是运行时未就位**：`firmware_lab`（24.2MB）、`stadiatool`、`sdp`、`zadig`、Python 都在运行时；之前 GitHub 只有 ~13MB 的应用包，没有这些。0.5.3 提供独立运行时包 `StadiaHub-runtime-v0.5.3-win-x64.zip`（96.9MB）：便携 Python 3.13.13（82.9MB，含 ctypes/ssl/加密/bleak/hid/usb 等）、`firmware_lab`、`stadiacast`、`tools/stadiacast-125hz`。解压到程序目录（形成 `<程序目录>\runtime`）后：`/api/firmware/status` = 3/3 可用，`stadiatool/sdp/zadig/python` 全 true；`/api/firmware/preflight` 镜像 `pass`（SHA 匹配白名单：dual `fa6e505a…`、wired_only `666023c3…`、stock `4545a7bc…`）、工具链 `pass`，`trustedHash=true`；无设备时 `writeEligible=false`（不造假）。
+- 便携 Python 接入：`RuntimePaths.PythonExe/PythonwExe` 优先 `runtime\python\python[w].exe`，回退 `.venv\Scripts`；`WiredBridgeController`、`ProvisionController`、`RawHidMeasureService`、`WiredBatteryService`、`FirmwareWriteService`、`GetTools()` 全部改用它；驱动脚本 HidHide 白名单也加入便携 Python。`stadia_battery.py` 之前漏进 dist，现已由 csproj 拷贝。
+- **截图 2/3 的其余提示不是 bug**：
+  - “型号与序列号：未能解析…请先在普通 USB 模式运行预检”：截图里设备在 **SDP 模式**，读不到序列号。正确顺序：普通 USB 连接 → 运行预检记录序列号 → 再进入 SDP → 预检 → 写入。UI 现在在 SDP 无序列号、普通模式预检后、工具缺失时给出下一步指引；「刷机前必读」补全了 SDP 按键步骤与退出方法（拔线正常重插）。
+  - “备份与回滚：block / 永久解锁风险：warn”：这是有意的安全门禁，不会取消。没有完整 Flash 备份与实测回滚，写入前必须勾选“没有完整备份”确认；首次刷定制固件才需勾选永久解锁 + 不可逆确认，已解锁过或仅恢复原厂不要勾选。`permanent` 必须从 SDP 发起。
+  - 警告保留，但技术门禁（镜像白名单、SDP 阶段、零售版 99 前缀序列号、驱动、工具链）全过后 `writeEligible=true` 才开放「实验性写入…」。
+- **仍未验证**：真机 SDP/Flashloader 写入、FIELD_RETURN eFuse、写入后重启、回滚（我们无设备在机）；真实干净电脑的 UAC 驱动安装；运行时包下的无线/BLE/有线实际启动与长稳。请以 `%LOCALAPPDATA%\StadiaHub\logs` 的固件会话日志/`drivers-install-result.json` 回传。
+- 运行时包未含：`tools/ffmpeg`（165MB，接收端可选音频路径）、`logs`（412MB）、`drivers`（应用已随包）、旧 `.venv`（由便携 Python 取代）。完整说明见 `docs/PORTABILITY.md`。
+
 ## 0.5.2 — 2026-12-18
 
 ### 驱动还是装不上：真正原因是 PowerShell 5.1 编码（BOM 丢失）

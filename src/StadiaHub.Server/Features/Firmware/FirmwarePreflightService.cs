@@ -91,7 +91,7 @@ public sealed class FirmwarePreflightService
                 Status = trusted ? "pass" : "block",
                 Detail = trusted
                     ? $"{fw.FileName} · SHA-256 实际值与白名单一致"
-                    : fw.Available ? "SHA-256 与可信白名单不一致，禁止写入" : "镜像文件不存在",
+                    : fw.Available ? "SHA-256 与可信白名单不一致，禁止写入" : $"镜像文件不存在：{fw.FileName}（需要 runtime\\firmware_lab；请补齐运行时后重新扫描）",
             },
             new()
             {

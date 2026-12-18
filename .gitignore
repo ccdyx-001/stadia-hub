@@ -9,4 +9,5 @@ research/3d/scratch/
 research/3d/upstream/
 research/3d/references/
 dist/*.zip
+dist/runtime-pack-*/
 *.tmp

@@ -124,7 +124,7 @@ public sealed class FirmwareService
 
         string message;
         if (available == 0)
-            message = "未找到固件文件，请检查运行时目录。";
+            message = $"未找到固件文件，请检查运行时目录（{_paths.FirmwareDisplayDir}；把运行时压缩包解压到程序目录的 runtime 文件夹后重新扫描）。";
         else if (!ToolReport.FirmwareToolsDetected(tools))
             message = $"已找到 {available} 个固件文件，但刷机工具不完整；当前仅提供只读查询。";
         else

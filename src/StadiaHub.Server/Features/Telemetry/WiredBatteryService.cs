@@ -46,7 +46,7 @@ public sealed class WiredBatteryService
             if (FreshPercent is int again) return again;
             if (DateTimeOffset.Now < _nextAttemptAt) return null;
 
-            string python = Path.Combine(_paths.RuntimeDir, ".venv", "Scripts", "python.exe");
+            string python = _paths.PythonExe ?? Path.Combine(_paths.RuntimeDir, ".venv", "Scripts", "python.exe");
             string script = _paths.AssetPath("tools", "probe", "stadia_battery.py");
             if (!File.Exists(python) || !File.Exists(script))
             {

@@ -5347,6 +5347,18 @@ kbd {
   background: linear-gradient(90deg, transparent, var(--cyan), transparent);
 }
 
+.firmware-card.is-unavailable {
+  opacity: 0.74;
+  border-style: dashed;
+  border-color: rgba(255, 184, 97, 0.24);
+}
+
+.firmware-card.is-unavailable.is-selected {
+  opacity: 0.95;
+  border-color: rgba(255, 184, 97, 0.55);
+  box-shadow: none;
+}
+
 .firmware-card-glow {
   position: absolute;
   right: -40px;
@@ -6132,6 +6144,16 @@ kbd {
 .driver-setup-note .icon {
   flex: none;
   margin-top: 2px;
+}
+
+.driver-setup-note > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.driver-setup-note b {
+  overflow-wrap: anywhere;
 }
 
 .driver-setup-note.is-ok {

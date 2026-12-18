@@ -121,7 +121,7 @@ public sealed class FirmwareWriteService
                 return new(false, 400, $"序列号确认不匹配。请输入普通 USB 模式识别到的零售版序列号（{knownSerial}）。", Snapshot());
 
             string runtime = RuntimeRoot;
-            string python = Path.Combine(runtime, ".venv", "Scripts", "python.exe");
+            string python = _paths.PythonExe ?? Path.Combine(runtime, ".venv", "Scripts", "python.exe");
             string sdpScript = Path.Combine(runtime, "firmware_lab", "sdp_win", "win_sdp_overrun.py");
             string toolScript = Path.Combine(runtime, "firmware_lab", "stadiatool_win", "stadiatool.py");
             if (!File.Exists(python) || !File.Exists(sdpScript) || !File.Exists(toolScript) || !File.Exists(fw.Path))
@@ -187,7 +187,7 @@ public sealed class FirmwareWriteService
     private async Task RunAsync(FlashSessionDto session, FirmwareItem fw, bool permanent, string startStage)
     {
         string runtime = RuntimeRoot;
-        string python = Path.Combine(runtime, ".venv", "Scripts", "python.exe");
+        string python = _paths.PythonExe ?? Path.Combine(runtime, ".venv", "Scripts", "python.exe");
         string sdpDir = Path.Combine(runtime, "firmware_lab", "sdp_win");
         string toolDir = Path.Combine(runtime, "firmware_lab", "stadiatool_win");
         string sdpScript = Path.Combine(sdpDir, "win_sdp_overrun.py");

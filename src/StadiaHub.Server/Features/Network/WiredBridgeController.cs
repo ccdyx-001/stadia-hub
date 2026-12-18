@@ -135,7 +135,7 @@ public sealed class WiredBridgeController : IDisposable
 
         string runtime = _paths.RuntimeSearchDirs.FirstOrDefault(Directory.Exists) ?? _paths.RuntimeDir;
         string script = Path.Combine(runtime, "tools", "stadiacast-125hz", "wired_bridge.py");
-        string pythonw = Path.Combine(runtime, ".venv", "Scripts", "pythonw.exe");
+        string pythonw = _paths.PythonwExe ?? Path.Combine(runtime, ".venv", "Scripts", "pythonw.exe");
         if (!File.Exists(script)) return NetworkOperationResult.Fail(500, "未找到有线桥接脚本 wired_bridge.py");
         if (!File.Exists(pythonw)) return NetworkOperationResult.Fail(500, "未找到有线桥接 Python 环境");
 

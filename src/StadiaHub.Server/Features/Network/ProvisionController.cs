@@ -53,7 +53,7 @@ public sealed class ProvisionController
         if (string.IsNullOrWhiteSpace(ssid))
             return NetworkOperationResult.Fail(409, "当前没有可用的热点 SSID，请先配置热点。");
 
-        string? python = FindRuntimeFile(Path.Combine(".venv", "Scripts", "python.exe"));
+        string? python = _paths.PythonExe ?? FindRuntimeFile(Path.Combine(".venv", "Scripts", "python.exe"));
         string bridge = _paths.AssetPath("tools", "provision", "wifi_provision_bridge.py");
         if (python == null || !File.Exists(python))
             return NetworkOperationResult.Fail(500, "未找到 BLE 配网所需的 Python 环境");

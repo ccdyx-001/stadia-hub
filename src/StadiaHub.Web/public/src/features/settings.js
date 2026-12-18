@@ -105,7 +105,7 @@ const TEMPLATE = `
         <div class="about-brand">${brandMark(52)}<div><span class="eyebrow">STADIA HUB</span><strong>控制器指挥舱</strong></div></div>
         <p>把一对多、彼此冲突的脚本与驱动，收束成一个可观察、可恢复、由你掌控的本地控制面。</p>
         <div class="about-meta">
-          <div><span>VERSION</span><b class="mono" id="about-version">0.5.2</b></div>
+          <div><span>VERSION</span><b class="mono" id="about-version">0.5.3</b></div>
           <div><span>RUNTIME</span><b class="mono">.NET 7 · WinRT · WebView2</b></div>
           <div><span>GEOMETRY</span><b class="mono">SCULTA 0.4.7</b></div>
           <div><span>UI</span><b class="mono">VANILLA ES MODULES</b></div>
@@ -165,7 +165,13 @@ let driverSetup = null;
 function renderDrivers() {
   const host = document.getElementById('settings-drivers');
   if (!host) return;
-  const d = getState().status?.drivers || {};
+  // Prefer the freshly-probed /api/drivers/status snapshot: after an elevated
+  // install the global /api/status cache can still hold the pre-install
+  // MISSING values, which kept the cards yellow until the app was restarted.
+  const globalDrivers = getState().status?.drivers || {};
+  const d = driverSetup
+    ? { vigem: driverSetup.vigem, hidhide: driverSetup.hidhide, vbcable: driverSetup.vbcable }
+    : globalDrivers;
   const rows = [
     ['ViGEmBus', '虚拟 Xbox / PS4 手柄总线', d.vigem],
     ['HidHide', '隔离原始 HID，避免游戏双输入', d.hidhide],
@@ -175,15 +181,15 @@ function renderDrivers() {
   if (driverSetup) {
     const s = driverSetup;
     if (s.installersAvailable && s.helperAvailable) {
-      setup += `<div class="driver-setup-note is-ok">${icon('check', 13)} 驱动安装器已随包提供，无需联网下载；缺失项安装时会请求一次 UAC。</div>`;
+      setup += `<div class="driver-setup-note is-ok">${icon('check', 13)}<span>驱动安装器已随包提供，无需联网下载；缺失项安装时会请求一次 UAC。</span></div>`;
     } else if (s.allReady) {
-      setup += `<div class="driver-setup-note is-ok">${icon('check', 13)} 三项驱动已就绪，无需安装。</div>`;
+      setup += `<div class="driver-setup-note is-ok">${icon('check', 13)}<span>三项驱动已就绪，无需安装。</span></div>`;
     } else {
       const missingInstallers = s.missingInstallers || [];
-      setup += `<div class="driver-setup-note is-warn">${icon('alert', 13)} 无法自动补齐：${escapeHtml(missingInstallers.length ? '缺少安装器 ' + missingInstallers.join('、') : '安装助手不可用')}。当前包没有把驱动安装器打进去，也没有下载器；请使用包含 tools/drivers/installers 的发行包。</div>`;
+      setup += `<div class="driver-setup-note is-warn">${icon('alert', 13)}<span>无法自动补齐：${escapeHtml(missingInstallers.length ? '缺少安装器 ' + missingInstallers.join('、') : '安装助手不可用')}。当前包没有把驱动安装器打进去，也没有下载器；请使用包含 tools/drivers/installers 的发行包。</span></div>`;
     }
     if (s.runtimeAvailable === false) {
-      setup += `<div class="driver-setup-note is-warn">${icon('alert', 13)} 未找到运行期目录 <b>${escapeHtml(s.runtimeRoot || 'runtime')}</b>：请把运行时（stadiacast / .venv / tools）放在程序目录或同级的 <b>runtime</b> 文件夹（也可用 --runtime-dir 或 STADIAHUB_RUNTIME_DIR 指定）。驱动可以安装，但无线接收端 / BLE 配网 / 有线桥接仍需要该目录。这是当前发行版尚未内置的运行时资产。</div>`;
+      setup += `<div class="driver-setup-note is-warn">${icon('alert', 13)}<span>未找到运行期目录 <b>${escapeHtml(s.runtimeRoot || 'runtime')}</b>：请把运行时（stadiacast / Python / firmware_lab / tools）放到这个 <b>runtime</b> 文件夹（把运行时压缩包解压到这里即可），也可用 --runtime-dir 或 STADIAHUB_RUNTIME_DIR 指定。驱动可以安装，但无线接收端 / BLE 配网 / 有线桥接 / 固件工具都需要该目录。</span></div>`;
     }
   }
   host.innerHTML = rows
@@ -205,7 +211,7 @@ function renderDiagnostics(diag) {
   const toolEntries = Object.entries(diag.tools || {});
   const presentCount = toolEntries.filter(([, v]) => v === true || v?.available === true).length;
   const rows = [
-        ['APP', diag.version || getState().status.version || '0.5.2', ''],
+        ['APP', diag.version || getState().status.version || '0.5.3', ''],
     ['PRIVILEGE', diag.isElevated ? '管理员已确认' : '普通权限（按需 UAC）', diag.isElevated ? 'good' : ''],
     ['RUNTIME', diag.runtimeExists ? '运行环境已找到' : '未找到运行环境', diag.runtimeExists ? 'good' : 'warn'],
     ['XINPUT', diag.xinputFound ? 'xinput1_4 可用' : '未找到 XInput', diag.xinputFound ? 'good' : 'warn'],

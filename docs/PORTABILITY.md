@@ -38,7 +38,8 @@
 
 ## 4. 还没解决（必须知道）
 
-1. **运行时本体仍未打包**：`stadiacast` 52.5MB、`.venv` 32.5MB、`tools`（ffmpeg 165.2MB + stadiacast-125hz）、`firmware_lab` 24.3MB，合计约 292MB（不含 412MB 日志）。发行包只有 ~22MB。
-2. **`.venv\pyvenv.cfg` 的 `home = C:\software\miniconda3`** 且 venv 启动器依赖 base Python。把 `D:\google stadia` 复制到新电脑的 `<app>\runtime` 后，`stadiacast`/wired_bridge 的脚本路径已相对化，但 Python 相关功能（BLE 配网、Raw HID、电池、有线桥）在缺少该 base Python 的机器上仍可能失败。需要做便携 Python / 安装器，这是下一步。
-3. 老运行期脚本（`launcher_125hz.py`、`status_helper.py`、旧 `scripts/*.ps1`）仍有写死的 D: 路径；Hub 当前不调用它们，未改。
-4. 真正缺驱动的电脑上完整 UAC → 三个静默安装器 → HidHide 白名单 → 重启流程仍需实测；0.5.2 已修掉导致脚本完全不执行的 BOM 问题，并提供每步退出码日志。
+1. **0.5.3 起有独立运行时包**（GitHub Release 附件 `StadiaHub-runtime-v0.5.3-win-x64.zip`，96.9MB，顶层 `runtime/`）：便携 Python 3.13.13（82.9MB，含 site-packages）、`firmware_lab`（24.2MB）、`stadiacast`（52.5MB）、`tools/stadiacast-125hz`（0.2MB）。解压到 `<app>\` 即成为 `<app>\runtime`；应用优先用它，`.venv` 只是旧布局回退。
+2. **运行时包未含**：`tools/ffmpeg`（165MB，接收端可选音频路径）、`logs`（412MB）、`drivers`（应用已随包）、旧 `.venv`；也没有研究归档。需要音频/完整旧脚本时再补。
+3. 老运行期脚本（`launcher_125hz.py`、`status_helper.py`、旧 `scripts/*.ps1`）仍有写死 D: 路径；Hub 当前不调用它们，未改。`install-drivers.ps1` 的 HidHide 白名单同时支持 `runtime\python` 与 `.venv`。
+4. 真正缺驱动的电脑上完整 UAC → 三个静默安装器 → HidHide 白名单 → 重启流程仍需实测；0.5.2 已修掉 BOM 导致的脚本完全不执行，0.5.3 保留每步退出码日志。
+5. **固件写入仍未真机端到端验收**：没有完整 Flash 备份与回滚演练；需按固件页顺序：普通 USB 预检记录序列号 → SDP → 预检 → 显式确认 → 写入。运行时到位后镜像/工具链/哈希都是 pass，但真实写入/重启/回滚需自担风险并回传日志。

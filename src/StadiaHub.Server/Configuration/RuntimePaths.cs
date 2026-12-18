@@ -42,6 +42,9 @@ public sealed class RuntimePaths
     public string? StadiaCastExe { get; }
     public string? StadiaCastVersion { get; }
     public bool XInputFound { get; }
+    /// <summary>Portable bundled Python first (runtime\python), then legacy .venv.</summary>
+    public string? PythonExe => FindPython("python.exe");
+    public string? PythonwExe => FindPython("pythonw.exe");
 
     private RuntimePaths(string repoRoot, string webRoot, string dataDir, string runtimeDir,
         string runtimeFallbackDir, IReadOnlyList<string> runtimeSearchDirs, IReadOnlyList<string> firmwareRoots,
@@ -129,9 +132,22 @@ public sealed class RuntimePaths
             Stadiatool: FindInRuntime(Path.Combine("firmware_lab", "stadiatool_win", "stadiatool.py")) != null,
             Sdp: FindInRuntime(Path.Combine("firmware_lab", "sdp_win", "win_sdp_overrun.py")) != null,
             Zadig: FindInRuntime(Path.Combine("firmware_lab", "tools", "zadig-2.9.exe")) != null,
-            Python: FindInRuntime(Path.Combine(".venv", "Scripts", "python.exe")) != null,
+            Python: PythonExe != null,
             Powershell: File.Exists(PowerShellPath),
             HotspotHelper: File.Exists(HotspotHelperPath));
+    }
+
+    private string? FindPython(string exe)
+    {
+        foreach (string root in RuntimeSearchDirs)
+        {
+            if (!Directory.Exists(root)) continue;
+            string portable = Path.Combine(root, "python", exe);
+            if (File.Exists(portable)) return portable;
+            string legacy = Path.Combine(root, ".venv", "Scripts", exe);
+            if (File.Exists(legacy)) return legacy;
+        }
+        return null;
     }
 
     private string? FindInRuntime(string relativePath)

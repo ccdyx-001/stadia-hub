@@ -61,7 +61,7 @@ const TEMPLATE = `
 
   <section class="panel firmware-library-panel">
     <div class="section-head">
-      <div><div class="panel-kicker"><span>FIRMWARE LIBRARY</span></div><h3>本机固件库</h3><p class="section-sub">全部镜像已经过本地 SHA-256 校验；选择一个目标后进入向导。</p></div>
+      <div><div class="panel-kicker"><span>FIRMWARE LIBRARY</span></div><h3>本机固件库</h3><p class="section-sub">可用镜像会核对本地 SHA-256；标记“镜像文件缺失”的需把运行时（firmware_lab）放到程序目录的 runtime 后重新扫描。</p></div>
       <button class="btn btn-ghost btn-sm" data-fw-action="refresh">${icon('refresh', 14)} 重新扫描</button>
     </div>
     <div class="firmware-cards" id="fw-library-cards"></div>
@@ -146,7 +146,8 @@ function renderLibrary() {
     .map((f) => {
       const selected = f.id === selectedId;
       const trusted = isHashTrusted(f);
-      return `<button class="firmware-card ${selected ? 'is-selected' : ''} ${f.recommended ? 'is-recommended' : ''}" data-firmware-select="${escapeHtml(f.id)}" type="button">
+      const available = f.available !== false && Number(f.size) > 0 && Boolean(f.sha256);
+      return `<button class="firmware-card ${selected ? 'is-selected' : ''} ${f.recommended ? 'is-recommended' : ''} ${available ? '' : 'is-unavailable'}" data-firmware-select="${escapeHtml(f.id)}" type="button">
         <span class="firmware-card-glow"></span>
         <div class="firmware-card-head">
           <span class="firmware-radio"><i></i></span>
@@ -160,8 +161,8 @@ function renderLibrary() {
           <span>${formatBytes(f.size)}</span>
         </div>
         <div class="firmware-card-foot">
-          <span class="hash-state ${trusted ? 'is-ok' : 'is-warn'}">${trusted ? '✓ SHA-256 匹配归档' : '需核验哈希'}</span>
-          <span class="mono">${String(f.sha256 || '').slice(0, 10)}…</span>
+          <span class="hash-state ${trusted ? 'is-ok' : 'is-warn'}">${available ? (trusted ? '✓ SHA-256 匹配归档' : '需核验哈希') : '镜像文件缺失'}</span>
+          <span class="mono">${available ? String(f.sha256 || '').slice(0, 10) + '…' : '需 runtime'}</span>
         </div>
       </button>`;
     })
@@ -170,7 +171,7 @@ function renderLibrary() {
   const target = targetFirmware();
   if (targetEl) targetEl.textContent = target ? (target.id === 'dual' ? 'DUAL / 316382' : target.id === 'wired_only' ? 'WIRED-ONLY' : 'STOCK 316382') : '—';
   const verifyEl = document.getElementById('fw-verify-state');
-  if (verifyEl) verifyEl.textContent = verifyState || '未校验';
+  if (verifyEl) verifyEl.textContent = verifyState || (target ? (!target.available ? '镜像缺失' : (isHashTrusted(target) ? '校验通过' : '待校验')) : '—');
 }
 
 function renderDevice() {
@@ -200,7 +201,7 @@ function renderDevice() {
     if (status.demo) {
       line.textContent = '当前为演示信号，并非实体设备；固件操作保持锁定。';
     } else if (stage === 'sdp') {
-      line.textContent = '已通过 USB 检测到 SDP 模式。预检通过前不会执行任何写入。';
+      line.textContent = '已通过 USB 检测到 SDP 模式。若还没记录序列号：先拔线正常重插回普通 USB，运行预检记录序列号，再进入 SDP。预检通过前不会执行任何写入。';
     } else if (stage === 'flashloader') {
       line.textContent = '已通过 USB 检测到 Flashloader 模式。请保持稳定供电与数据线连接。';
     } else if (present || connected) {
@@ -288,6 +289,15 @@ function openWizardHelp(ctx) {
         <li><b>供电与数据线：</b>使用能传数据的 USB-C 线并保持电脑供电稳定，刷写期间不能拔出或让电脑休眠。</li>
         <li><b>手动步骤不能跳过：</b>进入 SDP 的按键组合、Zadig/WinUSB 绑定与 UAC 提示需要你本人确认。</li>
       </ul>
+      <p><b>正确顺序（重要）：</b></p>
+      <ol>
+        <li>先在<b>普通 USB 模式</b>（18D1:9400）连接，点「运行开箱预检」记录零售版序列号。</li>
+        <li>拔掉 USB 线、等手柄断电；<b>按住「…（Options）」不放，插上 USB</b>。</li>
+        <li>松开「…」，再同时按住 <b>「… + Assistant + A + Y」约 1 秒</b>，直到出现 SDP 模式（1FC9:0135）。</li>
+        <li>若 SDP 没有 WinUSB 驱动：用随包 Zadig → Options → List All Devices → 选择 <b>SE/FR Blank RT Family (1FC9:0135)</b> → 目标驱动 WinUSB → Replace/Install Driver。</li>
+        <li>点击「运行开箱预检」；镜像、工具链、序列号通过后，「实验性写入…」才会可用。</li>
+        <li>要从 SDP 回到普通模式：拔掉 USB，等 2 秒后直接重新插上（不要按 Options 组合）；不行则长按电源键关机再插。</li>
+      </ol>
       <p class="modal-callout">“运行开箱预检 / 开始开箱向导”仍只执行只读预检。只有设备已进入 SDP / Flashloader、预检通过并显式确认风险后，「实验性写入…」才会执行；完整回滚验收尚未完成，请自行评估风险。</p>`,
     actions: `<button class="btn btn-primary" data-modal-close>我已了解</button>`,
   });
@@ -338,6 +348,20 @@ async function runPreflight(ctx, { announce = true } = {}) {
       pushConsole('可点击「实验性写入…」；写入仍需确认无完整备份风险与 eFuse 不可逆事项，且真机全量回滚验收尚未完成。', 'warn');
     } else if (Array.isArray(result.writeBlockReasons) && result.writeBlockReasons.length) {
       pushConsole('写入不可用：' + result.writeBlockReasons.join('；'), 'warn');
+      if (!result.trustedHash) {
+        pushConsole('镜像缺失或哈希不匹配：先确认 runtime\\firmware_lab 的 out 与 stadiatool_win\\data 已就位，再点“重新扫描”。', 'warn');
+      }
+      if (result.device?.stage === 'normal') {
+        pushConsole('下一步：序列号已在普通 USB 模式记录。拔线 → 按住「…（Options）」插上 → 松开后同时按住「… + Assistant + A + Y」约 1 秒进入 SDP，再运行预检。', 'info');
+      } else if (result.device?.stage === 'sdp' || result.device?.stage === 'flashloader') {
+        if (!result.knownSerial) {
+          pushConsole('当前在 ' + String(result.device.stage).toUpperCase() + ' 模式，读不到零售序列号：先拔掉 USB 重新正常插回普通 USB（不要按 Options），运行一次预检记录序列号，再重新进入 SDP。', 'warn');
+        }
+        const missingTools = byId.tools?.status !== 'pass';
+        if (missingTools) {
+          pushConsole('刷机工具链未就绪：把运行时压缩包解压到程序目录\\runtime（需要 firmware_lab 与 Python），然后重新扫描 / 预检。', 'warn');
+        }
+      }
     }
     if (announce) {
       toast(result.writeEligible ? '预检通过：可进入实验性写入' : '只读预检完成', {
@@ -570,9 +594,17 @@ export function mountFirmware(root, ctx) {
       const list = Array.isArray(result) ? result : result?.items || [];
       setFirmware(list);
       if (!list.some((f) => f.id === selectedId)) selectedId = list[0]?.id || 'dual';
+      const available = list.filter((f) => f.available !== false && Number(f.size) > 0 && f.sha256).length;
+      const target = targetFirmware();
+      verifyState = target
+        ? (!target.available || !Number(target.size) || !target.sha256 ? '镜像缺失' : (isHashTrusted(target) ? '校验通过' : '哈希不匹配'))
+        : '';
       renderLibrary();
-      pushConsole(`固件库已刷新：${list.length} 个镜像`, list.length ? 'ok' : 'warn');
-      setLed('idle', 'READY');
+      pushConsole(`固件库已刷新：${available} / ${list.length} 个镜像可用`, available ? 'ok' : 'warn');
+      if (!available) {
+        pushConsole('镜像文件缺失：请把运行时压缩包解压到程序目录的 runtime 文件夹（需要 firmware_lab / out、stadiatool_win / data、sdp_win、tools、Python），然后点“重新扫描”。', 'warn');
+      }
+      setLed('idle', available ? 'READY' : 'BLOCKED');
     } catch (error) {
       pushConsole(`固件库读取失败：${error?.message || error}`, 'error');
       setLed('idle', 'ERROR');
@@ -587,7 +619,8 @@ export function mountFirmware(root, ctx) {
     }
     if (!currentFirmwareList().some((f) => f.id === id)) return;
     selectedId = id;
-    verifyState = '';
+    const picked = targetFirmware();
+    verifyState = picked ? (!picked.available || !Number(picked.size) || !picked.sha256 ? '镜像缺失' : (isHashTrusted(picked) ? '校验通过' : '哈希不匹配')) : '';
     lastPreflight = null;
     renderLibrary();
     renderWizard();
@@ -599,6 +632,13 @@ export function mountFirmware(root, ctx) {
   function verifySelected() {
     const target = targetFirmware();
     if (!target) return;
+    if (!target.available || !Number(target.size) || !target.sha256) {
+      verifyState = '镜像缺失';
+      renderLibrary();
+      pushConsole(`无法校验：镜像文件不存在 · ${target.fileName || target.id}（请补齐 runtime\\firmware_lab 后重新扫描）`, 'error');
+      toast('镜像文件缺失', { tone: 'error', detail: '不是哈希不匹配：当前运行时没有找到这个固件文件。' });
+      return;
+    }
     const trusted = isHashTrusted(target);
     verifyState = trusted ? '校验通过' : '哈希不匹配';
     renderLibrary();

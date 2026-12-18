@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>StadiaHub</AssemblyName>
     <RootNamespace>StadiaHub.App</RootNamespace>
-    <Version>0.5.2</Version>
+    <Version>0.5.3</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
@@ -28,5 +28,6 @@
     <Content Include="..\..\tools\drivers\install-drivers.ps1" Link="tools\drivers\install-drivers.ps1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\tools\drivers\installers\**\*" Link="tools\drivers\installers\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\tools\probe\raw_hid_probe.py" Link="tools\probe\raw_hid_probe.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\tools\probe\stadia_battery.py" Link="tools\probe\stadia_battery.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

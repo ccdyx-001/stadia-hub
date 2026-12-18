@@ -115,6 +115,12 @@ function Set-HidHideConfig {
         $candidate = Join-Path $venv $name
         if (Test-Path -LiteralPath $candidate) { $apps.Add($candidate) }
     }
+    # Portable runtime: runtime\python\python[w].exe (preferred by Hub when present).
+    $portable = Join-Path $RuntimeRoot 'python'
+    foreach ($name in @('pythonw.exe', 'python.exe')) {
+        $candidate = Join-Path $portable $name
+        if (Test-Path -LiteralPath $candidate) { $apps.Add($candidate) }
+    }
     # Conda venvs are redirector shims; the real child opens HID from the base interpreter.
     $pyvenv = Join-Path $RuntimeRoot '.venv\pyvenv.cfg'
     if (Test-Path -LiteralPath $pyvenv) {

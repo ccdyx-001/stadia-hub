@@ -375,6 +375,22 @@
   - 源码/运行期脚本剩余 D: 检索：`RuntimePaths` 仅保留最后兼容项；`install-drivers.ps1` 无 C:\ 写死；旧运行期 `launcher_125hz.py`/`status_helper.py`（Hub 不调用）与开发测试脚本仍有示例路径，记录在 PORTABILITY §4。
 - **仍未解决**：运行时本体未随包（292MB 有效；.venv 的 `home=C:\software\miniconda3`，缺 base Python 的机器上 Python 相关功能仍不可用）；真实干净电脑上的完整 UAC 安装仍需用户复测（0.5.2 修掉了脚本不执行的编码根因，请回传 `drivers-install-result.json(.log)`）。
 
+### 1.33 0.5.3：驱动 UI 刷新/提示排版、固件页缺失根因、便携 Python 运行时包（13:30–14:10）
+
+- **驱动 UI 反馈**（用户截图）：装完驱动仍 MISSING，重启才变；黄色运行期提示竖排成单字列。
+  - 根因：`renderDrivers` 的卡片读全局 `getState().status.drivers`（旧缓存），而驱动轮询拿到的是 `/api/drivers/status` 新值；警告文本直接放在 flex 容器里（文本节点 + `<b>` 各自成 flex item）→ 窄列。
+  - 修复：`driverSetup` 存在时卡片布尔值直接用它；note 文本包 `<span>` + `overflow-wrap:anywhere`。Playwright mock（全局 status drivers=false 而 drivers/status 三项 true）→ 卡片 READY；警告块 845×75px 正常横排。截图 `settings-driver-warning-v053.png`。黄色是 runtime 缺失，不是驱动未装；运行时到位后自动消失。
+- **固件页截图**：
+  - 3 卡片 0 B / `需核验` / “固件库已刷新：3 个镜像” 是 **3 个定义、0 个文件**；根因是那台电脑没有 runtime（firmware_lab + 工具 + Python）。UI 改为显示 `可用/总数`、缺失卡片标 `镜像文件缺失`、校验不再误报“哈希不匹配”；有文件时自动 `校验通过`。
+  - 设备在 SDP 模式 → 读不到序列号 → 必须先在普通 USB 模式预检记录 99 前缀序列号再进入 SDP；UI 补下一步提示、SDP 按键顺序与退出方法（拔线正常重插）。`LastNormalSerial` 仅进程内存；不要中途重启。
+  - 备份/eFuse 两项是保留的安全门禁（需要显式勾选），不是故障。
+- **便携 Python + 运行时包**：
+  - 从 `C:\software\miniconda3` 复制 CPython 3.13.13 运行文件/标准库 + 把 `.venv\Lib\site-packages` 合并进 `runtime\python\Lib\site-packages`，DLL 依赖放 python 根目录；`RuntimePaths.PythonExe/PythonwExe` 优先 `runtime\python`，回退 `.venv\Scripts`；更新 WiredBridge/Provision/RawHid/WiredBattery/FirmwareWrite/GetTools，驱动 HidHide 白名单加入便携 Python；补 `stadia_battery.py` 进 csproj。
+  - 运行时包：`StadiaHub-runtime-v0.5.3-win-x64.zip` = **101,645,448 字节（96.9MB）**，顶层 `runtime/`：python 82.9MB、firmware_lab 24.2MB、stadiacast 52.5MB、tools/stadiacast-125hz 0.2MB（未压缩 159.8MB）。不含 ffmpeg/logs/drivers/.venv。
+  - 验证：真实 `Expand-Archive` 到临时 app（非 junction）→ 无 `--runtime-dir` 启动：`runtimeRoot=<app>\runtime`；`/api/firmware/status` = 3/3、tools 全 true（stadiatool/sdp/zadig/python）；`/api/firmware/preflight(dual)`：`trustedHash=true`、镜像 pass、工具链 pass、驱动 pass，无设备 → `writeEligible=false`；三镜像 SHA 与白名单一致；便携 Python import ssl/ctypes/cryptography/hid/usb/bleak/libusb_package 成功；`win_sdp_overrun.py --help`、`raw_hid_probe.py --help` OK；`wired_bridge.py` py_compile 并通过 runtime\python\pythonw 实际启动（测试后清理孤儿进程）。
+  - 固件页 UI（runtime 就位、无设备）：三卡 3.97MB + SHA 匹配归档、`校验通过`，预检镜像/工具链 pass、设备 warn、备份 block、writeEligible=false、0 console error；截图 `firmware-v053-runtime-check.png`。
+- **未验证**：真机 SDP→Flashloader→写入→重启全流程、eFuse、回滚；干净电脑 UAC 驱动安装；运行时包下的无线/BLE/有线实际启动。均如实写入发布说明。
+
 ## 2. 仍未验证 / 未交付
 
 > 核心“无线模式 + 代理同时可用”已在 §1.19（00:56:50–00:57:43）与 §1.23（01:14:08 起）两次真机通过，用户确认“现在又可以了”。下表只列仍未验收/未交付的边界，不否定已完成项。

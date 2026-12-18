@@ -2,7 +2,7 @@
 
 **把 Google Stadia Controller 的固件、热点、配网、输入验证与 3D 遥测，收束成一个精美、可靠、由你掌控的本地桌面应用。**
 
-> 版本：`0.5.2` · Windows 11 x64 · 本地优先 / 无云端账号
+> 版本：`0.5.3` · Windows 11 x64 · 本地优先 / 无云端账号
 >
 > 当前里程碑：**代理共存 + 无线真机连通（DTLS/输入/虚拟手柄，代理保持在线）+ USB 有线桥接 + 实时 3D 主控台 + 原生输入实验室 + 固件工坊（只读预检 + 受控实验性写入）+ 驱动管理**已经落地；实体 Stadia 的 USB 与无线通道均已在本机进入 3D/遥测（无线证据见 [验证记录 §1.19/§1.23/§1.25](docs/VERIFICATION.md) 与 [无线在线截图](docs/screenshots/wireless-connected-v030.png)）。**0.3.1 起「启动无线链路」自动执行一次 UAC ICS 重置，根治“重启链路后只剩 Wi-Fi 已关联”**（端到端已验收）；复盘见 [RETROSPECTIVE.md](docs/RETROSPECTIVE.md)。Guide/Capture/Assistant 真机 raw 命中、固件真机写入/回滚仍待专项验收。
 
@@ -19,6 +19,8 @@
 > **0.5.1 驱动安装修复**：v0.5.0 的 GitHub 包**没带驱动安装器**、也没有下载器，新电脑点“检查并补齐驱动”必然失败。0.5.1 已把官方 ViGEmBus / VB-CABLE / HidHide 安装器（17MB）随包放入 `tools\drivers\installers`；设置页会显示安装器/运行时状态。**运行时 `D:\google stadia` 仍未打包**（703.8MB，Python venv 指向本机 miniconda），另一台电脑需要它；界面会明确提示。见 [验证记录 §1.31](docs/VERIFICATION.md)。
 
 > **0.5.2 修掉“还是装不上”的根因 + 相对路径审计**：0.5.1 编辑 `install-drivers.ps1` 时丢失 UTF-8 BOM，Windows PowerShell 5.1 按 GBK 解码导致脚本解析失败（UAC 闪一下、没有结果 JSON、UI 空等）。已恢复 BOM，并用 Windows PowerShell 5.1 直接执行验证通过；另给所有 tools `.ps1` 补 BOM、加 `Unblock-File`、`WorkingDirectory`、HidHideCLI 环境变量查找。运行时发现改为优先 `<程序目录>\runtime` / 同级 `runtime`（旧 D: 仅最后兼容）；`wired_bridge.py`、`wifi_provision_bridge.py`、助手脚本路径全部相对化。见 [验证记录 §1.32](docs/VERIFICATION.md) 与 [PORTABILITY.md](docs/PORTABILITY.md)。
+
+> **0.5.3 运行时包 + 固件/驱动 UI 修复**：新增 `StadiaHub-runtime-v0.5.3-win-x64.zip`（96.9MB，顶层 `runtime/`：便携 Python 3.13.13 + `firmware_lab` 三张镜像与 stadiatool/sdp/zadig + `stadiacast` + 有线桥）——解压到程序目录即可补齐固件/接收端/配网/有线依赖，`/api/firmware/status` 3/3 可用、预检镜像与工具链 pass。驱动装完卡片立即刷新（不再被旧缓存挡）、黄色运行期提示正常横排。固件页区分“镜像文件缺失”与“哈希不匹配”，补 SDP/普通 USB 顺序指引；备份与 eFuse 仍是有意保留的确认门禁。**真机写入/回滚仍未验收**。见 [验证记录 §1.33](docs/VERIFICATION.md) 与 [v0.5.3 发布说明](docs/releases/v0.5.3.md)。
 
 ![Stadia Hub 主控台（真实 USB 手柄在线）](docs/screenshots/overview-v022.png)
 
@@ -39,8 +41,8 @@
 | **有线 HID 电量** | ✅ 真机实测 | XInput 不提供百分比时，用 libusb 读取手柄 HID 电量控制报告（归档同款），概览 POWER CELL 显示真实百分比与 CHARGING；实测充电中 61%，首次约 690ms、缓存后 5–9ms |
 | **实时 3D 手柄** | ✅ | Sculta 构建的真手柄 GLB，18 个可寻址节点、实时高亮按键、摇杆倾斜、扳机行程；可旋转/缩放/重置 |
 | **输入实验室** | ✅ 界面 + 遥测 + 真机部分验收 | 17 键逐键验收、摇杆轨迹/范围、扳机 0–255 全覆盖、采样周期/到达周期/遥测年龄、报告导出。真机已覆盖 14/17 键、双扳机 255、摇杆 ±1；**独占 Raw HID 实测**约 976–981Hz、中位 0.999ms、P95 ~1.14ms；新增 **Raw 17 键补测**（Guide / Capture / Assistant 三个 XInput 不可见键，真机按键命中待操作验证） |
-| **固件库 + 开箱向导** | ✅ 只读预检 + 实验性写入门禁；⏳ 真机端到端写入/回滚未验证 | 真实 SHA-256、原生 PnP 阶段/序列号（真机 `99180YCAC5PS7C`）、驱动/工具链检查。设备物理进入 SDP/Flashloader 且预检通过后，「实验性写入…」才可用：输入序列号、勾选无备份与 eFuse 风险；写入中阻止退出。未完成真机写入/回滚验收，界面明确标注实验性 |
-| **驱动环境** | ✅ 状态探测 + 就绪零改动；✅ 驱动安装器已随包；✅ 0.5.2 修复 PowerShell 5.1 BOM 解析（本机 5.1 执行验证）；⏳ 干净电脑完整 UAC 安装仍待实测 | 设置页显示 ViGEmBus / HidHide / VB-CABLE；三项就绪时不改系统；缺失时用随包官方安装器经 UAC 运行并配置 HidHide 白名单（不再需要联网下载）；运行期目录缺失会单独警告 |
+| **固件库 + 开箱向导** | ✅ 只读预检 + 实验性写入门禁；✅ 0.5.3 运行时包下 3/3 镜像与工具链 preflight pass；⏳ 真机端到端写入/回滚未验证 | 真实 SHA-256（三镜像白名单匹配）、原生 PnP 阶段/序列号（真机 `99180YCAC5PS7C`）、驱动/工具链检查。设备物理进入 SDP/Flashloader 且预检通过后，「实验性写入…」才可用：输入序列号、勾选无备份与 eFuse 风险；写入中阻止退出。未完成真机写入/回滚验收，界面明确标注实验性 |
+| **驱动环境** | ✅ 状态探测 + 就绪零改动；✅ 驱动安装器已随包；✅ 0.5.2 修复 PowerShell 5.1 BOM 解析；✅ 0.5.3 安装后即时刷新/提示排版修复；⏳ 干净电脑完整 UAC 安装仍待实测 | 设置页显示 ViGEmBus / HidHide / VB-CABLE；三项就绪时不改系统；缺失时用随包官方安装器经 UAC 运行并配置 HidHide 白名单（不再需要联网下载）；运行期目录缺失会单独警告 |
 | **主控台/连接中心/设置** | ✅ | 代理状态、链路就绪度、热点/接收端、演示信号、诊断快照、偏好保存 |
 | **PS4 模式 / 音频 / 热键 / 多手柄** | ⏳ | 未在本轮做硬件验收；不在 0.3.1 的“已通过”声明中 |
 
@@ -51,7 +53,7 @@
 ### 推荐方式：直接运行打包好的单应用
 
 ```powershell
-Start-Process 'D:\Desktop\examples\手柄\stadia-hub\dist\StadiaHub-v0.5.2\StadiaHub.exe'
+Start-Process 'D:\Desktop\examples\手柄\stadia-hub\dist\StadiaHub-v0.5.3\StadiaHub.exe'
 ```
 
 也可以双击同目录下的 `StadiaHub.exe`。它会：
@@ -61,6 +63,13 @@ Start-Process 'D:\Desktop\examples\手柄\stadia-hub\dist\StadiaHub-v0.5.2\Stadi
 3. 关闭窗口时先停止由 Hub 启动的接收端/热点，再恢复被共存保护暂停的 TUN，最后退出。
 
 > **不要**在 Hub 处于无线模式时手动再开 Clash 的 TUN；请使用「连接中心 → 启动无线链路 / 停止」。如果之前手动开过 TUN，Hub 检测到后会先暂停 TUN 再开热点。
+
+### 换一台电脑：应用包 + 运行时包
+
+1. 解压应用 `StadiaHub-v0.5.3-win-x64.zip`（含程序、驱动安装器、Web/3D 资源）到任意文件夹。
+2. 解压运行时 `StadiaHub-runtime-v0.5.3-win-x64.zip`（96.9MB；GitHub Release 附件）到**同一文件夹**，得到 `<程序目录>\runtime\`（含 `python\`、`firmware_lab\`、`stadiacast\`、`tools\stadiacast-125hz\`）。
+3. 启动 `StadiaHub.exe`。Hub 自动用 `<程序目录>\runtime`；设置页应显示运行时已找到、驱动 READY；固件页「重新扫描」后应 3/3 镜像可用。
+4. 运行时包不含 `tools/ffmpeg`（165MB，接收端可选音频）、`logs`、旧 `.venv`、`drivers`（应用已带）。
 
 ### 开发运行
 
@@ -76,7 +85,7 @@ dotnet build src\StadiaHub.App\StadiaHub.App.csproj -c Release
 .\src\StadiaHub.Server\bin\Release\net7.0\StadiaHub.Server.exe --port 5188 --demo
 ```
 
-需要：Windows 11 x64、已安装 .NET 7 Desktop + ASP.NET Core Runtime（本机已具备）、WebView2 Evergreen Runtime（本机 159.x）。`dist` 为框架依赖发布；运行时不再写死路径：优先 `<程序目录>\runtime` / 同级 `runtime`，也支持 `--runtime-dir`、`STADIAHUB_RUNTIME_DIR`，旧 `D:\google stadia` 仅最后兼容。**运行时本体仍未随包**（详见 [未完成边界](docs/ROADMAP.md) 与 [PORTABILITY.md](docs/PORTABILITY.md)）。**驱动安装器（17MB）已随包提供**；**实时 Raw HID 主速率依赖 wired_bridge.py 的 hid-stats 补丁**（`tools/runtime-patches/wired_bridge_hid_stats.patch`；备份 `.bak-pre-hidstats-20261218`）。
+需要：Windows 11 x64、已安装 .NET 7 Desktop + ASP.NET Core Runtime（本机已具备）、WebView2 Evergreen Runtime（本机 159.x）。`dist` 为框架依赖发布；运行时优先 `<程序目录>\runtime` / 同级 `runtime`，也支持 `--runtime-dir`、`STADIAHUB_RUNTIME_DIR`，旧 `D:\google stadia` 仅最后兼容。**0.5.3 提供独立运行时包**（便携 Python + firmware_lab + stadiacast；不含 ffmpeg），详见 [PORTABILITY.md](docs/PORTABILITY.md)。**驱动安装器（17MB）已随包提供**；**实时 Raw HID 主速率依赖 wired_bridge.py 的 hid-stats 补丁**（`tools/runtime-patches/wired_bridge_hid_stats.patch`；备份 `.bak-pre-hidstats-20261218`）。
 
 ---
 
@@ -158,7 +167,7 @@ stadia-hub/
 │  ├─ proxy/REPORT.md         # TUN × 热点根因、实验、候选修复
 │  └─ 3d/                     # sculta 源脚本、GLB、渲染、来源/许可、复现脚本
 ├─ docs/                      # 架构、验证、路线、API、截图
-├─ dist/StadiaHub-v0.5.2/    # 可直接运行的发布目录（v0.5.1 等旧版同时保留作对照）
+├─ dist/StadiaHub-v0.5.3/    # 可直接运行的发布目录（v0.5.2 等旧版同时保留作对照）
 └─ README.md
 ```
 
@@ -168,11 +177,11 @@ stadia-hub/
 
 ## 6. 重要边界（不藏）
 
-- **这是 0.5.2 里程碑，不是“所有功能均已认证”的最终版。** USB 与无线实体手柄均已接入并实时进入 XInput/3D/遥测，代理共存实测通过；Guide/Capture/Assistant 真机 raw 命中（17/17）、固件真机写入/回滚、PS4、音频、震动、热键、多手柄等仍需专项验收。USB 有线主速率已接 wired_bridge 实时 Raw HID 统计并经真机验证（bridge 实收 820–900Hz；独占直读 979.5Hz；Hub 采样上限 250Hz）；无线连续 Raw HID 统计未做；实时 bridge 实收若要接近 980Hz 仍需优化 bridge 循环。**驱动安装器已随包，0.5.2 修掉 PowerShell 5.1 BOM 根因；真正缺驱动的干净电脑完整 UAC 流程仍待实测；运行期未打包，是换机阻塞项。**
+- **这是 0.5.3 里程碑，不是“所有功能均已认证”的最终版。** USB 与无线实体手柄均已接入并实时进入 XInput/3D/遥测，代理共存实测通过；Guide/Capture/Assistant 真机 raw 命中（17/17）、固件真机写入/回滚、PS4、音频、震动、热键、多手柄等仍需专项验收。USB 有线主速率已接 wired_bridge 实时 Raw HID 统计并经真机验证（bridge 实收 820–900Hz；独占直读 979.5Hz；Hub 采样上限 250Hz）；无线连续 Raw HID 统计未做；实时 bridge 实收若要接近 980Hz 仍需优化 bridge 循环。**驱动安装器已随包；真实缺驱动电脑的完整 UAC 流程仍待实测；0.5.3 运行时包补齐固件/接收端/Python 依赖，但真机固件写入与回滚仍未验收。**
 - **Raw 17 键补测**的位映射/离线合成测试/合并逻辑已通过；真机上 Guide、Capture、Assistant 的 raw 命中需要你在 15 秒 Raw 窗口内按下才能完成 17/17 验收（XInput 永远看不到这 3 个键）。
 - **固件写入是实验性、强门禁、尚未真机端到端验收的能力。** 镜像 SHA、PnP 阶段、零售序列号、驱动/工具链与无备份/eFuse 确认缺一不可；仅当设备已物理进入 SDP/Flashloader 才可用，写入期间拒绝关闭 Hub。**没有完整 Flash 备份与完成过的回滚演练**；普通模式、未确认或无效序列号都会被后端拒绝。风险与归档恢复步骤见 docs/ROADMAP 与代码注释。
-- **`dist` 目前仍依赖运行期目录（stadiacast / Python venv / 固件工具）**（有效约 292MB；venv 的 `home` 指向 `C:\software\miniconda3`，缺 base Python 的机器上 Python 相关功能仍不可用）。0.5.2 起把运行时放到 `<程序目录>\runtime` 或同级 `runtime` 即可自动找到（旧 `D:\google stadia` 仅最后兼容），但**运行时本体未随包**；把运行时与便携 Python 打进可迁移发行版是下一阶段工作。
-- **驱动安装**：就绪路径已实测（本机三项 READY，零改动）；**0.5.1 的“仍装不上”已定位为脚本 BOM 丢失导致 PowerShell 5.1 解析失败，0.5.2 已修复并在本机 5.1 直接执行验证**；真正缺驱动的电脑上 `UAC→静默安装→白名单→重启` 仍需你实测；结果 JSON 与日志在 `%LOCALAPPDATA%\StadiaHub\logs\drivers-install-result.json(.log)`。若另一台电脑没有运行时目录，驱动装好后无线/有线/BLE 仍不可用，界面会明确提示并给出相对路径放置方法。
+- **0.5.3 有独立运行时包**（`StadiaHub-runtime-v0.5.3-win-x64.zip`，96.9MB）：便携 Python 3.13.13、`firmware_lab`（三镜像 + stadiatool + sdp + zadig）、`stadiacast`、`tools/stadiacast-125hz`；解压到程序目录即可。未包含 `tools/ffmpeg`（165MB，接收端可选音频）、`logs`、旧 `.venv`、`drivers`（应用已带）；老运行期脚本 `launcher_125hz.py`/`status_helper.py` 仍有 D: 写死（Hub 不调用）。
+- **驱动安装**：就绪路径已实测（本机三项 READY，零改动）；**0.5.1 的“仍装不上”已定位为脚本 BOM 丢失导致 PowerShell 5.1 解析失败，0.5.2 已修复并在本机 5.1 直接执行验证**；真正缺驱动的电脑上 `UAC→静默安装→白名单→重启` 仍需你实测；结果 JSON 与日志在 `%LOCALAPPDATA%\StadiaHub\logs\drivers-install-result.json(.log)`。0.5.3 修复装完后卡片不刷新（优先用 `/api/drivers/status` 新值）与黄色提示竖排。
 - **TUN 全流量共存尚未解决**；当前稳定方案是系统代理 + TUN 隔离。不要在 Hub 无线会话期间手动切回 TUN。
 - 模型尺寸为约 164.5 × 115.6 × 58.7 mm（官方 163 × 105 × 65），差异与简化见 3D 报告；参考图仅本地研究，未嵌入发布物。
 - 3D 与内部研究资料包含 GPL-3.0 的 sculta 构建工具引用、CC 参考图说明与未公开发布边界，见相应报告。
@@ -181,7 +190,7 @@ stadia-hub/
 
 ## 7. 文档
 
-- [版本发布说明 v0.5.2](docs/releases/v0.5.2.md) · [v0.5.1](docs/releases/v0.5.1.md) · [v0.5.0](docs/releases/v0.5.0.md) · [v0.4.1](docs/releases/v0.4.1.md) · [v0.4.0](docs/releases/v0.4.0.md) · [v0.3.2](docs/releases/v0.3.2.md) · [v0.3.1](docs/releases/v0.3.1.md) · [GitHub Releases](https://github.com/ccdyx-001/stadia-hub/releases)
+- [版本发布说明 v0.5.3](docs/releases/v0.5.3.md) · [v0.5.2](docs/releases/v0.5.2.md) · [v0.5.1](docs/releases/v0.5.1.md) · [v0.5.0](docs/releases/v0.5.0.md) · [v0.4.1](docs/releases/v0.4.1.md) · [v0.4.0](docs/releases/v0.4.0.md) · [v0.3.2](docs/releases/v0.3.2.md) · [v0.3.1](docs/releases/v0.3.1.md) · [GitHub Releases](https://github.com/ccdyx-001/stadia-hub/releases)
 - [架构与模块边界](docs/ARCHITECTURE.md)
 - [验证记录与限制](docs/VERIFICATION.md)
 - [下一步路线](docs/ROADMAP.md)

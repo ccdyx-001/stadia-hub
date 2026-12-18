@@ -1,7 +1,8 @@
-StadiaHub-v0.5.2
+StadiaHub-v0.5.3
 
-Latest package:
-  dist\StadiaHub-v0.5.2\StadiaHub.exe
-  dist\StadiaHub-v0.5.2-win-x64.zip   (includes bundled driver installers)
+Latest packages:
+  dist\StadiaHub-v0.5.3\StadiaHub.exe
+  dist\StadiaHub-v0.5.3-win-x64.zip           (app; bundled driver installers)
+  dist\StadiaHub-runtime-v0.5.3-win-x64.zip   (runtime pack 96.9MB; extract into app folder)
 
-0.5.2: fix driver install still failing — PowerShell 5.1 BOM loss caused install-drivers.ps1 parse failure; restored BOM & verified under WinPS 5.1. Runtime discovery and helper paths now relative/bundled first (legacy D: only last fallback). Runtime assets and portable Python are still NOT bundled.
+0.5.3: driver UI auto-refresh + note layout; firmware missing-image/tools UI; portable Python + runtime pack (python, firmware_lab, stadiacast, tools/stadiacast-125hz); SDP/normal-USB guidance. Real firmware flashing/rollback and clean-PC UAC install still awaiting real-device verification.
